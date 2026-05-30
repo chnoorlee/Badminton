@@ -1,0 +1,67 @@
+import { GlassPanel, CardHead, AiQuote } from "@/components/ui/glass-panel";
+
+export function EventCard() {
+  return (
+    <section>
+      <CardHead
+        title="会遇见的赛事"
+        subtitle="有你能打的，也有你想看的"
+      />
+
+      <GlassPanel>
+        {/* Event 1 */}
+        <div className="flex gap-2 py-2 border-b border-[var(--line)]">
+          <div
+            className="flex h-14 w-12 shrink-0 items-center justify-center rounded-lg text-xl"
+            style={{ background: "linear-gradient(160deg, #2a8f63, #0f3a28)" }}
+          >
+            🏆
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[12px] font-bold leading-snug">
+              2026 城市业余羽毛球联赛
+              <span className="ml-1 inline-block rounded-[4px] bg-[var(--pink)] px-1 py-[1px] text-[8px] text-white align-middle">
+                报名中
+              </span>
+            </div>
+            <div className="mt-1 text-[10.5px] text-[var(--txt-dim)]">
+              ⏰ 5 月–7 月 · 每周末
+            </div>
+            <div className="mt-0.5 text-[10.5px] text-[var(--txt-dim)]">
+              📍 水平约在 <b className="font-bold text-[var(--accent)]">C 组</b> · 还缺 1 名队友
+            </div>
+          </div>
+        </div>
+
+        {/* Event 2 */}
+        <div className="flex gap-2 py-2">
+          <div
+            className="flex h-14 w-12 shrink-0 items-center justify-center rounded-lg text-xl"
+            style={{ background: "linear-gradient(160deg, #2a8f63, #0f3a28)" }}
+          >
+            📺
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[12px] font-bold leading-snug">
+              苏迪曼杯 2026 · 焦点前瞻
+            </div>
+            <div className="mt-1 text-[10.5px] text-[var(--txt-dim)]">
+              ⏰ 5 月 25 日 20:00
+            </div>
+            <div className="mt-0.5 text-[10.5px] text-[var(--txt-dim)]">
+              ⭐ 你关注的 <b className="font-bold text-[var(--accent)]">石宇奇</b> 男单出战
+            </div>
+          </div>
+        </div>
+      </GlassPanel>
+
+      <GlassPanel>
+        <AiQuote>
+          报名这赛真挺值，认识了一堆同水平球友，现在天天约得到人！
+          <br />
+          <span className="text-[var(--txt-faint)]">— 🟢 阿凯爱杀球</span>
+        </AiQuote>
+      </GlassPanel>
+    </section>
+  );
+}
