@@ -11,21 +11,28 @@ export function ShoppingCard() {
       />
 
       {/* Featured product */}
-      <GlassPanel>
+      <GlassPanel className="stagger-1">
         <div className="flex gap-2.5">
           <div
-            className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl text-2xl"
+            className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl text-2xl relative overflow-hidden"
             style={{
               background: "linear-gradient(135deg, #2a8f63, #134d34)",
             }}
           >
             🏸
+            <div
+              className="absolute inset-0 opacity-30"
+              style={{
+                background:
+                  "linear-gradient(135deg, transparent 40%, rgba(34,224,161,0.3))",
+              }}
+            />
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[13px] font-bold leading-snug">
               YONEX 天斧100ZZ
             </div>
-            <div className="mt-0.5 text-[14px] font-extrabold text-[var(--accent)]">
+            <div className="mt-0.5 text-[14px] font-extrabold text-[var(--accent)] text-glow-accent">
               ¥1,899
             </div>
             <div className="mt-1 flex flex-wrap gap-1">
@@ -47,10 +54,10 @@ export function ShoppingCard() {
       </GlassPanel>
 
       {/* Secondary products */}
-      <GlassPanel>
+      <GlassPanel className="stagger-3">
         <div className="flex items-center gap-2.5 pb-2">
           <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm relative overflow-hidden"
             style={{ background: "linear-gradient(135deg, #2a8f63, #134d34)" }}
           >
             👟

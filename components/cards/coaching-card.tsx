@@ -17,7 +17,7 @@ export function CoachingCard() {
       />
 
       {/* Weakness analysis */}
-      <GlassPanel>
+      <GlassPanel className="stagger-1">
         <div className="flex items-center gap-1.5 mb-1">
           <span className="text-sm">📊</span>
           <span className="text-[11.5px] font-bold">AI 技术诊断</span>
@@ -28,7 +28,7 @@ export function CoachingCard() {
       </GlassPanel>
 
       {/* Course 1 - in progress */}
-      <GlassPanel>
+      <GlassPanel className="stagger-2">
         <div className="flex gap-2 pb-2">
           <div
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-base"
@@ -57,12 +57,13 @@ export function CoachingCard() {
               <ProgressLabel className="text-[10px] text-[var(--txt-dim)] p-0">学习进度</ProgressLabel>
               <span className="text-[10px] text-[var(--accent)]">2 / 8</span>
             </div>
-            <ProgressTrack className="h-[5px] bg-white/12">
+            <ProgressTrack className="h-[5px] bg-white/12 overflow-hidden rounded-full">
               <ProgressIndicator
-                className="rounded-full"
+                className="rounded-full relative"
                 style={{
                   width: "25%",
                   background: "linear-gradient(90deg, var(--accent), #7af7c8)",
+                  boxShadow: "0 0 8px var(--accent-glow)",
                 }}
               />
             </ProgressTrack>
@@ -71,7 +72,7 @@ export function CoachingCard() {
       </GlassPanel>
 
       {/* Course 2 + Daily plan */}
-      <GlassPanel>
+      <GlassPanel className="stagger-3">
         <div className="flex gap-2 pb-2">
           <div
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-base"

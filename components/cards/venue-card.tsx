@@ -11,7 +11,7 @@ export function VenueCard() {
       />
 
       {/* Venue 1 - featured */}
-      <GlassPanel>
+      <GlassPanel className="stagger-1">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[13px] font-bold truncate">
             全民健身中心 · 3号场
@@ -32,14 +32,17 @@ export function VenueCard() {
         <AiQuote>灯光新、地胶弹，你上周来过，很合适。</AiQuote>
         <Button
           className="mt-1.5 w-full h-[32px] rounded-[10px] border-none text-[11.5px] font-semibold text-[#06241a]"
-          style={{ background: "var(--accent)" }}
+          style={{
+            background: "linear-gradient(135deg, var(--accent), #1ab882)",
+            boxShadow: "0 0 16px var(--accent-glow)",
+          }}
         >
           立即预订
         </Button>
       </GlassPanel>
 
       {/* Venue 2 & 3 - compact */}
-      <GlassPanel>
+      <GlassPanel className="stagger-3">
         <div className="flex items-center justify-between gap-2 pb-2">
           <div className="min-w-0 flex-1">
             <div className="text-[12px] font-bold truncate">羽顺羽毛球馆</div>
@@ -50,7 +53,10 @@ export function VenueCard() {
           <Button
             size="xs"
             className="shrink-0 h-[28px] rounded-[8px] border-none px-3 text-[10px] font-semibold text-[#06241a]"
-            style={{ background: "var(--accent)" }}
+            style={{
+              background: "linear-gradient(135deg, var(--accent), #1ab882)",
+              boxShadow: "0 0 10px var(--accent-glow)",
+            }}
           >
             预订
           </Button>
@@ -66,7 +72,10 @@ export function VenueCard() {
           <Button
             size="xs"
             className="shrink-0 h-[28px] rounded-[8px] border-none px-3 text-[10px] font-semibold text-[#06241a]"
-            style={{ background: "var(--accent)" }}
+            style={{
+              background: "linear-gradient(135deg, var(--accent), #1ab882)",
+              boxShadow: "0 0 10px var(--accent-glow)",
+            }}
           >
             预订
           </Button>

@@ -30,15 +30,34 @@ export function FeedHeader() {
           ))}
           <TabsTrigger
             value="推荐"
-            className="relative px-0 py-0 text-[15px] font-bold text-white data-[active]:text-white after:bg-[var(--accent)] after:h-[3px] after:w-4 after:rounded-[2px] after:bottom-[-7px] hover:bg-transparent"
+            className="relative px-0 py-0 text-[15px] font-bold text-white data-[active]:text-white hover:bg-transparent"
           >
             推荐
+            <span
+              className="absolute after:bg-[var(--accent)] after:h-[3px] after:w-4 after:rounded-[2px] after:bottom-[-7px] after:left-1/2 after:-translate-x-1/2"
+            />
+            <span
+              className="absolute bottom-[-9px] left-1/2 -translate-x-1/2 h-[3px] w-6 rounded-full"
+              style={{
+                background: "var(--accent)",
+                boxShadow: "0 0 8px var(--accent-glow)",
+              }}
+            />
           </TabsTrigger>
-          <span className="absolute right-[18px]">
-            <Search size={16} className="text-[var(--txt-faint)]" />
+          <span className="absolute right-[18px] flex h-7 w-7 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-elevated)] backdrop-blur-[8px]">
+            <Search size={13} className="text-[var(--txt-faint)]" />
           </span>
         </TabsList>
       </Tabs>
+
+      {/* Gradient separator line */}
+      <div
+        className="mx-[18px] mt-2 h-px"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, rgba(34,224,161,0.15), transparent)",
+        }}
+      />
     </div>
   );
 }

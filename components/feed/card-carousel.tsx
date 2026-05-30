@@ -63,9 +63,17 @@ export function CardCarousel({ children, className, initialIndex = 0 }: CardCaro
               className={cn(
                 "h-[3px] rounded-[2px] transition-all duration-300",
                 i === activeIndex
-                  ? "w-[26px] bg-white"
+                  ? "w-[26px] animate-dot-pulse"
                   : "w-[18px] bg-white/22 cursor-pointer"
               )}
+              style={
+                i === activeIndex
+                  ? {
+                      background: "linear-gradient(90deg, var(--accent), #7af7c8)",
+                      boxShadow: "0 0 8px var(--accent-glow)",
+                    }
+                  : undefined
+              }
               onClick={() => {
                 scrollRef.current?.scrollTo({
                   left: i * scrollRef.current.clientWidth,

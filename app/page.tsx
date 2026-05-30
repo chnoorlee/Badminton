@@ -30,14 +30,17 @@ export default function Home() {
 
         <div className="flex gap-3 px-[18px] shrink-0">
           <Button
-            className="flex-1 h-[46px] rounded-[14px] border-none text-[14px] font-semibold text-[var(--txt-dim)]"
+            className="flex-1 h-[46px] rounded-[14px] border-none text-[14px] font-semibold text-[var(--txt-dim)] transition-all hover:bg-white/15"
             style={{ background: "rgba(255,255,255,.1)" }}
           >
             不感兴趣
           </Button>
           <Button
-            className="flex-1 h-[46px] rounded-[14px] border-none text-[14px] font-semibold text-[#06241a]"
-            style={{ background: "var(--accent)" }}
+            className="flex-1 h-[46px] rounded-[14px] border-none text-[14px] font-semibold text-[#06241a] transition-all hover:brightness-110"
+            style={{
+              background: "linear-gradient(135deg, var(--accent), #1ab882)",
+              boxShadow: "0 0 20px var(--accent-glow)",
+            }}
           >
             查看详情
           </Button>

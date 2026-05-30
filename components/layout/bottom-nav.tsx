@@ -1,16 +1,18 @@
+import { Home, Users, Plus, MessageCircle, User } from "lucide-react";
+
 export function BottomNav() {
   const tabs = [
-    { label: "首页", active: true },
-    { label: "朋友", active: false },
-    { label: "+", active: false, isPlus: true },
-    { label: "消息", active: false },
-    { label: "我", active: false },
+    { label: "首页", active: true, icon: Home },
+    { label: "朋友", active: false, icon: Users },
+    { label: "+", active: false, isPlus: true, icon: Plus },
+    { label: "消息", active: false, icon: MessageCircle },
+    { label: "我", active: false, icon: User },
   ];
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-50">
       <div
-        className="flex items-start justify-around pt-3.5"
+        className="flex items-start justify-around pt-3"
         style={{
           height: 78,
           background: "linear-gradient(0deg, #000 60%, transparent)",
@@ -21,16 +23,33 @@ export function BottomNav() {
             <div
               key={tab.label}
               className="flex h-7 w-[42px] items-center justify-center rounded-lg border-2 border-white text-lg font-bold text-white"
+              style={{
+                background:
+                  "linear-gradient(135deg, var(--accent-deep, #1ab882), var(--accent))",
+                boxShadow: "0 0 12px var(--accent-glow)",
+              }}
             >
               +
             </div>
           ) : (
-            <span
+            <div
               key={tab.label}
-              className={`text-sm ${tab.active ? "font-bold text-white" : "text-[var(--txt-faint)]"}`}
+              className="flex flex-col items-center gap-0.5"
             >
-              {tab.label}
-            </span>
+              <tab.icon
+                size={17}
+                strokeWidth={tab.active ? 2.2 : 1.8}
+                className={tab.active ? "text-[var(--accent)]" : "text-[var(--txt-faint)]"}
+              />
+              <span
+                className={`text-[10px] ${tab.active ? "font-bold text-[var(--accent)]" : "text-[var(--txt-faint)]"}`}
+              >
+                {tab.label}
+              </span>
+              {tab.active && (
+                <span className="h-[3px] w-[3px] rounded-full bg-[var(--accent)] animate-dot-pulse" />
+              )}
+            </div>
           )
         )}
       </div>

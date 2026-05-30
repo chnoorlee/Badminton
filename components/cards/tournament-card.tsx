@@ -10,7 +10,7 @@ export function TournamentCard() {
         subtitle="能打的比赛 + 不能错过的对决"
       />
 
-      <GlassPanel>
+      <GlassPanel className="stagger-1">
         {/* Joinable tournament 1 */}
         <div className="flex gap-2 pb-2">
           <div
@@ -79,7 +79,7 @@ export function TournamentCard() {
         </div>
       </GlassPanel>
 
-      <GlassPanel>
+      <GlassPanel className="stagger-3">
         <AiQuote>
           报名这赛真挺值，认识了一堆同水平球友，现在天天约得到人！
           <br />

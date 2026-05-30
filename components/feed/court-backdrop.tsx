@@ -1,6 +1,7 @@
 export function CourtBackdrop() {
   return (
-    <div className="absolute inset-0 z-0 overflow-hidden">
+    <div className="absolute inset-0 z-0 overflow-hidden noise-overlay">
+      {/* Court surface */}
       <div
         className="absolute inset-[-20%_-20%_auto_-20%] h-[62%]"
         style={{
@@ -33,6 +34,55 @@ export function CourtBackdrop() {
           </g>
         </svg>
       </div>
+
+      {/* Floating glow orbs for depth */}
+      <div
+        className="absolute rounded-full"
+        style={{
+          width: 180,
+          height: 180,
+          top: "8%",
+          left: "10%",
+          background: "radial-gradient(circle, rgba(34,224,161,0.12) 0%, transparent 70%)",
+          animation: "orbFloat1 8s ease-in-out infinite",
+          filter: "blur(20px)",
+        }}
+      />
+      <div
+        className="absolute rounded-full"
+        style={{
+          width: 140,
+          height: 140,
+          top: "15%",
+          right: "5%",
+          background: "radial-gradient(circle, rgba(34,224,161,0.08) 0%, transparent 70%)",
+          animation: "orbFloat2 10s ease-in-out infinite",
+          filter: "blur(16px)",
+        }}
+      />
+      <div
+        className="absolute rounded-full"
+        style={{
+          width: 100,
+          height: 100,
+          top: "30%",
+          left: "45%",
+          background: "radial-gradient(circle, rgba(255,207,74,0.06) 0%, transparent 70%)",
+          animation: "orbFloat1 12s ease-in-out infinite",
+          filter: "blur(14px)",
+        }}
+      />
+
+      {/* Vignette overlay */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 50% at 50% 20%, transparent 0%, rgba(7,14,10,0.3) 100%)",
+        }}
+      />
+
+      {/* Dark fade from bottom */}
       <div
         className="absolute inset-0"
         style={{
