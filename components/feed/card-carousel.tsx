@@ -31,7 +31,7 @@ export function CardCarousel({ children, className }: CardCarouselProps) {
     <div className={cn("flex flex-col min-h-0", className)}>
       <div
         ref={scrollRef}
-        className="overflow-x-auto snap-x snap-mandatory hide-scrollbar min-h-0 flex-1"
+        className="overflow-x-auto snap-x snap-mandatory hide-scrollbar min-h-0 flex-1 max-w-full"
       >
         <div className="flex h-full">
           {Array.isArray(children)
