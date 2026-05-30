@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator";
 
 export function TournamentCard() {
   return (
-    <section>
+    <section className="h-full overflow-y-auto hide-scrollbar pb-4 [overscroll-behavior:contain]">
       <CardHead
         title="赛事 · 为你而战"
         subtitle="能打的比赛 + 不能错过的对决"

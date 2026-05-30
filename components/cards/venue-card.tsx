@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator";
 
 export function VenueCard() {
   return (
-    <section>
+    <section className="h-full overflow-y-auto hide-scrollbar pb-4 [overscroll-behavior:contain]">
       <CardHead
         title="场馆 · 一键预订"
         subtitle="离你最近的空场"

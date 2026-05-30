@@ -53,7 +53,7 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
     }));
 
     return (
-      <div className={cn("flex flex-col min-h-0", className)}>
+      <div className={cn("flex flex-col min-h-0 h-full", className)}>
         <div
           ref={scrollRef}
           className={cn(

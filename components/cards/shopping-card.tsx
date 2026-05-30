@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator";
 
 export function ShoppingCard() {
   return (
-    <section>
+    <section className="h-full overflow-y-auto hide-scrollbar pb-4 [overscroll-behavior:contain]">
       <CardHead
         title="装备 · 懂你所需"
         subtitle="AI 根据你的打法精选好物"

@@ -168,6 +168,21 @@ export function CoachingCard() {
     return () => { playing = false; cancelAnimationFrame(raf); };
   }, []);
 
+  /* —— 滑动手势隔离 —— 纵向用浏览器原生滚动(滚轮/触控板/触屏竖拖都直接生效),
+     这里只在「斜向滚轮」时接管纵向、掐掉横向分量, 防止外层轮播被斜滑带着抖动 —— */
+  useEffect(() => {
+    const el = root.current; if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaX !== 0 && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+        e.preventDefault();           // 斜向: 自己滚纵向, 不让横向分量带动轮播
+        el.scrollTop += e.deltaY;
+      }
+      // 纯竖滚(deltaX=0)或横向为主: 不拦截, 交给原生(卡片纵向滚 / 轮播横切)
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
   return (
     <section ref={root} className="coaching-demo h-full overflow-y-auto hide-scrollbar pb-4">
       <style>{CSS_TEXT}</style>
@@ -325,6 +340,8 @@ const CSS_TEXT = `
   --move:#22e0a1;--gold:#ffcf4a;
   --ink:#f3f8f4;--dim:rgba(231,243,236,.66);--faint:rgba(231,243,236,.42);
   --line:rgba(255,255,255,.16);--card-2:rgba(16,52,38,.55);
+  /* 横竖都交给原生滚动(浏览器按手势首动方向自动锁单轴); 滚到顶/底不外溢链到祖先 */
+  touch-action:pan-x pan-y;overscroll-behavior:contain;
 }
 .coaching-demo .chips{display:flex;gap:8px;flex-wrap:wrap;margin:2px 2px 14px;}
 .coaching-demo .chip{font-size:11px;color:var(--dim);background:rgba(16,52,38,.45);border:1px solid var(--line);border-radius:8px;padding:4px 9px;}
@@ -349,7 +366,7 @@ const CSS_TEXT = `
 .coaching-demo .pbtn:active{transform:scale(.92);}
 .coaching-demo .sbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:16px;cursor:pointer;flex:0 0 auto;}
 .coaching-demo .sbtn:active{background:#0e1813;}
-.coaching-demo .seek{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:4px;background:rgba(255,255,255,.14);outline:none;cursor:pointer;}
+.coaching-demo .seek{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:4px;background:rgba(255,255,255,.14);outline:none;cursor:pointer;touch-action:none;}
 .coaching-demo .seek::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--move);box-shadow:0 0 0 4px rgba(34,224,161,.18);cursor:pointer;}
 .coaching-demo .seek::-moz-range-thumb{width:15px;height:15px;border:none;border-radius:50%;background:var(--move);cursor:pointer;}
 .coaching-demo .speed{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--move);background:var(--card-2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;cursor:pointer;min-width:42px;text-align:center;}
