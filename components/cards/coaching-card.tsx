@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { List } from "lucide-react";
 import { CardHead } from "@/components/ui/glass-panel";
 
 /* ===== 关键帧数据(viewBox 240x440, 上=对方 下=我方, net y=220) ===== */
@@ -177,7 +177,7 @@ export function CoachingCard({ onBack }: { onBack?: () => void }) {
     <section ref={root} className="coaching-demo flex h-full flex-col overflow-hidden">
       <style>{CSS_TEXT}</style>
 
-      <CardHead title="基本步法：杀球上网" subtitle="进攻得分的黄金连接 · 单打 / 双打通用" />
+      <CardHead title="基础步法：杀球上网" subtitle="进攻得分的黄金连接 · 单打 / 双打通用" />
       <div className="chips">
         <span className="chip">难度 <span className="star">★★★☆☆</span></span>
         <span className="chip">技术 <b>进攻型</b></span>
@@ -202,7 +202,7 @@ export function CoachingCard({ onBack }: { onBack?: () => void }) {
         <div className="panels hide-scrollbar">
           {/* ===== 页 1 · 示意动画 + 动作分解 ===== */}
           <div className={tab === 0 ? "panel on" : "panel"}>
-        <div className="sub-h"><span className="dot" /><h3>示意动画 · 动作分解</h3>{onBack && <button type="button" className="backmini" aria-label="返回教学一览" onClick={onBack}><ChevronLeft /></button>}<span className="note">俯视 · 球路+跑动</span></div>
+        <div className="sub-h"><span className="dot" /><h3>示意动画 · 动作分解</h3>{onBack && <button type="button" className="backmini" aria-label="返回教学一览" onClick={onBack}><List />索引</button>}<span className="note">俯视 · 球路+跑动</span></div>
         <div className="combo">
           <div className="anim">
             <div className="phasebar"><span className="pi">阶段</span><span className="ph" id="phaseTxt">对手被动起高球</span></div>
@@ -250,7 +250,7 @@ export function CoachingCard({ onBack }: { onBack?: () => void }) {
 
           {/* ===== 页 2 · 双打跑位轮转 ===== */}
           <div className={tab === 1 ? "panel on" : "panel"}>
-        <div className="sub-h"><span className="dot" /><h3>双打跑位轮转</h3>{onBack && <button type="button" className="backmini" aria-label="返回教学一览" onClick={onBack}><ChevronLeft /></button>}<span className="note">左右半场对比 · 同一回合</span></div>
+        <div className="sub-h"><span className="dot" /><h3>双打跑位轮转</h3>{onBack && <button type="button" className="backmini" aria-label="返回教学一览" onClick={onBack}><List />索引</button>}<span className="note">左右半场对比 · 同一回合</span></div>
         <div className="dpair">
           <div className="dcol">
             <div className="dt"><b style={{ color: "#ff5a4f" }}>我方 · 进攻跑位</b><span>杀球后「左右」切「前后」· 你上网、搭档补后场,前封后攻</span></div>
@@ -304,7 +304,7 @@ export function CoachingCard({ onBack }: { onBack?: () => void }) {
 
           {/* ===== 页 3 · 适用场景 ===== */}
           <div className={tab === 2 ? "panel on" : "panel"}>
-        <div className="sub-h"><span className="dot" /><h3>适用场景</h3>{onBack && <button type="button" className="backmini" aria-label="返回教学一览" onClick={onBack}><ChevronLeft /></button>}</div>
+        <div className="sub-h"><span className="dot" /><h3>适用场景</h3>{onBack && <button type="button" className="backmini" aria-label="返回教学一览" onClick={onBack}><List />索引</button>}</div>
         <div className="seclbl ok">✓ 什么时候用</div>
         <ul className="lst ok">
           <li>对手<b>起球不到位</b>、被你压住节奏时</li>
@@ -339,10 +339,10 @@ const CSS_TEXT = `
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   box-shadow:0 10px 34px rgba(0,0,0,.34);
 }
-.coaching-demo .backmini{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:none;background:transparent;color:var(--dim);cursor:pointer;flex:0 0 auto;transition:color .15s,transform .1s;}
-.coaching-demo .backmini:hover{color:var(--ink);}
-.coaching-demo .backmini:active{transform:scale(.86);}
-.coaching-demo .backmini svg{width:17px;height:17px;}
+.coaching-demo .backmini{display:inline-flex;align-items:center;gap:2px;margin-left:auto;padding:3px 8px 3px 5px;border:1px solid rgba(34,224,161,.4);border-radius:7px;background:rgba(34,224,161,.12);color:var(--move);font-size:10.5px;font-weight:700;letter-spacing:.5px;cursor:pointer;flex:0 0 auto;transition:background .15s,transform .1s;}
+.coaching-demo .backmini:hover{background:rgba(34,224,161,.2);}
+.coaching-demo .backmini:active{transform:scale(.94);}
+.coaching-demo .backmini svg{width:14px;height:14px;}
 .coaching-demo .chips{display:flex;flex-wrap:wrap;align-items:center;margin:2px 2px 14px;}
 .coaching-demo .chip{font-size:11px;color:var(--dim);}
 .coaching-demo .chip + .chip{margin-left:11px;padding-left:11px;border-left:1px solid var(--line);}
@@ -351,7 +351,7 @@ const CSS_TEXT = `
 .coaching-demo .sub-h{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
 .coaching-demo .sub-h .dot{width:6px;height:6px;border-radius:50%;background:var(--move);box-shadow:0 0 8px var(--move);}
 .coaching-demo .sub-h h3{font-size:13px;font-weight:800;letter-spacing:.5px;color:var(--ink);}
-.coaching-demo .sub-h .note{margin-left:auto;font-size:11px;color:var(--faint);}
+.coaching-demo .sub-h .note{display:none;}
 .coaching-demo .phasebar{display:flex;align-items:center;gap:6px;min-height:34px;margin-bottom:7px;flex-wrap:wrap;}
 .coaching-demo .phasebar .pi{font-size:10px;color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:2px 5px;flex:0 0 auto;}
 .coaching-demo .phasebar .ph{font-size:12px;font-weight:700;color:var(--move);line-height:1.25;transition:.2s;}
