@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>羽毛球 AI 助手 · Demo</title>
+<style>
+  :root{ --accent:#22e0a1; --line:rgba(255,255,255,.16); --dim:rgba(231,243,236,.6); --faint:rgba(231,243,236,.4); }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    background:radial-gradient(120% 80% at 50% 0%,#15241d 0%,#0a120e 60%,#060a08 100%);
+    display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;color:#f3f8f4;}
+  .wrap{display:flex;flex-direction:column;align-items:center;}
+
+  .phone{width:392px;height:820px;border-radius:46px;background:#000;padding:11px;position:relative;
+    box-shadow:0 0 0 2px #2a2a2a,0 40px 90px rgba(0,0,0,.7);}
+  .screen{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;background:#070b09;}
+  .island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:118px;height:32px;background:#000;border-radius:20px;z-index:60;}
+
+  /* horizontal pager */
+  .track{position:absolute;inset:0;display:flex;width:500%;height:100%;
+    transition:transform .42s cubic-bezier(.22,.61,.36,1);z-index:1;}
+  .pane{width:20%;height:100%;position:relative;}
+  .pane iframe{display:block;width:100%;height:100%;border:0;background:#070b09;}
+
+  /* edge arrows */
+  .arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:30;width:38px;height:38px;border-radius:50%;
+    background:rgba(0,0,0,.42);backdrop-filter:blur(6px);border:1px solid var(--line);color:#fff;font-size:22px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;user-select:none;}
+  .arrow:active{transform:translateY(-50%) scale(.9);}
+  .arrow.l{left:8px;} .arrow.r{right:8px;}
+  .arrow.hide{opacity:0;pointer-events:none;}
+
+  /* page dots */
+  .dots{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);z-index:30;display:flex;gap:6px;}
+  .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);transition:.25s;cursor:pointer;}
+  .dots i.on{background:var(--accent);width:18px;border-radius:3px;}
+
+  /* unified bottom nav */
+  .navbar{position:absolute;bottom:0;left:0;right:0;z-index:35;height:60px;
+    background:linear-gradient(0deg,#05100b 78%,transparent);
+    display:flex;align-items:center;justify-content:space-around;padding-bottom:6px;}
+  .navbar .it{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--faint);cursor:pointer;transition:.15s;}
+  .navbar .it .ic{font-size:18px;}
+  .navbar .it.on{color:#fff;font-weight:700;}
+  .navbar .it.on .ic{filter:drop-shadow(0 0 6px rgba(34,224,161,.6));}
+  .home-ind{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:120px;height:4px;border-radius:3px;background:rgba(255,255,255,.8);z-index:40;}
+
+  .hint{position:absolute;top:54px;left:50%;transform:translateX(-50%);z-index:30;font-size:11px;color:var(--faint);
+    background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:20px;padding:4px 12px;backdrop-filter:blur(6px);
+    opacity:1;transition:opacity .5s;pointer-events:none;white-space:nowrap;}
+  .hint.gone{opacity:0;}
+
+  .caption{margin-top:18px;text-align:center;color:rgba(255,255,255,.4);font-size:12px;max-width:392px;line-height:1.6;}
+  .caption b{color:rgba(255,255,255,.62);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="phone">
+  <div class="island"></div>
+  <div class="screen">
+
+    <div class="track" id="track">
+      <div class="pane"><iframe src="quest2_compare/index.html" title="装备对比" scrolling="no"></iframe></div>
+      <div class="pane"><iframe src="quest2_gear/index.html" title="装备推荐"></iframe></div>
+      <div class="pane"><iframe src="quest4_events/index.html" title="竞技赛事"></iframe></div>
+      <div class="pane"><iframe src="quest1_rank/index.html" title="Rank 与场地"></iframe></div>
+      <div class="pane"><iframe src="quest3_Tech/index.html" title="技术教学"></iframe></div>
+    </div>
+
+    <div class="hint" id="hint">← 左右滑动切换 · 上下滑动浏览 →</div>
+
+    <div class="arrow l" id="arrowL">‹</div>
+    <div class="arrow r" id="arrowR">›</div>
+
+    <div class="dots" id="dots"></div>
+
+    <div class="navbar" id="nav">
+      <div class="it" data-go="1"><span class="ic">🎒</span>装备</div>
+      <div class="it" data-go="2"><span class="ic">🏆</span>赛事</div>
+      <div class="it" data-go="3"><span class="ic">📍</span>场地</div>
+      <div class="it" data-go="4"><span class="ic">🎯</span>教学</div>
+    </div>
+    <div class="home-ind"></div>
+
+  </div>
+</div>
+<div class="caption">羽毛球 AI 助手 · 五屏一体 Demo<br><b>赛事</b>(首页) · 左滑→装备/对比 · 右滑→Rank场地/技术教学</div>
+</div>
+
+<script>
+  const N = 5;
+  const START = 2;                 // index 页 = 竞技赛事
+  let idx = START;
+  const track = document.getElementById('track');
+  const dotsBox = document.getElementById('dots');
+  const nav = document.getElementById('nav');
+  const arrowL = document.getElementById('arrowL'), arrowR = document.getElementById('arrowR');
+  const hint = document.getElementById('hint');
+
+  // 屏序 → 底部导航高亮(装备/赛事/场地/教学)
+  const navForIdx = [1, 1, 2, 3, 4];   // 0对比&1装备→装备, 2→赛事, 3→场地, 4→教学
+
+  for (let i = 0; i < N; i++) { const d = document.createElement('i'); d.onclick = () => go(i); dotsBox.appendChild(d); }
+  const dots = dotsBox.children;
+
+  function render() {
+    track.style.transform = `translateX(${-idx * 20}%)`;
+    for (let i = 0; i < N; i++) dots[i].className = i === idx ? 'on' : '';
+    const navActive = navForIdx[idx];
+    Array.from(nav.children).forEach(it => it.classList.toggle('on', +it.dataset.go === navActive));
+    arrowL.classList.toggle('hide', idx === 0);
+    arrowR.classList.toggle('hide', idx === N - 1);
+  }
+  function go(i) { idx = Math.max(0, Math.min(N - 1, i)); render(); hideHint(); }
+  function step(d) { go(idx + d); }
+
+  arrowL.onclick = () => step(-1);
+  arrowR.onclick = () => step(1);
+  Array.from(nav.children).forEach(it => it.onclick = () => go(+it.dataset.go));
+
+  // 来自 iframe 的滑动/方向键转发
+  window.addEventListener('message', e => {
+    if (e.data && e.data.__pager) step(e.data.dir);
+  });
+  // shell 自身键盘
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === 'ArrowRight') step(1);
+  });
+  // shell 空白处触摸滑动（边缘）
+  let x0 = null, y0 = null;
+  const sc = document.querySelector('.screen');
+  sc.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  sc.addEventListener('touchend', e => {
+    if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
+    x0 = y0 = null;
+  }, { passive: true });
+
+  let ht; function hideHint() { hint.classList.add('gone'); }
+  ht = setTimeout(hideHint, 4200);
+
+  render();
+</script>
+</body>
+</html>
