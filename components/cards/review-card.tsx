@@ -10,25 +10,20 @@ export function ReviewCard() {
 
       <GlassPanel>
         <ul className="space-y-0">
-          <li className="flex items-start gap-2 py-[7px] text-sm leading-snug">
-            <span className="mt-0.5 shrink-0 text-[13px] text-[var(--accent)]">
-              ✓
-            </span>
+          <li className="flex items-start gap-2 py-1 text-[12.5px] leading-snug">
+            <span className="mt-px shrink-0 text-[12px] text-[var(--accent)]">✓</span>
             <div>
-              <b className="font-bold">今日高光</b>：网前搓球成功率比上周
-              ↑18%
-              <span className="ml-1 text-[12.5px] font-normal text-[var(--txt-faint)]">
+              <b className="font-bold">今日高光</b>：网前搓球成功率比上周 ↑18%
+              <span className="ml-1 text-[11px] font-normal text-[var(--txt-faint)]">
                 手感越来越细腻了
               </span>
             </div>
           </li>
-          <li className="flex items-start gap-2 py-[7px] text-sm leading-snug">
-            <span className="mt-0.5 shrink-0 text-[13px] text-[var(--gold)]">
-              !
-            </span>
+          <li className="flex items-start gap-2 py-1 text-[12.5px] leading-snug">
+            <span className="mt-px shrink-0 text-[12px] text-[var(--gold)]">!</span>
             <div>
               <b className="font-bold">就改这一个</b>：反手过渡球总下网
-              <span className="ml-1 text-[12.5px] font-normal text-[var(--txt-faint)]">
+              <span className="ml-1 text-[11px] font-normal text-[var(--txt-faint)]">
                 8 次里下网 5 次
               </span>
             </div>
@@ -36,8 +31,8 @@ export function ReviewCard() {
         </ul>
       </GlassPanel>
 
-      <GlassPanel className="px-4 py-3.5">
-        <div className="mb-2.5 text-[13.5px] font-bold text-[var(--accent)]">
+      <GlassPanel>
+        <div className="mb-2 text-[12.5px] font-bold text-[var(--accent)]">
           反手过渡 · 30 秒拆解
         </div>
         <ol className="space-y-0">
@@ -48,9 +43,9 @@ export function ReviewCard() {
           ].map((step, i) => (
             <li
               key={i}
-              className="flex items-center gap-2.5 py-1.5 text-[13.5px] text-[var(--txt)]"
+              className="flex items-center gap-2 py-1 text-[12px] text-[var(--txt)]"
             >
-              <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-[rgba(34,224,161,.16)] text-xs font-bold text-[var(--accent)]">
+              <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[rgba(34,224,161,.16)] text-[10px] font-bold text-[var(--accent)]">
                 {i + 1}
               </span>
               {step}

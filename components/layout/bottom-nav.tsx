@@ -8,7 +8,7 @@ export function BottomNav() {
   ];
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-50">
       <div
         className="flex items-start justify-around pt-3.5"
         style={{

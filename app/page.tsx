@@ -1,3 +1,4 @@
+import { IPhoneFrame } from "@/components/layout/iphone-frame";
 import { VideoFeed, VideoScreen } from "@/components/feed/video-feed";
 import { CardCarousel } from "@/components/feed/card-carousel";
 import { CourtBackdrop } from "@/components/feed/court-backdrop";
@@ -12,8 +13,8 @@ import { RainGuideCard } from "@/components/cards/rain-guide-card";
 
 export default function Home() {
   return (
-    <main className="h-dvh w-full overflow-hidden">
-      {/* Fixed chrome - stays on top while videos scroll */}
+    <IPhoneFrame>
+      {/* Fixed chrome inside phone screen */}
       <FeedHeader />
       <BottomNav />
 
@@ -69,7 +70,9 @@ export default function Home() {
         <VideoScreen>
           <CourtBackdrop />
 
-          <div className="absolute inset-0 z-20 flex flex-col justify-end pb-24">
+          <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col"
+            style={{ top: 90, paddingBottom: 96 }}
+          >
             <CardCarousel>
               <GameCard />
               <ReviewCard />
@@ -78,23 +81,23 @@ export default function Home() {
               <RainGuideCard />
             </CardCarousel>
 
-            <div className="flex gap-3 px-[18px]">
+            <div className="flex gap-3 px-[18px] shrink-0">
               <button
-                className="flex-1 h-[50px] rounded-[14px] border-none text-[15px] font-semibold text-[var(--txt-dim)]"
+                className="flex-1 h-[46px] rounded-[14px] border-none text-[14px] font-semibold text-[var(--txt-dim)]"
                 style={{ background: "rgba(255,255,255,.1)" }}
               >
                 不感兴趣
               </button>
               <button
-                className="flex-1 h-[50px] rounded-[14px] border-none text-[15px] font-semibold text-[#06241a]"
+                className="flex-1 h-[46px] rounded-[14px] border-none text-[14px] font-semibold text-[#06241a]"
                 style={{ background: "var(--accent)" }}
               >
                 查看详情
               </button>
             </div>
 
-            <p className="mt-3 text-center text-xs text-[var(--txt-faint)]">
-              <span className="block text-xs">︿</span>
+            <p className="mt-2 mb-1 text-center text-[11px] text-[var(--txt-faint)] shrink-0">
+              <span className="block text-[11px]">︿</span>
               上滑继续看视频
             </p>
           </div>
@@ -123,6 +126,6 @@ export default function Home() {
           />
         </VideoScreen>
       </VideoFeed>
-    </main>
+    </IPhoneFrame>
   );
 }

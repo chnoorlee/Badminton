@@ -28,17 +28,17 @@ export function CardCarousel({ children, className }: CardCarouselProps) {
   }, [updateDots]);
 
   return (
-    <div className={className}>
+    <div className={cn("flex flex-col min-h-0", className)}>
       <div
         ref={scrollRef}
-        className="overflow-x-auto snap-x snap-mandatory hide-scrollbar"
+        className="overflow-x-auto snap-x snap-mandatory hide-scrollbar min-h-0 flex-1"
       >
-        <div className="flex">
+        <div className="flex h-full">
           {Array.isArray(children)
             ? children.map((child, i) => (
                 <div
                   key={i}
-                  className="min-w-full snap-start snap-always shrink-0 px-[18px]"
+                  className="min-w-full snap-start snap-always shrink-0 px-[18px] h-full overflow-y-auto hide-scrollbar"
                 >
                   {child}
                 </div>
@@ -49,7 +49,7 @@ export function CardCarousel({ children, className }: CardCarouselProps) {
 
       {/* Dot indicators */}
       {childCount > 1 && (
-        <div className="flex items-center justify-center gap-[5px] mt-3.5 mb-3">
+        <div className="flex items-center justify-center gap-[5px] py-2 shrink-0">
           {Array.from({ length: childCount }).map((_, i) => (
             <span
               key={i}

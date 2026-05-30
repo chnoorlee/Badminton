@@ -1,6 +1,6 @@
 export function FeedHeader() {
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-50">
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-50">
       {/* Status bar */}
       <div className="flex h-[50px] items-center justify-between px-[26px] pt-[14px] text-sm font-semibold text-[var(--txt)]">
         <span>9:41</span>

@@ -39,7 +39,7 @@ export function VideoFeed({ children, onIndexChange }: VideoFeedProps) {
   return (
     <div
       ref={containerRef}
-      className="h-dvh w-full overflow-y-scroll snap-y snap-mandatory hide-scrollbar"
+      className="h-full w-full overflow-y-scroll snap-y snap-mandatory hide-scrollbar"
     >
       {children}
     </div>
@@ -48,7 +48,7 @@ export function VideoFeed({ children, onIndexChange }: VideoFeedProps) {
 
 export function VideoScreen({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative h-dvh w-full snap-start snap-always flex-shrink-0 overflow-hidden">
+    <div className="relative h-full w-full snap-start snap-always flex-shrink-0 overflow-hidden">
       {children}
     </div>
   );
