@@ -1,0 +1,74 @@
+"use client";
+
+import { useRef, useEffect, useState, useCallback } from "react";
+import { cn } from "@/lib/utils";
+
+interface CardCarouselProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+export function CardCarousel({ children, className }: CardCarouselProps) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const childCount = Array.isArray(children) ? children.length : 1;
+
+  const updateDots = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    setActiveIndex(idx);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.addEventListener("scroll", updateDots, { passive: true });
+    return () => el.removeEventListener("scroll", updateDots);
+  }, [updateDots]);
+
+  return (
+    <div className={className}>
+      <div
+        ref={scrollRef}
+        className="overflow-x-auto snap-x snap-mandatory hide-scrollbar"
+      >
+        <div className="flex">
+          {Array.isArray(children)
+            ? children.map((child, i) => (
+                <div
+                  key={i}
+                  className="min-w-full snap-start snap-always shrink-0 px-[18px]"
+                >
+                  {child}
+                </div>
+              ))
+            : children}
+        </div>
+      </div>
+
+      {/* Dot indicators */}
+      {childCount > 1 && (
+        <div className="flex items-center justify-center gap-[5px] mt-3.5 mb-3">
+          {Array.from({ length: childCount }).map((_, i) => (
+            <span
+              key={i}
+              className={cn(
+                "h-[3px] rounded-[2px] transition-all duration-300",
+                i === activeIndex
+                  ? "w-[26px] bg-white"
+                  : "w-[18px] bg-white/22 cursor-pointer"
+              )}
+              onClick={() => {
+                scrollRef.current?.scrollTo({
+                  left: i * scrollRef.current.clientWidth,
+                  behavior: "smooth",
+                });
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
