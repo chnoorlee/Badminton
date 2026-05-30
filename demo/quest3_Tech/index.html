@@ -126,6 +126,15 @@
   .formnote{font-size:12.5px;color:var(--dim);line-height:1.6;margin-top:10px;background:var(--card-2);border-radius:10px;padding:10px 12px;}
   .formnote b{color:var(--move);}
 
+  /* 双打跑位 · 左右半场对比 */
+  .dpair{display:flex;gap:10px;}
+  .dpair .dcol{flex:1;min-width:0;}
+  .dcol .dt{display:flex;flex-direction:column;gap:1px;text-align:center;margin-bottom:6px;}
+  .dcol .dt b{font-size:12px;font-weight:800;}
+  .dcol .dt span{font-size:9.5px;color:var(--faint);}
+  .dcol svg{display:block;width:100%;height:auto;background:linear-gradient(180deg,#0d3528,#0a2a20);border:1px solid var(--line);border-radius:11px;}
+  .dphase{text-align:center;font-size:12px;font-weight:700;color:var(--move);margin:11px 0 0;min-height:16px;}
+
   /* scenario lists */
   .seclbl{font-size:12.5px;font-weight:700;margin:2px 0 8px;display:flex;align-items:center;gap:6px;}
   .seclbl.ok{color:var(--move);} .seclbl.warn{color:var(--gold);}
@@ -137,10 +146,6 @@
   ul.lst li b{color:var(--ink);}
   .splitline{height:1px;background:var(--line);margin:14px 0;}
 
-  /* AI analysis */
-  .analysis{background:linear-gradient(135deg,rgba(47,214,166,.08),rgba(90,176,255,.05));border:1px solid rgba(47,214,166,.22);}
-  .analysis p{font-size:13.5px;color:var(--dim);line-height:1.7;}
-  .analysis p b{color:var(--ink);font-weight:700;}
 
   .foot{text-align:center;color:var(--faint);font-size:11px;margin:6px 0 2px;}
   .caption{margin-top:18px;text-align:center;color:rgba(255,255,255,.4);font-size:12px;max-width:392px;line-height:1.6;}
@@ -279,58 +284,77 @@
           </div>
         </div>
 
-        <!-- ===== formation ===== -->
+        <!-- ===== doubles rotation · 左右半场对比 ===== -->
         <div class="card">
-          <div class="card-h"><span class="dot"></span><h2>站位图解</h2><span class="note">双打 · 攻防轮转</span></div>
-          <div class="form">
-            <div class="col">
-              <div class="lbl">进攻前 · <b>左右站位</b></div>
-              <svg viewBox="0 0 120 150">
-                <rect x="14" y="12" width="92" height="126" fill="rgba(255,255,255,.02)"/>
-                <g stroke="rgba(255,255,255,.7)" stroke-width="1" fill="none">
-                  <line x1="14" y1="138" x2="106" y2="138"/>
-                  <line x1="14" y1="12" x2="14" y2="138"/>
-                  <line x1="106" y1="12" x2="106" y2="138"/>
-                  <line x1="21" y1="12" x2="21" y2="138"/>
-                  <line x1="99" y1="12" x2="99" y2="138"/>
-                  <line x1="14" y1="49" x2="106" y2="49"/>
-                  <line x1="14" y1="124" x2="106" y2="124"/>
-                  <line x1="60" y1="49" x2="60" y2="138"/>
+          <div class="card-h"><span class="dot"></span><h2>双打跑位轮转</h2><span class="note">左右半场对比 · 同一回合</span></div>
+
+          <div class="dpair">
+            <div class="dcol">
+              <div class="dt"><b style="color:#ff5a4f">我方 · 进攻跑位</b><span>左右 → 前后</span></div>
+              <svg viewBox="0 0 150 196" id="boardL">
+                <rect x="14" y="16" width="122" height="164" rx="2" fill="rgba(255,255,255,.015)"/>
+                <g stroke="rgba(255,255,255,.6)" stroke-width="1.1" fill="none">
+                  <rect x="14" y="16" width="122" height="164"/>
+                  <line x1="14" y1="58" x2="136" y2="58"/>
+                  <line x1="75" y1="58" x2="75" y2="180"/>
                 </g>
-                <line x1="14" y1="12" x2="106" y2="12" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 3" opacity=".85"/>
-                <text x="60" y="9" text-anchor="middle" font-size="6" fill="rgba(255,255,255,.4)">网</text>
-                <circle cx="40" cy="92" r="9" fill="rgba(255,90,79,.28)" stroke="#ff5a4f" stroke-width="1.8"/>
-                <circle cx="40" cy="92" r="3" fill="#ff5a4f"/>
-                <circle cx="80" cy="92" r="9" fill="rgba(255,140,120,.2)" stroke="#ff8c78" stroke-width="1.6"/>
-                <circle cx="80" cy="92" r="3" fill="#ff8c78"/>
+                <line x1="14" y1="16" x2="136" y2="16" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 3" opacity=".85"/>
+                <text x="75" y="12" text-anchor="middle" font-size="7" fill="rgba(255,255,255,.45)">网</text>
+                <polyline id="L_lift"  fill="none" stroke="#8fc0ff" stroke-width="1.8" stroke-dasharray="4 4" stroke-linecap="round" opacity=".8"/>
+                <polyline id="L_smash" fill="none" stroke="#ff5a4f" stroke-width="3"   stroke-linecap="round"/>
+                <polyline id="L_block" fill="none" stroke="#3b8cff" stroke-width="2"   stroke-linecap="round"/>
+                <polyline id="L_kill"  fill="none" stroke="#ff8c78" stroke-width="3"   stroke-linecap="round"/>
+                <polyline id="L_tA" fill="none" stroke="#ff5a4f" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round" opacity=".65"/>
+                <polyline id="L_tB" fill="none" stroke="#ffaf3a" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round" opacity=".6"/>
+                <g id="L_A"><circle r="8.5" fill="rgba(255,90,79,.24)" stroke="#ff5a4f" stroke-width="1.9"/></g>
+                <g id="L_B"><circle r="8.5" fill="rgba(255,175,58,.2)" stroke="#ffaf3a" stroke-width="1.9"/></g>
+                <g id="L_ball"><circle r="6" fill="rgba(255,255,255,.2)"/><circle r="3" fill="#fff" stroke="#dbe6f3" stroke-width="1.2"/></g>
               </svg>
             </div>
-            <div class="arrow">→</div>
-            <div class="col">
-              <div class="lbl">上网后 · <b>前后站位</b></div>
-              <svg viewBox="0 0 120 150">
-                <rect x="14" y="12" width="92" height="126" fill="rgba(255,255,255,.02)"/>
-                <g stroke="rgba(255,255,255,.7)" stroke-width="1" fill="none">
-                  <line x1="14" y1="138" x2="106" y2="138"/>
-                  <line x1="14" y1="12" x2="14" y2="138"/>
-                  <line x1="106" y1="12" x2="106" y2="138"/>
-                  <line x1="21" y1="12" x2="21" y2="138"/>
-                  <line x1="99" y1="12" x2="99" y2="138"/>
-                  <line x1="14" y1="49" x2="106" y2="49"/>
-                  <line x1="14" y1="124" x2="106" y2="124"/>
-                  <line x1="60" y1="49" x2="60" y2="138"/>
+
+            <div class="dcol">
+              <div class="dt"><b style="color:#3b8cff">对方 · 防守跑位</b><span>左右平行分守</span></div>
+              <svg viewBox="0 0 150 196" id="boardR">
+                <rect x="14" y="16" width="122" height="164" rx="2" fill="rgba(255,255,255,.015)"/>
+                <g stroke="rgba(255,255,255,.6)" stroke-width="1.1" fill="none">
+                  <rect x="14" y="16" width="122" height="164"/>
+                  <line x1="14" y1="58" x2="136" y2="58"/>
+                  <line x1="75" y1="58" x2="75" y2="180"/>
                 </g>
-                <line x1="14" y1="12" x2="106" y2="12" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 3" opacity=".85"/>
-                <text x="60" y="9" text-anchor="middle" font-size="6" fill="rgba(255,255,255,.4)">网</text>
-                <circle cx="60" cy="56" r="9" fill="rgba(255,90,79,.28)" stroke="#ff5a4f" stroke-width="1.8"/>
-                <circle cx="60" cy="56" r="3" fill="#ff5a4f"/>
-                <circle cx="60" cy="112" r="9" fill="rgba(255,140,120,.2)" stroke="#ff8c78" stroke-width="1.6"/>
-                <circle cx="60" cy="112" r="3" fill="#ff8c78"/>
+                <line x1="14" y1="16" x2="136" y2="16" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 3" opacity=".85"/>
+                <text x="75" y="12" text-anchor="middle" font-size="7" fill="rgba(255,255,255,.45)">网</text>
+                <polyline id="R_lift"  fill="none" stroke="#8fc0ff" stroke-width="1.8" stroke-dasharray="4 4" stroke-linecap="round" opacity=".8"/>
+                <polyline id="R_smash" fill="none" stroke="#ff5a4f" stroke-width="3"   stroke-linecap="round"/>
+                <polyline id="R_block" fill="none" stroke="#3b8cff" stroke-width="2"   stroke-linecap="round"/>
+                <polyline id="R_kill"  fill="none" stroke="#ff8c78" stroke-width="3"   stroke-linecap="round"/>
+                <polyline id="R_tC" fill="none" stroke="#3b8cff" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round" opacity=".6"/>
+                <polyline id="R_tD" fill="none" stroke="#25c9e0" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round" opacity=".6"/>
+                <g id="R_C"><circle r="8.5" fill="rgba(59,140,255,.2)" stroke="#3b8cff" stroke-width="1.9"/></g>
+                <g id="R_D"><circle r="8.5" fill="rgba(37,201,224,.18)" stroke="#25c9e0" stroke-width="1.9"/></g>
+                <g id="R_ball"><circle r="6" fill="rgba(255,255,255,.2)"/><circle r="3" fill="#fff" stroke="#dbe6f3" stroke-width="1.2"/></g>
               </svg>
             </div>
           </div>
-          <div class="formkey"><span class="k"><i style="background:#ff5a4f"></i>你</span><span class="k"><i style="background:#ff8c78"></i>搭档</span><span class="hint">同为我方 · 红色系</span></div>
-          <div class="formnote"><b>轮转逻辑:</b> 你杀球后冲上网,搭档自然补到你身后的后场,两人由「左右」切换成「前后」——这是双打进攻的标准阵型,前封后攻、压制对手。</div>
+
+          <div class="dphase" id="dPhase">对方起高球 · 我方左右站位</div>
+
+          <div class="legend">
+            <span><i class="pt" style="background:#ff5a4f"></i>你</span>
+            <span><i class="pt" style="background:#ffaf3a"></i>搭档</span>
+            <span><i class="pt" style="background:#3b8cff"></i><i class="pt" style="background:#25c9e0;margin-left:3px"></i>对手</span>
+            <span><i style="border-top-color:#ff5a4f"></i>杀球</span>
+            <span><i style="border-top-color:#3b8cff"></i>挡网/起高</span>
+            <span><i class="dash" style="border-top-color:#ff5a4f"></i>跑位</span>
+          </div>
+
+          <div class="controls">
+            <button class="pbtn" id="playBtn2">▶</button>
+            <button class="sbtn" id="resetBtn2">↺</button>
+            <input class="seek" id="seek2" type="range" min="0" max="1000" value="0">
+            <button class="speed" id="speedBtn2">1×</button>
+          </div>
+
+          <div class="formnote"><b>轮转逻辑:</b> 左右两半是同一回合——<b>我方(左)</b>杀球后由「左右站位」切「前后站位」(你上网、搭档补后场)，前封后攻；<b>对方(右)</b>始终保持「左右站位」平行分守接杀。双打跑位关键：进攻转前后、防守保左右。</div>
         </div>
 
         <!-- ===== scenario ===== -->
@@ -349,12 +373,6 @@
             <li>杀球落点优先<b>追身 / 两边底线前</b>,逼出弱挡网</li>
             <li>连续杀上网很<b>耗体能</b>,注意分配并及时回位</li>
           </ul>
-        </div>
-
-        <!-- ===== AI analysis ===== -->
-        <div class="card analysis">
-          <div class="card-h"><span class="dot"></span><h2>AI 战术解析</h2><span class="ai-tag">AI生成</span></div>
-          <p><b>「杀球上网」的本质不是杀得多重,而是杀完能不能马上跟上去封网。</b>当你用下压的杀球逼出对手被动挡网时,球速变慢、落点变浅,正是网前扑推的最佳窗口——谁先到网前,谁就掌握这一分。它把一次单纯的进攻,转化成了真正的<b>得分手段</b>;在双打里,它还承担着从「左右防守站位」切换到「前后进攻站位」的轮转职责。</p>
         </div>
 
         <div class="foot">羽毛球 AI 助手 · 技术战术教学 · Demo</div>
@@ -489,6 +507,104 @@
   stepEls.forEach(el=> el.onclick = ()=>{ pause(); p=parseFloat(el.dataset.a); render(p); });
 
   render(0);
+</script>
+
+<script>
+/* 双打跑位 · 左右半场对比 —— 沿用单人示意动画的关键帧引擎(独立作用域) */
+(function(){
+  const $ = id => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  /* 半场 viewBox 150x196, 网在上(y≈16)、人在下。两半同一回合、共享时间轴。
+     球只在"本方半场"出现：过网到对面即消失，被击回再出现。 */
+  // 球的"在场段"：{a,b 时间窗, p1 起点, p2 终点, tr 轨迹polyline}
+  const shotsL = [
+    {a:0.12,b:0.26,p1:[70,18],  p2:[108,164],tr:'L_lift'},   // 对方挑球过网 → 落我后场
+    {a:0.26,b:0.35,p1:[108,164],p2:[58,18],  tr:'L_smash'},   // 我方杀球：从落点 → 出网
+    {a:0.53,b:0.62,p1:[84,18],  p2:[88,56],  tr:'L_block'},   // 对方挡回 → 我方网前
+    {a:0.62,b:0.70,p1:[88,56],  p2:[66,18],  tr:'L_kill'}     // 我方扑推：网前 → 出网(连贯,无停顿)
+  ];
+  const shotsR = [
+    {a:0.00,b:0.12,p1:[76,100], p2:[66,18],  tr:'R_lift'},    // 对方起高球 → 出网
+    {a:0.35,b:0.44,p1:[60,18],  p2:[50,150], tr:'R_smash'},   // 我方杀球过网 → 落对方左场
+    {a:0.44,b:0.53,p1:[50,150], p2:[72,18],  tr:'R_block'},   // 对方挡网 → 出网
+    {a:0.70,b:0.90,p1:[80,18],  p2:[116,150],tr:'R_kill'},    // 我方扑推过网 → 对方右空当
+    {a:0.90,b:1.00,p1:[116,150],p2:[116,150],tr:null}         // 落地得分(短暂定格)
+  ];
+
+  // 跑位(连续关键帧)
+  const aKF = [{p:0,x:100,y:112},{p:0.26,x:106,y:158},{p:0.35,x:104,y:150},{p:0.62,x:84,y:56},{p:0.74,x:90,y:52},{p:1,x:90,y:52}];   // 你:接→杀→连贯上网(0.62到网即扑)
+  const bKF = [{p:0,x:50,y:112},{p:0.26,x:56,y:114},{p:0.35,x:66,y:120},{p:0.53,x:76,y:140},{p:0.62,x:82,y:160},{p:1,x:82,y:162}];   // 搭档:持续补后场
+  const cKF = [{p:0,x:70,y:96},{p:0.12,x:66,y:102},{p:0.35,x:58,y:130},{p:0.44,x:52,y:142},{p:0.53,x:56,y:128},{p:0.70,x:62,y:112},{p:1,x:64,y:110}];     // 对方左防(挑+挡)
+  const dKF = [{p:0,x:98,y:96},{p:0.26,x:98,y:104},{p:0.44,x:100,y:118},{p:0.70,x:98,y:112},{p:0.84,x:110,y:140},{p:1,x:112,y:142}];  // 对方右防(末尾扑救)
+
+  const ptrails = [{el:'L_tA',kf:aKF},{el:'L_tB',kf:bKF},{el:'R_tC',kf:cKF},{el:'R_tD',kf:dKF}];
+  const dots = [['L_A',aKF],['L_B',bKF],['R_C',cKF],['R_D',dKF]];
+  const phases = [
+    {a:0.00,t:'对方起高球 · 我方左右站位'},
+    {a:0.26,t:'我方后场杀斜线'},
+    {a:0.44,t:'对方左右站位挡网'},
+    {a:0.53,t:'我方上网 · 搭档补后场'},
+    {a:0.62,t:'网前扑推得分 · 完成轮转'}
+  ];
+
+  function posAt(kf,p){
+    if(p<=kf[0].p) return {x:kf[0].x,y:kf[0].y};
+    for(let i=0;i<kf.length-1;i++){const A=kf[i],B=kf[i+1];if(p<=B.p){const t=(p-A.p)/((B.p-A.p)||1);return {x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t};}}
+    const L=kf[kf.length-1];return {x:L.x,y:L.y};
+  }
+  function trail(kf,p){           // 跑位虚线([0,0.88]逐步揭示)
+    const f=clamp(p/0.88,0,1); if(f<=0) return '';
+    const end=0.88*f, N=20, pts=[];
+    for(let i=0;i<=N;i++){const pp=end*(i/N);const q=posAt(kf,pp);pts.push(q.x.toFixed(1)+','+q.y.toFixed(1));}
+    return pts.join(' ');
+  }
+  function setT(id,q){$(id).setAttribute('transform','translate('+q.x.toFixed(1)+','+q.y.toFixed(1)+')');}
+
+  function drawShots(shots,p){     // 画本半场球轨迹(直线逐步揭示) + 返回当前在场球位
+    let ball=null;
+    shots.forEach(s=>{
+      const f=clamp((p-s.a)/(s.b-s.a),0,1);
+      if(s.tr){
+        const el=$(s.tr);
+        if(f<=0){ el.setAttribute('points',''); }
+        else {
+          const cx=lerp(s.p1[0],s.p2[0],f), cy=lerp(s.p1[1],s.p2[1],f);
+          el.setAttribute('points', s.p1[0]+','+s.p1[1]+' '+cx.toFixed(1)+','+cy.toFixed(1));
+        }
+      }
+      if(p>=s.a && p<=s.b){ const cx=lerp(s.p1[0],s.p2[0],f), cy=lerp(s.p1[1],s.p2[1],f); ball={x:cx,y:cy}; }
+    });
+    return ball;
+  }
+  function showBall(id,pos){
+    const g=$(id);
+    if(pos){ g.setAttribute('opacity','1'); g.setAttribute('transform','translate('+pos.x.toFixed(1)+','+pos.y.toFixed(1)+')'); }
+    else g.setAttribute('opacity','0');
+  }
+
+  function render(p){
+    showBall('L_ball', drawShots(shotsL,p));   // 球过网消失/回来再现
+    showBall('R_ball', drawShots(shotsR,p));
+    ptrails.forEach(t=>$(t.el).setAttribute('points',trail(t.kf,p)));
+    dots.forEach(d=>setT(d[0],posAt(d[1],p)));
+    let ph=phases[0]; for(const q of phases) if(p>=q.a) ph=q;
+    $('dPhase').textContent=ph.t;
+    $('seek2').value=Math.round(p*1000);
+  }
+
+  let p=0, playing=false, speed=1, last=0; const BASE=6400;
+  function loop(ts){if(!playing)return;if(!last)last=ts;const dt=ts-last;last=ts;p+=dt/(BASE/speed);if(p>=1){p=1;playing=false;$('playBtn2').textContent='↻';render(p);return;}render(p);requestAnimationFrame(loop);}
+  function play(){if(p>=1)p=0;playing=true;last=0;$('playBtn2').textContent='❚❚';requestAnimationFrame(loop);}
+  function pause(){playing=false;$('playBtn2').textContent='▶';}
+  $('playBtn2').onclick=()=>playing?pause():play();
+  $('resetBtn2').onclick=()=>{pause();p=0;render(0);};
+  $('speedBtn2').onclick=()=>{speed=speed===1?0.5:(speed===0.5?2:1);$('speedBtn2').textContent=speed+'×';};
+  $('seek2').oninput=e=>{pause();p=e.target.value/1000;render(p);};
+
+  render(0);
+})();
 </script>
 </body>
 </html>
