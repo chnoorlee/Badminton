@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd /Users/zhangzimo/Desktop/CPS/aws-tiktok-hachthon && pnpm lint 2>&1 | tail -3"
+            "command": "pnpm lint 2>&1 | tail -3"
           }
         ]
       }
@@ -44,7 +44,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd /Users/zhangzimo/Desktop/CPS/aws-tiktok-hachthon && pnpm lint 2>&1 | tail -3 && pnpm typecheck 2>&1 | tail -3"
+            "command": "pnpm lint 2>&1 | tail -3 && pnpm typecheck 2>&1 | tail -3"
           }
         ]
       }
