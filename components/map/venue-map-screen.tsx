@@ -22,16 +22,12 @@ import {
 } from "@/components/map/interactive-map";
 import { MapOverview } from "@/components/map/map-overview";
 import { VenueList } from "@/components/map/venue-list";
-import { BottomNav } from "@/components/layout/bottom-nav";
-import { KeyboardProvider } from "@/components/keyboard/keyboard-provider";
-import { ChatBox, type ChatContext } from "@/components/chat/chat-box";
 
-/** 与场馆地图页匹配的 AI 球友引导:聚焦"找场 / 订场" */
-const CHAT_CONTEXT: ChatContext = {
-  hint: "今晚去哪打?让 AI 帮你找场馆",
-  placeholder: "问问订场 / 距离 / 价格…",
-};
-
+/**
+ * 场馆全屏页:作为 HomeFlow 4 段流之一被嵌入,
+ * 因此不在内部挂载 KeyboardProvider / BottomNav / ChatBox,
+ * 这些由父级共享一份,以保证翻页时状态/上下文一致。
+ */
 export function VenueMapScreen() {
   const ranked = useMemo(() => rankedCourts(), []);
   const optimal = ranked[0];
@@ -44,7 +40,6 @@ export function VenueMapScreen() {
   const [mapT, setMapT] = useState<Transform | null>(null);
   const [mapVp, setMapVp] = useState<Viewport | null>(null);
   const [recenter, setRecenter] = useState(0);
-  const [chatOpen, setChatOpen] = useState(false);
 
   const onViewportChange = useCallback((t: Transform, vp: Viewport) => {
     setMapT(t);
@@ -54,8 +49,7 @@ export function VenueMapScreen() {
   const selected = courts.find((c) => c.id === selectedId) ?? optimal;
 
   return (
-    <KeyboardProvider>
-    <div className="absolute inset-0 flex flex-col bg-[#08110c]">
+    <div className="relative flex h-full w-full flex-col bg-[#08110c]">
       {/* —— 顶部状态栏 + 关注/推荐 —— */}
       <header className="relative z-30 shrink-0">
         <div className="flex h-[50px] items-center justify-between px-[26px] pt-[14px] text-sm font-semibold text-[var(--txt)]">
@@ -168,18 +162,8 @@ export function VenueMapScreen() {
         />
       </section>
 
-      {/* 底部导航占位:78px Dock + 14px gap + 50px Chat 胶囊 + 8px 缓冲 */}
+      {/* 给父级 BottomNav(78px) + ChatBox 胶囊(50px) + 缓冲留空 */}
       <div className="h-[150px] shrink-0" />
-
-      {/* AI 球友胶囊 — 收起态:浮在 Dock 上方;展开态:接管整屏 */}
-      <ChatBox
-        open={chatOpen}
-        onOpenChange={setChatOpen}
-        context={CHAT_CONTEXT}
-      />
-
-      <BottomNav dimmed={chatOpen} />
     </div>
-    </KeyboardProvider>
   );
 }

@@ -8,6 +8,8 @@ interface CardCarouselProps {
   className?: string;
   initialIndex?: number;
   onIndexChange?: (index: number) => void;
+  /** 全屏页流:slide 取消 px-[18px] 内边距,内容自身负责安全区 */
+  fullBleed?: boolean;
 }
 
 export interface CardCarouselHandle {
@@ -15,7 +17,10 @@ export interface CardCarouselHandle {
 }
 
 export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
-  function CardCarousel({ children, className, initialIndex = 0, onIndexChange }, ref) {
+  function CardCarousel(
+    { children, className, initialIndex = 0, onIndexChange, fullBleed = false },
+    ref,
+  ) {
     const scrollRef = useRef<HTMLDivElement>(null);
     const [ready, setReady] = useState(false);
     const childCount = Array.isArray(children) ? children.length : 1;
@@ -66,7 +71,10 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
               ? children.map((child, i) => (
                   <div
                     key={i}
-                    className="w-full shrink-0 snap-start snap-always px-[18px] h-full overflow-hidden"
+                    className={cn(
+                      "relative w-full shrink-0 snap-start snap-always h-full overflow-hidden",
+                      fullBleed ? "" : "px-[18px]",
+                    )}
                   >
                     {child}
                   </div>
