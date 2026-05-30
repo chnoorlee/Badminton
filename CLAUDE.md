@@ -1,0 +1,1 @@
+Use shadcn components to design the UI if possible.

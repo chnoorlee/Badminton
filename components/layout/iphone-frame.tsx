@@ -15,7 +15,8 @@ export function IPhoneFrame({ children }: { children: React.ReactNode }) {
           height: 820,
           borderRadius: 46,
           padding: 11,
-          boxShadow: "0 0 0 2px #2a2a2a, 0 40px 90px rgba(0,0,0,.7)",
+          boxShadow:
+            "0 0 0 2px #2a2a2a, 0 40px 90px rgba(0,0,0,.7), 0 0 80px rgba(34,224,161,0.03)",
         }}
       >
         {/* Dynamic island */}
@@ -38,6 +39,16 @@ export function IPhoneFrame({ children }: { children: React.ReactNode }) {
           style={{ borderRadius: 36 }}
         >
           {children}
+
+          {/* Screen edge glow */}
+          <div
+            className="pointer-events-none absolute inset-0 z-[55]"
+            style={{
+              borderRadius: 36,
+              boxShadow:
+                "inset 0 0 30px rgba(34,224,161,0.04), inset 0 0 60px rgba(0,0,0,0.15)",
+            }}
+          />
         </div>
       </div>
     </div>
