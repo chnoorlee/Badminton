@@ -1,5 +1,3 @@
-"use client";
-
 export function BottomNav() {
   const tabs = [
     { label: "首页", active: true },
@@ -10,7 +8,7 @@ export function BottomNav() {
   ];
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50">
       <div
         className="flex items-start justify-around pt-3.5"
         style={{
@@ -36,7 +34,6 @@ export function BottomNav() {
           )
         )}
       </div>
-      {/* Home indicator bar */}
       <div className="absolute bottom-2 left-1/2 h-1 w-[120px] -translate-x-1/2 rounded-full bg-white" />
     </div>
   );

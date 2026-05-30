@@ -1,16 +1,14 @@
-"use client";
-
 export function FeedHeader() {
   return (
-    <>
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-50">
       {/* Status bar */}
-      <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-[26px] pt-[14px] h-[50px] text-sm font-semibold text-[var(--txt)]">
+      <div className="flex h-[50px] items-center justify-between px-[26px] pt-[14px] text-sm font-semibold text-[var(--txt)]">
         <span>9:41</span>
         <span>📶 🔋</span>
       </div>
 
       {/* Feed tabs */}
-      <div className="absolute inset-x-0 top-[54px] z-30 flex items-center justify-center gap-4 text-sm text-[var(--txt-faint)]">
+      <div className="flex items-center justify-center gap-4 text-sm text-[var(--txt-faint)]">
         {["团购", "经验", "同城", "关注"].map((tab) => (
           <span key={tab}>{tab}</span>
         ))}
@@ -20,6 +18,6 @@ export function FeedHeader() {
         </span>
         <span className="absolute right-[18px] text-base">🔍</span>
       </div>
-    </>
+    </div>
   );
 }

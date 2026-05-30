@@ -13,6 +13,11 @@ import { RainGuideCard } from "@/components/cards/rain-guide-card";
 export default function Home() {
   return (
     <main className="h-dvh w-full overflow-hidden">
+      {/* Fixed chrome - stays on top while videos scroll */}
+      <FeedHeader />
+      <BottomNav />
+
+      {/* Scrollable video feed */}
       <VideoFeed>
         {/* Video 1: Regular badminton video */}
         <VideoScreen>
@@ -27,7 +32,6 @@ export default function Home() {
               <span className="text-[120px] opacity-60">🏸</span>
             </div>
           </div>
-          <FeedHeader />
           <VideoPlaceholder
             emoji="🏸"
             title="杀球要点：手腕爆发力是关键"
@@ -36,7 +40,6 @@ export default function Home() {
             likes="12.3w"
             comments="3456"
           />
-          <BottomNav />
         </VideoScreen>
 
         {/* Video 2: Another regular video */}
@@ -52,7 +55,6 @@ export default function Home() {
               <span className="text-[120px] opacity-60">🏆</span>
             </div>
           </div>
-          <FeedHeader />
           <VideoPlaceholder
             emoji="🏆"
             title="石宇奇 2026 全英赛决赛精彩集锦"
@@ -61,13 +63,11 @@ export default function Home() {
             likes="45.6w"
             comments="1.2w"
           />
-          <BottomNav />
         </VideoScreen>
 
         {/* Video 3: THE AI CARD EXPERIENCE (horizontal carousel) */}
         <VideoScreen>
           <CourtBackdrop />
-          <FeedHeader />
 
           <div className="absolute inset-0 z-20 flex flex-col justify-end pb-24">
             <CardCarousel>
@@ -98,8 +98,6 @@ export default function Home() {
               上滑继续看视频
             </p>
           </div>
-
-          <BottomNav />
         </VideoScreen>
 
         {/* Video 4: Regular video */}
@@ -115,7 +113,6 @@ export default function Home() {
               <span className="text-[120px] opacity-60">💪</span>
             </div>
           </div>
-          <FeedHeader />
           <VideoPlaceholder
             emoji="💪"
             title="羽毛球体能训练：核心力量怎么练"
@@ -124,7 +121,6 @@ export default function Home() {
             likes="8.7w"
             comments="2134"
           />
-          <BottomNav />
         </VideoScreen>
       </VideoFeed>
     </main>
