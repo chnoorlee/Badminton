@@ -12,17 +12,22 @@ export function FeedHeader() {
         </div>
       </div>
 
-      {/* Feed tabs */}
-      <div className="flex items-center justify-center gap-4 text-sm text-[var(--txt-faint)]">
-        {["团购", "经验", "同城", "关注"].map((tab) => (
-          <span key={tab}>{tab}</span>
-        ))}
-        <span className="relative text-[15px] font-bold text-white">
+      {/* TikTok-style tabs: 关注 | 推荐 */}
+      <div className="relative flex items-center justify-center gap-5">
+        <span className="text-[15px] text-white/60">关注</span>
+        <span className="text-[15px] text-white/30">|</span>
+        <span className="relative text-[16px] font-bold text-white">
           推荐
-          <span className="absolute bottom-[-7px] left-1/2 h-[3px] w-4 -translate-x-1/2 rounded-[2px] bg-[var(--accent)]" />
+          <span
+            className="absolute -bottom-[6px] left-1/2 -translate-x-1/2 h-[3px] w-5 rounded-full"
+            style={{
+              background: "var(--accent)",
+              boxShadow: "0 0 8px var(--accent-glow)",
+            }}
+          />
         </span>
-        <span className="absolute right-[18px]">
-          <Search size={16} className="text-[var(--txt-faint)]" />
+        <span className="absolute right-[18px] flex h-8 w-8 items-center justify-center rounded-full bg-white/10 backdrop-blur-[8px]">
+          <Search size={15} className="text-white/70" />
         </span>
       </div>
     </div>

@@ -1,74 +1,80 @@
 "use client";
 
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useLayoutEffect, useState, useCallback, forwardRef, useImperativeHandle } from "react";
 import { cn } from "@/lib/utils";
 
 interface CardCarouselProps {
   children: React.ReactNode;
   className?: string;
+  initialIndex?: number;
+  onIndexChange?: (index: number) => void;
 }
 
-export function CardCarousel({ children, className }: CardCarouselProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const childCount = Array.isArray(children) ? children.length : 1;
+export interface CardCarouselHandle {
+  scrollToIndex: (index: number) => void;
+}
 
-  const updateDots = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const idx = Math.round(el.scrollLeft / el.clientWidth);
-    setActiveIndex(idx);
-  }, []);
+export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
+  function CardCarousel({ children, className, initialIndex = 0, onIndexChange }, ref) {
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const [ready, setReady] = useState(false);
+    const childCount = Array.isArray(children) ? children.length : 1;
 
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.addEventListener("scroll", updateDots, { passive: true });
-    return () => el.removeEventListener("scroll", updateDots);
-  }, [updateDots]);
+    const updateIndex = useCallback(() => {
+      const el = scrollRef.current;
+      if (!el) return;
+      const idx = Math.round(el.scrollLeft / el.clientWidth);
+      onIndexChange?.(idx);
+    }, [onIndexChange]);
 
-  return (
-    <div className={cn("flex flex-col min-h-0", className)}>
-      <div
-        ref={scrollRef}
-        className="overflow-x-auto snap-x snap-mandatory hide-scrollbar min-h-0 flex-1 max-w-full"
-      >
-        <div className="flex h-full">
-          {Array.isArray(children)
-            ? children.map((child, i) => (
-                <div
-                  key={i}
-                  className="w-full shrink-0 snap-start snap-always px-[18px] h-full overflow-y-auto overflow-x-hidden hide-scrollbar"
-                >
-                  {child}
-                </div>
-              ))
-            : children}
+    useLayoutEffect(() => {
+      const el = scrollRef.current;
+      if (!el) return;
+      if (initialIndex !== 0) {
+        el.scrollLeft = initialIndex * el.clientWidth;
+      }
+      setReady(true);
+    }, [initialIndex]);
+
+    useEffect(() => {
+      const el = scrollRef.current;
+      if (!el) return;
+      el.addEventListener("scroll", updateIndex, { passive: true });
+      return () => el.removeEventListener("scroll", updateIndex);
+    }, [updateIndex]);
+
+    useImperativeHandle(ref, () => ({
+      scrollToIndex(index: number) {
+        scrollRef.current?.scrollTo({
+          left: index * scrollRef.current.clientWidth,
+          behavior: "smooth",
+        });
+      },
+    }));
+
+    return (
+      <div className={cn("flex flex-col min-h-0", className)}>
+        <div
+          ref={scrollRef}
+          className={cn(
+            "overflow-x-auto snap-x snap-mandatory hide-scrollbar min-h-0 flex-1 max-w-full transition-opacity duration-150",
+            ready ? "opacity-100" : "opacity-0"
+          )}
+        >
+          <div className="flex h-full">
+            {Array.isArray(children)
+              ? children.map((child, i) => (
+                  <div
+                    key={i}
+                    className="w-full shrink-0 snap-start snap-always px-[18px] h-full overflow-hidden"
+                  >
+                    {child}
+                  </div>
+                ))
+              : children}
+          </div>
         </div>
       </div>
-
-      {/* Dot indicators */}
-      {childCount > 1 && (
-        <div className="flex items-center justify-center gap-[5px] py-2 shrink-0">
-          {Array.from({ length: childCount }).map((_, i) => (
-            <span
-              key={i}
-              className={cn(
-                "h-[3px] rounded-[2px] transition-all duration-300",
-                i === activeIndex
-                  ? "w-[26px] bg-white"
-                  : "w-[18px] bg-white/22 cursor-pointer"
-              )}
-              onClick={() => {
-                scrollRef.current?.scrollTo({
-                  left: i * scrollRef.current.clientWidth,
-                  behavior: "smooth",
-                });
-              }}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
+    );
+  }
+);
