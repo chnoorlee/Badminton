@@ -4,9 +4,11 @@ interface BottomNavProps {
   activeIndex?: number;
   pageCount?: number;
   onDotClick?: (index: number) => void;
+  /** 聊天/键盘态淡出隐藏,营造沉浸感 */
+  dimmed?: boolean;
 }
 
-export function BottomNav({ activeIndex = 0, pageCount = 0, onDotClick }: BottomNavProps) {
+export function BottomNav({ activeIndex = 0, pageCount = 0, onDotClick, dimmed = false }: BottomNavProps) {
   const tabs = [
     { label: "首页", active: true, icon: Home },
     { label: "朋友", active: false, icon: Users },
@@ -16,7 +18,13 @@ export function BottomNav({ activeIndex = 0, pageCount = 0, onDotClick }: Bottom
   ];
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-50">
+    <div
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-50 transition-all duration-300 ease-out"
+      style={{
+        opacity: dimmed ? 0 : 1,
+        transform: dimmed ? "translateY(100%)" : "translateY(0)",
+      }}
+    >
       <div
         className="flex items-start justify-around pt-3"
         style={{
