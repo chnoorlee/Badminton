@@ -17,12 +17,8 @@ import {
 } from "@/lib/courts";
 import { InteractiveMap } from "@/components/map/interactive-map";
 import { VenueList } from "@/components/map/venue-list";
+import { CARD_SPRING as SPRING } from "@/lib/animation";
 
-/**
- * 苹果书签式放大缓动:350ms,带极轻微的回弹尾劲。
- * 用 cubic-bezier 同时驱动宽高 → CSS 层面就能完成"地图放大、卡片下移"的同步丝滑。
- */
-const SPRING = "350ms cubic-bezier(0.34, 1.18, 0.64, 1)";
 /** 展开后地图占整张屏(slide)的 5/8 ≈ 0.625;iPhoneFrame 内屏约 798px → ~498px */
 const EXPANDED_HEIGHT_RATIO = 5 / 8;
 

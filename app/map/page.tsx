@@ -1,10 +1,5 @@
-import { IPhoneFrame } from "@/components/layout/iphone-frame";
-import { HomeFlow } from "@/components/home-flow";
+import { redirect } from "next/navigation";
 
 export default function MapPage() {
-  return (
-    <IPhoneFrame>
-      <HomeFlow initialIndex={2} />
-    </IPhoneFrame>
-  );
+  redirect("/");
 }

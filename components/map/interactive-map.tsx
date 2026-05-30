@@ -20,12 +20,12 @@ import {
   routeBounds,
   type Pt,
 } from "@/lib/map-geo";
+import { MAP_SPRING } from "@/lib/animation";
+import { useMapGestures } from "@/components/map/use-map-gestures";
 
 const MIN_SCALE = 0.78;
 const MAX_SCALE = 3.2;
-const OVERSCAN = 170; // 地图四周可拖出的余量（世界单位）
-const TAP_SLOP = 9; // 小于该位移视为「点按」而非「拖动」
-const SPRING = "transform 0.62s cubic-bezier(0.22, 1, 0.36, 1)"; // 苹果阻尼感
+const OVERSCAN = 170;
 
 export type Transform = { x: number; y: number; scale: number };
 export type Viewport = { w: number; h: number };
@@ -34,7 +34,6 @@ function clampNum(v: number, min: number, max: number) {
   return Math.min(max, Math.max(min, v));
 }
 
-// 约束平移，避免把世界拖出视野；内容比视野小时居中
 function clampTransform(t: Transform, vp: Viewport): Transform {
   const scale = clampNum(t.scale, MIN_SCALE, MAX_SCALE);
   const visW = vp.w / scale;
@@ -69,7 +68,6 @@ function centerOn(pt: Pt, scale: number, vp: Viewport): Transform {
   );
 }
 
-// 让一条路线（含起终点）恰好框进视野的缩放
 function fitScale(b: ReturnType<typeof routeBounds>, vp: Viewport, padPx: number) {
   const bw = Math.max(b.maxX - b.minX, 1);
   const bh = Math.max(b.maxY - b.minY, 1);
@@ -78,7 +76,6 @@ function fitScale(b: ReturnType<typeof routeBounds>, vp: Viewport, padPx: number
   return clampNum(Math.min(sx, sy), MIN_SCALE, MAX_SCALE);
 }
 
-// 「平移到某球馆」的目标镜头：尽量保持当前缩放，只有放太大装不下整条路线时才轻微缩小
 function frameForCourt(
   id: string,
   vp: Viewport,
@@ -116,23 +113,10 @@ export function InteractiveMap({
   const [transform, setTransform] = useState<Transform>({ x: 0, y: 0, scale: 1 });
   const [animating, setAnimating] = useState(false);
 
-  // refs 供事件处理读取最新值，避免闭包过期
   const tRef = useRef(transform);
   const vpRef = useRef<Viewport | null>(vp);
   const didInit = useRef(false);
 
-  const pointers = useRef<Map<number, { x: number; y: number }>>(new Map());
-  const panRef = useRef<{ px: number; py: number; tx: number; ty: number } | null>(
-    null
-  );
-  const pinchRef = useRef<{ dist: number; scale: number; world: Pt } | null>(
-    null
-  );
-  const tapRef = useRef<{ id: string | null; px: number; py: number } | null>(
-    null
-  );
-
-  // 渲染后把最新状态写入 ref，供事件处理与下方 effect 读取最新值（避免闭包过期）
   useEffect(() => {
     tRef.current = transform;
     vpRef.current = vp;
@@ -144,7 +128,9 @@ export function InteractiveMap({
     setTransform(clampTransform(next, v));
   }, []);
 
-  // —— 测量视野尺寸 ——
+  const { relPoint, onPointerDown, onPointerMove, onPointerUp } =
+    useMapGestures(viewportRef, apply, tRef, MIN_SCALE, MAX_SCALE, onSelect, setAnimating);
+
   useLayoutEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -158,16 +144,13 @@ export function InteractiveMap({
     return () => ro.disconnect();
   }, []);
 
-  // —— 首次测量后，进入即框住默认球馆的路线 ——
   useLayoutEffect(() => {
     if (!vp || didInit.current) return;
     didInit.current = true;
     setTransform(frameForCourt(selectedId, vp, 1.05));
-    // selectedId 仅取首帧，后续切换由下方 effect 负责
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vp]);
 
-  // —— 选中球馆变化 → 丝滑平移镜头 ——
   useEffect(() => {
     if (!vp || !didInit.current) return;
     const target = frameForCourt(selectedId, vp, tRef.current.scale);
@@ -182,10 +165,8 @@ export function InteractiveMap({
       node.removeEventListener("transitionend", done);
       window.clearTimeout(fallback);
     };
-     
   }, [selectedId, vp]);
 
-  // —— 点击「重新居中」：复位到框住当前路线的舒适镜头 ——
   useEffect(() => {
     if (!vp || !didInit.current || recenterSignal === 0) return;
     setAnimating(true);
@@ -202,123 +183,10 @@ export function InteractiveMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recenterSignal]);
 
-  // —— 上报镜头给小地图 ——
   useEffect(() => {
     if (vp) onViewportChange?.(transform, vp);
   }, [transform, vp, onViewportChange]);
 
-  const relPoint = (clientX: number, clientY: number) => {
-    const r = viewportRef.current!.getBoundingClientRect();
-    return { x: clientX - r.left, y: clientY - r.top };
-  };
-
-  const onPointerDown = useCallback((e: React.PointerEvent) => {
-    const el = viewportRef.current;
-    if (!el) return;
-    el.setPointerCapture(e.pointerId);
-    setAnimating(false);
-    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    const hit = (e.target as HTMLElement).closest("[data-court-id]");
-    tapRef.current = {
-      id: hit?.getAttribute("data-court-id") ?? null,
-      px: e.clientX,
-      py: e.clientY,
-    };
-
-    if (pointers.current.size === 1) {
-      panRef.current = {
-        px: e.clientX,
-        py: e.clientY,
-        tx: tRef.current.x,
-        ty: tRef.current.y,
-      };
-    } else if (pointers.current.size === 2) {
-      // 起始双指：记录初始间距与缩放中心（世界坐标），用于捏合缩放
-      const pts = [...pointers.current.values()];
-      if (pts.length >= 2) {
-        const [a, b] = pts;
-        const mid = relPoint((a.x + b.x) / 2, (a.y + b.y) / 2);
-        const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-        const t = tRef.current;
-        pinchRef.current = {
-          dist,
-          scale: t.scale,
-          world: { x: (mid.x - t.x) / t.scale, y: (mid.y - t.y) / t.scale },
-        };
-        panRef.current = null;
-        tapRef.current = null;
-      }
-    }
-  }, []);
-
-  const onPointerMove = useCallback(
-    (e: React.PointerEvent) => {
-      if (!pointers.current.has(e.pointerId)) return;
-      pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-      if (pointers.current.size >= 2 && pinchRef.current) {
-        const pts = [...pointers.current.values()];
-        const [a, b] = pts;
-        const mid = relPoint((a.x + b.x) / 2, (a.y + b.y) / 2);
-        const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-        const scale = clampNum(
-          (pinchRef.current.scale * dist) / pinchRef.current.dist,
-          MIN_SCALE,
-          MAX_SCALE
-        );
-        apply({
-          x: mid.x - pinchRef.current.world.x * scale,
-          y: mid.y - pinchRef.current.world.y * scale,
-          scale,
-        });
-      } else if (panRef.current) {
-        const dx = e.clientX - panRef.current.px;
-        const dy = e.clientY - panRef.current.py;
-        apply({
-          x: panRef.current.tx + dx,
-          y: panRef.current.ty + dy,
-          scale: tRef.current.scale,
-        });
-      }
-    },
-    [apply]
-  );
-
-  const onPointerUp = useCallback(
-    (e: React.PointerEvent) => {
-      pointers.current.delete(e.pointerId);
-      const el = viewportRef.current;
-      if (el?.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
-
-      // 点按选中：位移很小且命中了某个球馆
-      const tap = tapRef.current;
-      if (
-        tap?.id &&
-        Math.hypot(e.clientX - tap.px, e.clientY - tap.py) < TAP_SLOP
-      ) {
-        onSelect(tap.id);
-      }
-
-      if (pointers.current.size < 2) pinchRef.current = null;
-      if (pointers.current.size === 1) {
-        const [only] = [...pointers.current.values()];
-        panRef.current = {
-          px: only.x,
-          py: only.y,
-          tx: tRef.current.x,
-          ty: tRef.current.y,
-        };
-      }
-      if (pointers.current.size === 0) {
-        panRef.current = null;
-        tapRef.current = null;
-      }
-    },
-    [onSelect]
-  );
-
-  // —— 滚轮 / 触控板缩放（桌面验证用），非被动以便 preventDefault ——
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -334,7 +202,7 @@ export function InteractiveMap({
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [apply]);
+  }, [apply, relPoint]);
 
   const { x, y, scale } = transform;
   const selectedRoute = streetRoute(courtPoint(selectedId));
@@ -355,7 +223,7 @@ export function InteractiveMap({
           height: MAP_H,
           transformOrigin: "0 0",
           transform: `translate(${x}px, ${y}px) scale(${scale})`,
-          transition: animating ? SPRING : "none",
+          transition: animating ? MAP_SPRING : "none",
           willChange: "transform",
         }}
       >
@@ -370,7 +238,6 @@ export function InteractiveMap({
               key={court.id}
               style={{ position: "absolute", left: pt.x, top: pt.y }}
             >
-              {/* 反向缩放，让标记在任意缩放下保持恒定大小 */}
               <div style={{ transform: `scale(${1 / scale})`, transformOrigin: "0 0" }}>
                 <button
                   data-court-id={court.id}
@@ -415,7 +282,6 @@ export function InteractiveMap({
   );
 }
 
-// —— 暗色模拟城市底图（路网 / 街区 / 河流 / 范围圈 / 当前路线 / 你的位置）——
 function CityLayer({ routePts }: { routePts: Pt[] }) {
   const CX = USER.x;
   const CY = USER.y;
@@ -441,7 +307,6 @@ function CityLayer({ routePts }: { routePts: Pt[] }) {
         </radialGradient>
       </defs>
 
-      {/* 超出边界的底图，缩小时不露黑边 */}
       <rect
         x={-OVERSCAN}
         y={-OVERSCAN}
@@ -450,7 +315,6 @@ function CityLayer({ routePts }: { routePts: Pt[] }) {
         fill="url(#imapGlow)"
       />
 
-      {/* 街区色块 */}
       <g fill="rgba(255,255,255,0.025)">
         {[
           [20, 80, 40, 44],
@@ -469,13 +333,11 @@ function CityLayer({ routePts }: { routePts: Pt[] }) {
       <rect x="252" y="148" width="58" height="46" rx="12" fill="rgba(34,224,161,0.07)" />
       <rect x="74" y="436" width="50" height="42" rx="12" fill="rgba(34,224,161,0.06)" />
 
-      {/* 河流 */}
       <path
         d="M -20 600 C 90 540, 130 470, 150 372 C 168 286, 250 250, 400 220 L 400 250 C 260 280, 196 312, 180 380 C 162 470, 110 560, -20 632 Z"
         fill="rgba(40,110,150,0.10)"
       />
 
-      {/* 次干道网格 */}
       <g stroke="rgba(255,255,255,0.045)" strokeWidth="7" strokeLinecap="round">
         {VERTICALS.map((vx) => (
           <line key={`v${vx}`} x1={vx} y1={-OVERSCAN} x2={vx} y2={MAP_H + OVERSCAN} />
@@ -485,7 +347,6 @@ function CityLayer({ routePts }: { routePts: Pt[] }) {
         ))}
       </g>
 
-      {/* 主干道 + 斜向大道 */}
       <g stroke="rgba(255,255,255,0.08)" strokeWidth="11" strokeLinecap="round">
         <line x1={CX} y1={-OVERSCAN} x2={CX} y2={MAP_H + OVERSCAN} />
         <line x1={-OVERSCAN} y1={CY} x2={MAP_W + OVERSCAN} y2={CY} />
@@ -496,7 +357,6 @@ function CityLayer({ routePts }: { routePts: Pt[] }) {
         <line x1={-OVERSCAN} y1={CY} x2={MAP_W + OVERSCAN} y2={CY} />
       </g>
 
-      {/* 范围圈 */}
       <circle cx={CX} cy={CY} r="200" fill="url(#imapRange)" />
       <circle
         cx={CX}
@@ -517,7 +377,6 @@ function CityLayer({ routePts }: { routePts: Pt[] }) {
         strokeDasharray="2 9"
       />
 
-      {/* 当前沿街折线路线 */}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         <path d={routeD} stroke="rgba(34,224,161,0.30)" strokeWidth="9" />
         <path d={routeD} stroke="var(--accent)" strokeWidth="3.4" />
@@ -543,7 +402,6 @@ function CityLayer({ routePts }: { routePts: Pt[] }) {
         ))}
       </g>
 
-      {/* 你的位置 */}
       <circle cx={CX} cy={CY} r="13" fill="rgba(34,224,161,0.18)">
         <animate attributeName="r" values="13;26;13" dur="2.4s" repeatCount="indefinite" />
         <animate attributeName="opacity" values="0.5;0;0.5" dur="2.4s" repeatCount="indefinite" />

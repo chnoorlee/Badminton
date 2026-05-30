@@ -69,7 +69,7 @@ export const courts: Court[] = [
     rating: 5.0,
     pricePerHour: 60,
     distanceKm: 3.0,
-    openSlot: "今晚 09:00–22:00",
+    openSlot: "今日 09:00–22:00",
     tags: ["国家级场馆", "可观赛"],
     aiQuote: "国家级场馆、可观赛，仪式感顶配的一次约球。",
   },
