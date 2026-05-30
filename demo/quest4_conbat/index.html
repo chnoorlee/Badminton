@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竞技赛事</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+  /* 业余赛事卡 */
+  .ev .top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+  .ev .nm{font-size:15.5px;font-weight:800;line-height:1.3;}
+  .status{font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;flex:0 0 auto;}
+  .status.open{background:var(--accent);color:#06241a;}
+  .status.soon{background:var(--gold);color:#3a2a00;}
+  .status.live{background:#ff4d4d;color:#fff;}
+  .need{margin-top:11px;font-size:12px;color:var(--dim);background:var(--glass-inner);border-radius:9px;padding:8px 10px;}
+  .need b{color:var(--accent);}
+
+  /* 职业大赛 比分牌 */
+  .live-tag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:#fff;background:#ff4d4d;padding:2px 8px;border-radius:6px;}
+  .live-tag .dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:bl 1s steps(1) infinite;}
+  @keyframes bl{50%{opacity:.3;}}
+  .board{display:flex;align-items:center;justify-content:space-between;margin-top:13px;}
+  .team{flex:1;text-align:center;}
+  .team .flag{font-size:30px;}
+  .team .tn{font-size:12.5px;font-weight:700;margin-top:4px;}
+  .vs{flex:0 0 auto;text-align:center;padding:0 6px;}
+  .vs .sc{font-size:30px;font-weight:900;letter-spacing:2px;}
+  .vs .st{font-size:10px;color:var(--faint);margin-top:2px;}
+
+  /* AI 预测 */
+  .predict{margin-top:6px;}
+  .predict .pl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px;}
+  .predict .pl b{font-weight:800;} .predict .pl .a{color:var(--accent);} .predict .pl .b{color:var(--pink);}
+  .pbar{height:9px;border-radius:6px;overflow:hidden;display:flex;}
+  .pbar .l{background:linear-gradient(90deg,var(--accent),var(--accent-2));}
+  .pbar .r{background:linear-gradient(90deg,#7a3a5a,var(--pink));}
+
+  /* 球风分析 */
+  .style2{display:flex;gap:10px;}
+  .style2 .s{flex:1;background:var(--glass-inner);border-radius:12px;padding:11px;}
+  .style2 .s .sn{font-size:13px;font-weight:800;}
+  .style2 .s .badge{font-size:10px;font-weight:800;padding:1px 7px;border-radius:5px;margin-left:5px;}
+  .style2 .s .badge.atk{background:rgba(255,122,176,.2);color:var(--pink);}
+  .style2 .s .badge.def{background:rgba(34,224,161,.16);color:var(--accent);}
+  .style2 .s ul{list-style:none;margin-top:8px;}
+  .style2 .s li{font-size:11.5px;color:var(--dim);line-height:1.5;padding-left:12px;position:relative;}
+  .style2 .s li::before{content:"";position:absolute;left:1px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--faint);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="phone">
+  <div class="island"></div>
+  <div class="screen">
+
+    <div class="backdrop">
+      <div class="court">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="none">
+          <g stroke="rgba(255,255,255,.5)" stroke-width="1.5" fill="none">
+            <rect x="60" y="20" width="280" height="260"/>
+            <line x1="60" y1="70" x2="340" y2="70"/><line x1="60" y1="230" x2="340" y2="230"/>
+            <line x1="200" y1="20" x2="200" y2="70"/><line x1="200" y1="230" x2="200" y2="280"/>
+            <line x1="120" y1="70" x2="120" y2="230"/><line x1="280" y1="70" x2="280" y2="230"/>
+            <line x1="60" y1="150" x2="340" y2="150" stroke-dasharray="4 6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="haze"></div>
+    </div>
+
+    <div class="scroll">
+      <div class="topbar">
+        <div class="loc"><span class="pin">🏆</span>赛事</div>
+        <div class="search">🔍 搜赛事 / 选手 / 战报</div>
+        <div class="avatar">🦅</div>
+      </div>
+
+      <div class="body">
+        <div class="hero">
+          <h1>竞技赛事</h1>
+          <div class="sub">打得了的比赛 · 看得见的大赛</div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab on" data-t="amateur" onclick="switchTab('amateur')">业余赛事</div>
+          <div class="tab" data-t="pro" onclick="switchTab('pro')">职业大赛</div>
+        </div>
+
+        <!-- 业余赛事 -->
+        <div id="amateur">
+          <div class="dimhint">✦ 按你的 Rank <b>1280</b> 推荐适配组别</div>
+
+          <div class="panel ev">
+            <div class="top">
+              <div class="nm">2026 城市业余羽毛球联赛</div>
+              <span class="status open">报名中</span>
+            </div>
+            <div class="meta"><span>5–7 月 · 每周末</span><span>杨浦体育中心</span><span>距你 <b>1.2km</b></span></div>
+            <span class="rankpill">建议组别 <b>C 组</b> · Rank 1200–1350</span>
+            <div class="need">你的队伍还缺 <b>1 名双打搭档</b> —— 系统可帮你在同组找人补位。</div>
+            <button class="btn" style="margin-top:13px;" onclick="toast('已报名 · 待补齐队友 →')">立即报名</button>
+          </div>
+
+          <div class="panel ev">
+            <div class="top">
+              <div class="nm">周末单打挑战赛</div>
+              <span class="status soon">4 天后截止</span>
+            </div>
+            <div class="meta"><span>6 月 8 日</span><span>虹口体育馆</span><span>距你 <b>3.5km</b></span></div>
+            <span class="rankpill">分组 <b>B / C 组</b> · 32 人 · 单淘汰</span>
+            <div class="need">你的 Rank 在本场约处 <b>中上游</b>，有机会冲击四强。</div>
+            <button class="btn ghost" style="margin-top:13px;" onclick="toast('已加入想参加 ☆')">想参加</button>
+          </div>
+        </div>
+
+        <!-- 职业大赛 -->
+        <div id="pro" style="display:none;">
+          <div class="panel">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="live-tag"><span class="dot"></span>LIVE</span>
+              <span style="font-size:13px;font-weight:800;">苏迪曼杯 2026 · 半决赛</span>
+            </div>
+            <div class="board">
+              <div class="team"><div class="flag">🇨🇳</div><div class="tn">中国</div></div>
+              <div class="vs"><div class="sc">2–1</div><div class="st">男单进行中 · 第3局</div></div>
+              <div class="team"><div class="flag">🇰🇷</div><div class="tn">韩国</div></div>
+            </div>
+          </div>
+
+          <div class="sec-h"><h2>AI 赛果预测</h2><span class="ai-tag" style="margin-left:auto;">AI生成</span></div>
+          <div class="panel">
+            <div style="font-size:13px;font-weight:700;margin-bottom:11px;">焦点单场 · 男单 石宇奇 vs 赵建邦</div>
+            <div class="predict">
+              <div class="pl"><span class="a"><b>石宇奇</b> 68%</span><span class="b">32% <b>赵建邦</b></span></div>
+              <div class="pbar"><div class="l" style="width:68%"></div><div class="r" style="width:32%"></div></div>
+            </div>
+            <div class="quote"><span class="mini">依据</span>石宇奇近 10 场 8 胜、进攻端压制力强；交手记录 5:2 领先，主场气势更盛。</div>
+          </div>
+
+          <div class="sec-h"><h2>选手球风分析</h2></div>
+          <div class="panel">
+            <div class="style2">
+              <div class="s">
+                <div class="sn">石宇奇<span class="badge atk">进攻型</span></div>
+                <ul><li>突击启动快</li><li>杀球下压重</li><li>网前搓推细腻</li></ul>
+              </div>
+              <div class="s">
+                <div class="sn">赵建邦<span class="badge def">防守型</span></div>
+                <ul><li>防守稳、回球深</li><li>多拍相持能力强</li><li>变速突击伺机</li></ul>
+              </div>
+            </div>
+            <div class="quote"><span class="mini">看点</span>石宇奇状态火热、进攻压制力强；关键看赵建邦能否用防守把球拖入多拍，消耗对手再变速反击。</div>
+          </div>
+        </div>
+
+        <div class="foot">羽毛球 AI 助手 · 竞技赛事 · Demo</div>
+      </div>
+    </div>
+
+    <div class="navbar">
+      <div class="it"><span class="ic">🏠</span>首页</div>
+      <div class="it"><span class="ic">🎒</span>装备</div>
+      <div class="it on"><span class="ic">🏆</span>赛事</div>
+      <div class="it"><span class="ic">👤</span>我</div>
+    </div>
+    <div class="home-ind"></div>
+    <div class="toast" id="toast"></div>
+
+  </div>
+</div>
+<div class="caption">Quest4「竞技赛事」· 业余赛事按 Rank 荐组别报名 · 职业大赛实时比分 + AI 赛果/球风分析</div>
+</div>
+
+<script src="../embed.js"></script>
+<script>
+  function switchTab(type){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.t===type));
+    document.getElementById('amateur').style.display = type==='amateur' ? '' : 'none';
+    document.getElementById('pro').style.display = type==='pro' ? '' : 'none';
+  }
+  const t=document.getElementById('toast');let tt;
+  function toast(msg){t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600);}
+</script>
+</body>
+</html>
