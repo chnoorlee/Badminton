@@ -38,7 +38,7 @@ export function CardCarousel({ children, className }: CardCarouselProps) {
             ? children.map((child, i) => (
                 <div
                   key={i}
-                  className="min-w-full snap-start snap-always shrink-0 px-[18px] h-full overflow-y-auto hide-scrollbar"
+                  className="w-full shrink-0 snap-start snap-always px-[18px] h-full overflow-y-auto overflow-x-hidden hide-scrollbar"
                 >
                   {child}
                 </div>
