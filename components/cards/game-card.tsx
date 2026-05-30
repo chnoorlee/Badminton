@@ -6,20 +6,20 @@ export function GameCard() {
       <CardHead title="羽毛球 · 今晚能打" subtitle="就在你常去的时段" />
 
       <GlassPanel>
-        <div className="flex items-center justify-between">
-          <span className="text-[14px] font-bold">全民健身中心 · 3号场</span>
-          <span className="text-[11px] tracking-wider text-[var(--gold)]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[13px] font-bold truncate">全民健身中心 · 3号场</span>
+          <span className="shrink-0 text-[11px] tracking-wider text-[var(--gold)]">
             ★★★★★
           </span>
         </div>
-        <div className="mt-1.5 flex items-center gap-0 text-[11.5px] text-[var(--txt-dim)]">
-          <span className="pr-2">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--txt-dim)]">
+          <span>
             距你 <b className="font-bold text-[var(--accent)]">1.2km</b>
           </span>
-          <span className="relative px-2 before:absolute before:left-0 before:top-1/2 before:h-[9px] before:w-px before:-translate-y-1/2 before:bg-[var(--line)]">
+          <span className="relative pl-2 before:absolute before:left-0 before:top-1/2 before:h-[9px] before:w-px before:-translate-y-1/2 before:bg-[var(--line)]">
             19:00–21:00
           </span>
-          <span className="relative px-2 before:absolute before:left-0 before:top-1/2 before:h-[9px] before:w-px before:-translate-y-1/2 before:bg-[var(--line)]">
+          <span className="relative pl-2 before:absolute before:left-0 before:top-1/2 before:h-[9px] before:w-px before:-translate-y-1/2 before:bg-[var(--line)]">
             <b className="font-bold text-[var(--accent)]">3</b> 人在约
           </span>
         </div>
@@ -29,20 +29,20 @@ export function GameCard() {
       </GlassPanel>
 
       <GlassPanel>
-        <div className="flex items-center justify-between">
-          <span className="text-[14px] font-bold">羽顺羽毛球馆</span>
-          <span className="text-[11px] tracking-wider text-[var(--gold)]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[13px] font-bold truncate">羽顺羽毛球馆</span>
+          <span className="shrink-0 text-[11px] tracking-wider text-[var(--gold)]">
             ★★★★
           </span>
         </div>
-        <div className="mt-1.5 flex items-center gap-0 text-[11.5px] text-[var(--txt-dim)]">
-          <span className="pr-2">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--txt-dim)]">
+          <span>
             距你 <b className="font-bold text-[var(--accent)]">2.8km</b>
           </span>
-          <span className="relative px-2 before:absolute before:left-0 before:top-1/2 before:h-[9px] before:w-px before:-translate-y-1/2 before:bg-[var(--line)]">
+          <span className="relative pl-2 before:absolute before:left-0 before:top-1/2 before:h-[9px] before:w-px before:-translate-y-1/2 before:bg-[var(--line)]">
             20:00–22:00
           </span>
-          <span className="relative px-2 before:absolute before:left-0 before:top-1/2 before:h-[9px] before:w-px before:-translate-y-1/2 before:bg-[var(--line)]">
+          <span className="relative pl-2 before:absolute before:left-0 before:top-1/2 before:h-[9px] before:w-px before:-translate-y-1/2 before:bg-[var(--line)]">
             缺 <b className="font-bold text-[var(--accent)]">1</b> 人双打
           </span>
         </div>
