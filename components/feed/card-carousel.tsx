@@ -156,7 +156,7 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
                     key={i}
                     className={cn(
                       "relative w-full shrink-0 snap-start snap-always h-full overflow-hidden",
-                      fullBleed ? "" : "px-[18px]",
+                      fullBleed ? "" : "px-[14px]",
                     )}
                   >
                     {child}

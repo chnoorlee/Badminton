@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ChevronLeft } from "lucide-react";
 import { CardHead } from "@/components/ui/glass-panel";
 
 /* ===== 关键帧数据(viewBox 240x440, 上=对方 下=我方, net y=220) ===== */
@@ -69,7 +70,7 @@ function posAt(kf: KF[], p: number) {
   const L = kf[kf.length - 1]; return { x: L.x, y: L.y };
 }
 
-export function CoachingCard() {
+export function CoachingCard({ onBack }: { onBack?: () => void }) {
   const root = useRef<HTMLElement>(null);
 
   /* —— 文件夹式分页:点标签切换,不接管任何手势(横滑留给外层主轮播) —— */
@@ -201,7 +202,7 @@ export function CoachingCard() {
         <div className="panels hide-scrollbar">
           {/* ===== 页 1 · 示意动画 + 动作分解 ===== */}
           <div className={tab === 0 ? "panel on" : "panel"}>
-        <div className="sub-h"><span className="dot" /><h3>示意动画 · 动作分解</h3><span className="note">俯视 · 球路+跑动</span></div>
+        <div className="sub-h"><span className="dot" /><h3>示意动画 · 动作分解</h3>{onBack && <button type="button" className="backmini" aria-label="返回教学一览" onClick={onBack}><ChevronLeft /></button>}<span className="note">俯视 · 球路+跑动</span></div>
         <div className="combo">
           <div className="anim">
             <div className="phasebar"><span className="pi">阶段</span><span className="ph" id="phaseTxt">对手被动起高球</span></div>
@@ -249,7 +250,7 @@ export function CoachingCard() {
 
           {/* ===== 页 2 · 双打跑位轮转 ===== */}
           <div className={tab === 1 ? "panel on" : "panel"}>
-        <div className="sub-h"><span className="dot" /><h3>双打跑位轮转</h3><span className="note">左右半场对比 · 同一回合</span></div>
+        <div className="sub-h"><span className="dot" /><h3>双打跑位轮转</h3>{onBack && <button type="button" className="backmini" aria-label="返回教学一览" onClick={onBack}><ChevronLeft /></button>}<span className="note">左右半场对比 · 同一回合</span></div>
         <div className="dpair">
           <div className="dcol">
             <div className="dt"><b style={{ color: "#ff5a4f" }}>我方 · 进攻跑位</b><span>杀球后「左右」切「前后」· 你上网、搭档补后场,前封后攻</span></div>
@@ -303,7 +304,7 @@ export function CoachingCard() {
 
           {/* ===== 页 3 · 适用场景 ===== */}
           <div className={tab === 2 ? "panel on" : "panel"}>
-        <div className="sub-h"><span className="dot" /><h3>适用场景</h3></div>
+        <div className="sub-h"><span className="dot" /><h3>适用场景</h3>{onBack && <button type="button" className="backmini" aria-label="返回教学一览" onClick={onBack}><ChevronLeft /></button>}</div>
         <div className="seclbl ok">✓ 什么时候用</div>
         <ul className="lst ok">
           <li>对手<b>起球不到位</b>、被你压住节奏时</li>
@@ -338,8 +339,13 @@ const CSS_TEXT = `
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   box-shadow:0 10px 34px rgba(0,0,0,.34);
 }
-.coaching-demo .chips{display:flex;gap:8px;flex-wrap:wrap;margin:2px 2px 14px;}
-.coaching-demo .chip{font-size:11px;color:var(--dim);background:rgba(16,52,38,.45);border:1px solid var(--line);border-radius:8px;padding:4px 9px;}
+.coaching-demo .backmini{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:none;background:transparent;color:var(--dim);cursor:pointer;flex:0 0 auto;transition:color .15s,transform .1s;}
+.coaching-demo .backmini:hover{color:var(--ink);}
+.coaching-demo .backmini:active{transform:scale(.86);}
+.coaching-demo .backmini svg{width:17px;height:17px;}
+.coaching-demo .chips{display:flex;flex-wrap:wrap;align-items:center;margin:2px 2px 14px;}
+.coaching-demo .chip{font-size:11px;color:var(--dim);}
+.coaching-demo .chip + .chip{margin-left:11px;padding-left:11px;border-left:1px solid var(--line);}
 .coaching-demo .chip b{color:var(--ink);font-weight:700;}
 .coaching-demo .chip .star{color:var(--gold);}
 .coaching-demo .sub-h{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
