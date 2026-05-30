@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { GlassPanel, CardHead } from "@/components/ui/glass-panel";
+import { useEffect, useRef, useState } from "react";
+import { CardHead } from "@/components/ui/glass-panel";
 
 /* ===== 关键帧数据(viewBox 240x440, 上=对方 下=我方, net y=220) ===== */
 type KF = { p: number; x: number; y: number };
@@ -71,6 +71,10 @@ function posAt(kf: KF[], p: number) {
 
 export function CoachingCard() {
   const root = useRef<HTMLElement>(null);
+
+  /* —— 文件夹式分页:点标签切换,不接管任何手势(横滑留给外层主轮播) —— */
+  const TABS = ["动作分解", "双打跑位", "适用场景"];
+  const [tab, setTab] = useState(0);
 
   /* —— 主动画：杀球上网示意 —— */
   useEffect(() => {
@@ -168,34 +172,35 @@ export function CoachingCard() {
     return () => { playing = false; cancelAnimationFrame(raf); };
   }, []);
 
-  /* —— 滑动手势隔离 —— 纵向用浏览器原生滚动(滚轮/触控板/触屏竖拖都直接生效),
-     这里只在「斜向滚轮」时接管纵向、掐掉横向分量, 防止外层轮播被斜滑带着抖动 —— */
-  useEffect(() => {
-    const el = root.current; if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      if (e.deltaX !== 0 && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
-        e.preventDefault();           // 斜向: 自己滚纵向, 不让横向分量带动轮播
-        el.scrollTop += e.deltaY;
-      }
-      // 纯竖滚(deltaX=0)或横向为主: 不拦截, 交给原生(卡片纵向滚 / 轮播横切)
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, []);
-
   return (
-    <section ref={root} className="coaching-demo h-full overflow-y-auto hide-scrollbar pb-4">
+    <section ref={root} className="coaching-demo flex h-full flex-col overflow-hidden">
       <style>{CSS_TEXT}</style>
 
-      <CardHead title="杀球上网" subtitle="进攻得分的黄金连接 · 单打 / 双打通用" />
+      <CardHead title="基本步法：杀球上网" subtitle="进攻得分的黄金连接 · 单打 / 双打通用" />
       <div className="chips">
         <span className="chip">难度 <span className="star">★★★☆☆</span></span>
         <span className="chip">技术 <b>进攻型</b></span>
         <span className="chip">关键词 <b>下压 · 抢网</b></span>
       </div>
 
-      {/* ===== 示意动画 + 动作分解 ===== */}
-      <GlassPanel className="stagger-1">
+      <div className="folder">
+        <div className="tabs" role="tablist">
+          {TABS.map((t, i) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={i === tab ? "true" : "false"}
+              className={i === tab ? "tab on" : "tab"}
+              onClick={() => setTab(i)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="panels hide-scrollbar">
+          {/* ===== 页 1 · 示意动画 + 动作分解 ===== */}
+          <div className={tab === 0 ? "panel on" : "panel"}>
         <div className="sub-h"><span className="dot" /><h3>示意动画 · 动作分解</h3><span className="note">俯视 · 球路+跑动</span></div>
         <div className="combo">
           <div className="anim">
@@ -234,27 +239,20 @@ export function CoachingCard() {
             <div className="step" data-a="0.72"><div className="n" /><div><div className="t">网前斜线扑推空当得分</div><div className="d">对手被拉在左侧网前，反手大角度斜线推向对角空当，一拍结束这一分。</div></div></div>
           </div>
         </div>
-        <div className="legend">
-          <span><i className="dash" style={{ borderTopColor: "#8fc0ff" }} />对手起高球</span>
-          <span><i style={{ borderTopColor: "#ff5a4f" }} />我杀球</span>
-          <span><i style={{ borderTopColor: "#3b8cff" }} />对手挡网</span>
-          <span><i style={{ borderTopColor: "#ff8c78" }} />我扑推</span>
-          <span><i className="dash" style={{ borderTopColor: "#ff5a4f" }} />我的跑动</span>
-        </div>
         <div className="controls">
           <button className="pbtn" id="playBtn" type="button" aria-label="播放">▶</button>
           <button className="sbtn" id="resetBtn" type="button" aria-label="重播">↺</button>
           <input className="seek" id="seek" type="range" min={0} max={1000} defaultValue={0} aria-label="进度" />
           <button className="speed" id="speedBtn" type="button">1×</button>
         </div>
-      </GlassPanel>
+          </div>
 
-      {/* ===== 双打跑位轮转 ===== */}
-      <GlassPanel className="stagger-2">
+          {/* ===== 页 2 · 双打跑位轮转 ===== */}
+          <div className={tab === 1 ? "panel on" : "panel"}>
         <div className="sub-h"><span className="dot" /><h3>双打跑位轮转</h3><span className="note">左右半场对比 · 同一回合</span></div>
         <div className="dpair">
           <div className="dcol">
-            <div className="dt"><b style={{ color: "#ff5a4f" }}>我方 · 进攻跑位</b><span>左右 → 前后</span></div>
+            <div className="dt"><b style={{ color: "#ff5a4f" }}>我方 · 进攻跑位</b><span>杀球后「左右」切「前后」· 你上网、搭档补后场,前封后攻</span></div>
             <svg viewBox="0 0 150 196" id="boardL">
               <rect x="14" y="16" width="122" height="164" rx="2" fill="rgba(255,255,255,.015)" />
               <g stroke="rgba(255,255,255,.6)" strokeWidth="1.1" fill="none">
@@ -274,7 +272,7 @@ export function CoachingCard() {
             </svg>
           </div>
           <div className="dcol">
-            <div className="dt"><b style={{ color: "#3b8cff" }}>对方 · 防守跑位</b><span>左右平行分守</span></div>
+            <div className="dt"><b style={{ color: "#3b8cff" }}>对方 · 防守跑位</b><span>始终保持「左右站位」· 平行分守、接杀防反</span></div>
             <svg viewBox="0 0 150 196" id="boardR">
               <rect x="14" y="16" width="122" height="164" rx="2" fill="rgba(255,255,255,.015)" />
               <g stroke="rgba(255,255,255,.6)" strokeWidth="1.1" fill="none">
@@ -295,25 +293,16 @@ export function CoachingCard() {
           </div>
         </div>
         <div className="dphase" id="dPhase">对方起高球 · 我方左右站位</div>
-        <div className="legend">
-          <span><i className="pt" style={{ background: "#ff5a4f" }} />你</span>
-          <span><i className="pt" style={{ background: "#ffaf3a" }} />搭档</span>
-          <span><i className="pt" style={{ background: "#3b8cff" }} /><i className="pt" style={{ background: "#25c9e0", marginLeft: 3 }} />对手</span>
-          <span><i style={{ borderTopColor: "#ff5a4f" }} />杀球</span>
-          <span><i style={{ borderTopColor: "#3b8cff" }} />挡网/起高</span>
-          <span><i className="dash" style={{ borderTopColor: "#ff5a4f" }} />跑位</span>
-        </div>
         <div className="controls">
           <button className="pbtn" id="playBtn2" type="button" aria-label="播放">▶</button>
           <button className="sbtn" id="resetBtn2" type="button" aria-label="重播">↺</button>
           <input className="seek" id="seek2" type="range" min={0} max={1000} defaultValue={0} aria-label="进度" />
           <button className="speed" id="speedBtn2" type="button">1×</button>
         </div>
-        <div className="formnote"><b>轮转逻辑:</b> 左右两半是同一回合——<b>我方(左)</b>杀球后由「左右站位」切「前后站位」(你上网、搭档补后场)，前封后攻；<b>对方(右)</b>始终保持「左右站位」平行分守接杀。双打跑位关键：进攻转前后、防守保左右。</div>
-      </GlassPanel>
+          </div>
 
-      {/* ===== 适用场景 ===== */}
-      <GlassPanel className="stagger-3">
+          {/* ===== 页 3 · 适用场景 ===== */}
+          <div className={tab === 2 ? "panel on" : "panel"}>
         <div className="sub-h"><span className="dot" /><h3>适用场景</h3></div>
         <div className="seclbl ok">✓ 什么时候用</div>
         <ul className="lst ok">
@@ -328,7 +317,9 @@ export function CoachingCard() {
           <li>杀球落点优先<b>追身 / 两边底线前</b>，逼出弱挡网</li>
           <li>连续杀上网很<b>耗体能</b>，注意分配并及时回位</li>
         </ul>
-      </GlassPanel>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -342,6 +333,10 @@ const CSS_TEXT = `
   --line:rgba(255,255,255,.16);--card-2:rgba(16,52,38,.55);
   /* 横竖都交给原生滚动(浏览器按手势首动方向自动锁单轴); 滚到顶/底不外溢链到祖先 */
   touch-action:pan-x pan-y;overscroll-behavior:contain;
+  /* 大卡片:整组内容收进一张玻璃卡 */
+  background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 10px 34px rgba(0,0,0,.34);
 }
 .coaching-demo .chips{display:flex;gap:8px;flex-wrap:wrap;margin:2px 2px 14px;}
 .coaching-demo .chip{font-size:11px;color:var(--dim);background:rgba(16,52,38,.45);border:1px solid var(--line);border-radius:8px;padding:4px 9px;}
@@ -356,11 +351,6 @@ const CSS_TEXT = `
 .coaching-demo .phasebar .ph{font-size:12px;font-weight:700;color:var(--move);line-height:1.25;transition:.2s;}
 .coaching-demo .boardwrap{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#0d3528,#0a2a20);border:1px solid var(--line);}
 .coaching-demo svg.board{display:block;width:100%;height:auto;}
-.coaching-demo .legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:11px;padding:0 2px;}
-.coaching-demo .legend span{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--dim);}
-.coaching-demo .legend i{width:16px;height:0;border-top-width:3px;border-top-style:solid;border-radius:2px;display:inline-block;}
-.coaching-demo .legend i.dash{border-top-style:dashed;}
-.coaching-demo .legend .pt{width:9px;height:9px;border-radius:50%;border-top:0;}
 .coaching-demo .controls{display:flex;align-items:center;gap:10px;margin-top:13px;}
 .coaching-demo .pbtn{width:42px;height:42px;border-radius:50%;border:none;background:var(--move);color:#062019;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;flex:0 0 auto;}
 .coaching-demo .pbtn:active{transform:scale(.92);}
@@ -388,11 +378,9 @@ const CSS_TEXT = `
 .coaching-demo .dpair .dcol{flex:1;min-width:0;}
 .coaching-demo .dcol .dt{display:flex;flex-direction:column;gap:1px;text-align:center;margin-bottom:6px;}
 .coaching-demo .dcol .dt b{font-size:12px;font-weight:800;}
-.coaching-demo .dcol .dt span{font-size:9.5px;color:var(--faint);}
+.coaching-demo .dcol .dt span{font-size:9.5px;color:var(--dim);line-height:1.4;}
 .coaching-demo .dcol svg{display:block;width:100%;height:auto;background:linear-gradient(180deg,#0d3528,#0a2a20);border:1px solid var(--line);border-radius:11px;}
 .coaching-demo .dphase{text-align:center;font-size:12px;font-weight:700;color:var(--move);margin:11px 0 0;min-height:16px;}
-.coaching-demo .formnote{font-size:11.5px;color:var(--dim);line-height:1.6;margin-top:10px;background:var(--card-2);border-radius:10px;padding:10px 12px;}
-.coaching-demo .formnote b{color:var(--move);}
 .coaching-demo .seclbl{font-size:12px;font-weight:700;margin:2px 0 8px;display:flex;align-items:center;gap:6px;}
 .coaching-demo .seclbl.ok{color:var(--move);}
 .coaching-demo .seclbl.warn{color:var(--gold);}
@@ -403,4 +391,12 @@ const CSS_TEXT = `
 .coaching-demo ul.warn li::before{background:var(--gold);}
 .coaching-demo ul.lst li b{color:var(--ink);}
 .coaching-demo .splitline{height:1px;background:var(--line);margin:14px 0;}
+/* 大卡片内:分段标签 + 内容区(三页常驻 DOM,隐藏页 display:none 保证动画引擎正常) */
+.coaching-demo .folder{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+.coaching-demo .tabs{display:flex;gap:6px;margin-bottom:12px;}
+.coaching-demo .tab{flex:1;min-width:0;padding:8px 4px;font-size:12px;font-weight:700;line-height:1.1;text-align:center;color:var(--dim);background:rgba(16,52,38,.5);border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:color .18s,background .18s,border-color .18s;}
+.coaching-demo .tab.on{color:#06241a;background:var(--move);border-color:var(--move);}
+.coaching-demo .panels{flex:1 1 auto;min-height:0;overflow-y:auto;}
+.coaching-demo .panel{display:none;}
+.coaching-demo .panel.on{display:block;animation:fadeInUp .3s ease-out both;}
 `;

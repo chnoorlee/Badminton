@@ -1,0 +1,14 @@
+
+> badminton-app@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://198.18.0.1:3000
+- Environments: .env.local
+✓ Ready in 626ms
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+
+ GET / 200 in 670ms (next.js: 428ms, proxy.ts: 65ms, application-code: 177ms)
+ GET / 200 in 45ms (next.js: 3ms, proxy.ts: 3ms, application-code: 39ms)
+ GET / 200 in 48ms (next.js: 3ms, proxy.ts: 3ms, application-code: 42ms)
