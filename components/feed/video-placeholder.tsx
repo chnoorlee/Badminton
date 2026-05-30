@@ -1,3 +1,5 @@
+import { Heart, MessageCircle, Bookmark, Share, Music } from "lucide-react";
+
 interface VideoPlaceholderProps {
   emoji: string;
   title: string;
@@ -19,25 +21,25 @@ export function VideoPlaceholder({
       {/* Right side action buttons */}
       <div className="absolute right-3 bottom-24 flex flex-col items-center gap-4">
         <div className="flex flex-col items-center gap-1">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg">
-            ❤️
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
+            <Heart size={20} className="text-white" />
           </div>
           <span className="text-[10px] text-white/80">{likes}</span>
         </div>
         <div className="flex flex-col items-center gap-1">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg">
-            💬
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
+            <MessageCircle size={20} className="text-white" />
           </div>
           <span className="text-[10px] text-white/80">{comments}</span>
         </div>
         <div className="flex flex-col items-center gap-1">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg">
-            ⭐
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
+            <Bookmark size={20} className="text-white" />
           </div>
           <span className="text-[10px] text-white/80">收藏</span>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg">
-          ↗️
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
+          <Share size={20} className="text-white" />
         </div>
       </div>
 
@@ -47,7 +49,7 @@ export function VideoPlaceholder({
         <p className="mt-1 text-[13px] text-white/90">{title}</p>
         <p className="mt-1 text-[13px] text-white/70">{subtitle}</p>
         <div className="mt-1.5 flex items-center gap-2">
-          <span className="text-base">🎵</span>
+          <Music size={12} className="text-white/70 shrink-0" />
           <p className="text-[11px] text-white/60">原声 - {username}</p>
         </div>
       </div>
