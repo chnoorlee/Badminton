@@ -23,6 +23,14 @@ import {
 import { MapOverview } from "@/components/map/map-overview";
 import { VenueList } from "@/components/map/venue-list";
 import { BottomNav } from "@/components/layout/bottom-nav";
+import { KeyboardProvider } from "@/components/keyboard/keyboard-provider";
+import { ChatBox, type ChatContext } from "@/components/chat/chat-box";
+
+/** 与场馆地图页匹配的 AI 球友引导:聚焦"找场 / 订场" */
+const CHAT_CONTEXT: ChatContext = {
+  hint: "今晚去哪打?让 AI 帮你找场馆",
+  placeholder: "问问订场 / 距离 / 价格…",
+};
 
 export function VenueMapScreen() {
   const ranked = useMemo(() => rankedCourts(), []);
@@ -36,6 +44,7 @@ export function VenueMapScreen() {
   const [mapT, setMapT] = useState<Transform | null>(null);
   const [mapVp, setMapVp] = useState<Viewport | null>(null);
   const [recenter, setRecenter] = useState(0);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const onViewportChange = useCallback((t: Transform, vp: Viewport) => {
     setMapT(t);
@@ -45,6 +54,7 @@ export function VenueMapScreen() {
   const selected = courts.find((c) => c.id === selectedId) ?? optimal;
 
   return (
+    <KeyboardProvider>
     <div className="absolute inset-0 flex flex-col bg-[#08110c]">
       {/* —— 顶部状态栏 + 关注/推荐 —— */}
       <header className="relative z-30 shrink-0">
@@ -158,10 +168,18 @@ export function VenueMapScreen() {
         />
       </section>
 
-      {/* 底部导航占位 */}
-      <div className="h-[82px] shrink-0" />
+      {/* 底部导航占位:78px Dock + 14px gap + 50px Chat 胶囊 + 8px 缓冲 */}
+      <div className="h-[150px] shrink-0" />
 
-      <BottomNav />
+      {/* AI 球友胶囊 — 收起态:浮在 Dock 上方;展开态:接管整屏 */}
+      <ChatBox
+        open={chatOpen}
+        onOpenChange={setChatOpen}
+        context={CHAT_CONTEXT}
+      />
+
+      <BottomNav dimmed={chatOpen} />
     </div>
+    </KeyboardProvider>
   );
 }
