@@ -6,6 +6,7 @@ export interface Court {
   distanceKm: number;
   openSlot: string;
   tags: string[];
+  aiQuote: string; // AI 综合点评一句话
 }
 
 // 以「你的位置」为中心，半径 3km 内的球馆（温州 · 鹿城）
@@ -18,8 +19,9 @@ export const courts: Court[] = [
     rating: 4.5,
     pricePerHour: 32,
     distanceKm: 0.8,
-    openSlot: "18:00–23:00",
+    openSlot: "今晚 18:00–23:00",
     tags: ["离你最近", "新风系统"],
+    aiQuote: "离你最近、新风不闷，下班骑车 8 分钟就到。",
   },
   {
     id: "quanmin",
@@ -27,8 +29,9 @@ export const courts: Court[] = [
     rating: 5.0,
     pricePerHour: 40,
     distanceKm: 1.2,
-    openSlot: "19:00–21:00",
+    openSlot: "今晚 19:00–21:00",
     tags: ["灯光新", "地胶弹"],
+    aiQuote: "灯光新、地胶弹，你上周来过，很合适。",
   },
   {
     id: "xingyue",
@@ -36,8 +39,9 @@ export const courts: Court[] = [
     rating: 4.0,
     pricePerHour: 25,
     distanceKm: 1.6,
-    openSlot: "16:00–24:00",
+    openSlot: "今晚 16:00–24:00",
     tags: ["学生价", "夜场便宜"],
+    aiQuote: "学生价、夜场便宜，约球凑人最划算的一家。",
   },
   {
     id: "lucheng",
@@ -47,6 +51,7 @@ export const courts: Court[] = [
     distanceKm: 2.1,
     openSlot: "全天开放",
     tags: ["专业木地板", "12 片场"],
+    aiQuote: "专业木地板 12 片场，想打高质量对抗就来这。",
   },
   {
     id: "yushun",
@@ -54,8 +59,9 @@ export const courts: Court[] = [
     rating: 4.0,
     pricePerHour: 30,
     distanceKm: 2.8,
-    openSlot: "20:00–22:00",
+    openSlot: "今晚 20:00–22:00",
     tags: ["熟客场", "缺网前手"],
+    aiQuote: "熟客场氛围好，今晚正缺一个网前手。",
   },
   {
     id: "aoti",
@@ -63,8 +69,9 @@ export const courts: Court[] = [
     rating: 5.0,
     pricePerHour: 60,
     distanceKm: 3.0,
-    openSlot: "09:00–22:00",
+    openSlot: "今日 09:00–22:00",
     tags: ["国家级场馆", "可观赛"],
+    aiQuote: "国家级场馆、可观赛，仪式感顶配的一次约球。",
   },
 ];
 
@@ -100,6 +107,23 @@ export function bestValueCourtId(list: Court[] = courts): string {
   return list.reduce((best, c) =>
     valueScore(c) > valueScore(best) ? c : best
   ).id;
+}
+
+// AI 综合推荐分：评分 + 距离 + 价格三者加权（0–1），用于排出「最优 / 次选」
+export function recommendScore(court: Court): number {
+  const rating = court.rating / 5;
+  const proximity = clamp((RANGE_KM - court.distanceKm) / RANGE_KM, 0, 1);
+  const value = clamp((75 - court.pricePerHour) / 55, 0, 1);
+  return rating * 0.42 + proximity * 0.34 + value * 0.24;
+}
+
+// 按推荐分从高到低排序：[0] 最优结果，[1..] 次选结果
+export function rankedCourts(list: Court[] = courts): Court[] {
+  return [...list].sort((a, b) => recommendScore(b) - recommendScore(a));
+}
+
+export function recommendedCourtId(list: Court[] = courts): string {
+  return rankedCourts(list)[0].id;
 }
 
 export type SortKey = "value" | "distance" | "rating";
