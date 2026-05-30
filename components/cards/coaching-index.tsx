@@ -8,52 +8,47 @@ import { CoachingAlter } from "./coaching-alter";
 
 type View = "index" | "smash" | "clear";
 type Item = { label: string; view?: View; lvl?: string };
-type Cat = { id: string; name: string; desc: string; items: Item[] };
+type Cat = { id: string; name: string; desc: string; items: Item[]; preview?: number };
 
 const CATS: Cat[] = [
   {
     id: "basic",
     name: "入门",
     desc: "打好地基的基础动作",
+    preview: 4,
     items: [
+      { label: "基础拍法：正手高远", view: "clear", lvl: "★★☆☆☆" },
       { label: "基础握拍：正手", lvl: "★☆☆☆☆" },
       { label: "基础握拍：反手", lvl: "★☆☆☆☆" },
       { label: "基础发球：正手发球", lvl: "★☆☆☆☆" },
       { label: "基础发球：反手发球", lvl: "★★☆☆☆" },
-      { label: "基础拍法：正手高远", view: "clear", lvl: "★★☆☆☆" },
       { label: "基础拍法：正手挑球", lvl: "★★☆☆☆" },
     ],
   },
   {
     id: "inter",
     name: "进阶",
-    desc: "进攻连接与战术",
+    desc: "进攻连接 · 单双打技战术",
     items: [
       { label: "基础步法：杀球上网", view: "smash", lvl: "★★★☆☆" },
       { label: "基础步法：左右截杀", lvl: "★★★☆☆" },
       { label: "基础步法：四方步法", lvl: "★★★☆☆" },
+      { label: "单打技术：反手高远", lvl: "★★★☆☆" },
       { label: "打破僵局：多拍变线", lvl: "★★★★☆" },
       { label: "打破僵局：多拍变速", lvl: "★★★★☆" },
-    ],
-  },
-  {
-    id: "adv",
-    name: "提高",
-    desc: "实战体系",
-    items: [
       { label: "单打技术：鱼跃救球", lvl: "★★★★☆" },
       { label: "单打技术：远端救球", lvl: "★★★★☆" },
-      { label: "单打技术：反手高远", lvl: "★★★☆☆" },
       { label: "单打判断：出界、下网、感知", lvl: "★★★★☆" },
       { label: "双打技术：多次扑杀", lvl: "★★★★☆" },
-      { label: "双打技术：离场救球", lvl: "★★★★★" },
       { label: "双打知识：追身、盲区、职责", lvl: "★★★★☆" },
+      { label: "双打技术：离场救球", lvl: "★★★★★" },
     ],
   },
 ];
 
 export function CoachingIndex() {
-  const [view, setView] = useState<View>("index");
+  // 默认先出现「杀球上网」技术卡;点卡内「索引」按钮才进入一览(与索引互换先后)
+  const [view, setView] = useState<View>("smash");
   // 默认每类只露前两个(expanded=null);选一个则它展全、其余收起为标题
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -70,14 +65,14 @@ export function CoachingIndex() {
       <div className="catlist hide-scrollbar">
         {CATS.map((c) => {
           const isExpanded = expanded === c.id;
-          const preview = expanded === null;
+          const previewMode = expanded === null;
           const visible = isExpanded
             ? c.items
-            : preview
-              ? c.items.slice(0, 2)
+            : previewMode
+              ? c.items.slice(0, c.preview ?? 2)
               : [];
           return (
-            <div className="cat" key={c.id}>
+            <div className={isExpanded ? "cat expanded" : "cat"} key={c.id}>
               <button
                 type="button"
                 className={isExpanded ? "cathead open" : "cathead"}
@@ -121,9 +116,9 @@ export function CoachingIndex() {
             </div>
           );
         })}
-
-        <p className="cfoot">默认每类只露 2 个 · 点开看全部,其余自动收起</p>
       </div>
+
+      <p className="cfoot">点开分类看全部 · 长列表可上下滑动</p>
     </section>
   );
 }
@@ -141,6 +136,11 @@ const CSS_TEXT = `
 }
 .cindex .catlist{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-top:2px;}
 .cindex .cat{border:1px solid var(--line);border-radius:13px;background:var(--card-2);overflow:hidden;}
+/* 展开的分类:撑满剩余高度,内部条目独立上下滑动(标题钉在顶部) */
+.cindex .cat.expanded{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
+.cindex .cat.expanded .cathead{flex:0 0 auto;}
+.cindex .cat.expanded .catbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;}
+.cindex .cat.expanded .catbody::-webkit-scrollbar{display:none;}
 .cindex .cathead{width:100%;display:flex;align-items:center;gap:9px;padding:12px 13px;background:transparent;border:none;cursor:pointer;text-align:left;color:var(--ink);}
 .cindex .cathead .catname{font-size:14px;font-weight:800;letter-spacing:.5px;flex:0 0 auto;}
 .cindex .cathead .catdesc{font-size:10.5px;color:var(--faint);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -160,5 +160,5 @@ const CSS_TEXT = `
 .cindex .tlink .lvl{font-size:10px;font-weight:600;color:var(--gold);letter-spacing:1px;}
 .cindex .tlink .tarrow{margin-left:auto;color:var(--move);opacity:.75;flex:0 0 auto;}
 .cindex .tsoon{padding:8px 11px;font-size:11.5px;color:var(--faint);}
-.cindex .cfoot{margin-top:4px;padding:2px;text-align:center;font-size:10px;color:var(--faint);}
+.cindex .cfoot{flex:0 0 auto;margin-top:8px;padding:2px;text-align:center;font-size:10px;color:var(--faint);}
 `;

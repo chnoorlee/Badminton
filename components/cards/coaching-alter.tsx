@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { List } from "lucide-react";
 import { CardHead } from "@/components/ui/glass-panel";
 
 /* ===== 侧视图关键帧(viewBox 320x212, 地面 y=188, 网 x=160, 你在右侧后场) ===== */
@@ -219,8 +219,8 @@ export function CoachingAlter({ onBack }: { onBack?: () => void }) {
               <h3>动作时机 · 击球点</h3>
               {onBack && (
                 <button type="button" className="backmini" aria-label="返回教学一览" onClick={onBack}>
-                  <ChevronLeft />
-                  BACK
+                  <List />
+                  索引
                 </button>
               )}
               <span className="note">侧视 · 球路+拍头</span>
@@ -283,8 +283,8 @@ export function CoachingAlter({ onBack }: { onBack?: () => void }) {
               <h3>动作要领 · 分步拆解</h3>
               {onBack && (
                 <button type="button" className="backmini" aria-label="返回教学一览" onClick={onBack}>
-                  <ChevronLeft />
-                  BACK
+                  <List />
+                  索引
                 </button>
               )}
               <span className="note">哔哩哔哩教学</span>
@@ -332,7 +332,7 @@ const CSS_TEXT = `
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   box-shadow:0 10px 34px rgba(0,0,0,.34);
 }
-.clear-demo .backmini{display:inline-flex;align-items:center;gap:2px;padding:3px 8px 3px 5px;border:1px solid rgba(34,224,161,.4);border-radius:7px;background:rgba(34,224,161,.12);color:var(--move);font-size:10.5px;font-weight:700;letter-spacing:.5px;cursor:pointer;flex:0 0 auto;transition:background .15s,transform .1s;}
+.clear-demo .backmini{display:inline-flex;align-items:center;gap:2px;margin-left:auto;padding:3px 8px 3px 5px;border:1px solid rgba(34,224,161,.4);border-radius:7px;background:rgba(34,224,161,.12);color:var(--move);font-size:10.5px;font-weight:700;letter-spacing:.5px;cursor:pointer;flex:0 0 auto;transition:background .15s,transform .1s;}
 .clear-demo .backmini:hover{background:rgba(34,224,161,.2);}
 .clear-demo .backmini:active{transform:scale(.94);}
 .clear-demo .backmini svg{width:14px;height:14px;}
@@ -351,7 +351,7 @@ const CSS_TEXT = `
 .clear-demo .sub-h{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
 .clear-demo .sub-h .dot{width:6px;height:6px;border-radius:50%;background:var(--move);box-shadow:0 0 8px var(--move);}
 .clear-demo .sub-h h3{font-size:13px;font-weight:800;letter-spacing:.5px;color:var(--ink);}
-.clear-demo .sub-h .note{margin-left:auto;font-size:11px;color:var(--faint);}
+.clear-demo .sub-h .note{display:none;}
 .clear-demo .phasebar{display:flex;align-items:center;gap:6px;min-height:30px;margin-bottom:8px;flex-wrap:wrap;}
 .clear-demo .phasebar .pi{font-size:10px;color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:2px 5px;flex:0 0 auto;}
 .clear-demo .phasebar .ph{font-size:12px;font-weight:700;color:var(--move);line-height:1.25;transition:.2s;}
