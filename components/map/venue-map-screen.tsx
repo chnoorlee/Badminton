@@ -106,27 +106,17 @@ export function VenueMapScreen() {
       {/* —— 地图卡:同一张交互地图,容器尺寸丝滑放缩,内部 vp 跟随重新取景,UI 不切换 —— */}
       <div className="shrink-0 flex justify-center px-[18px] pt-2.5">
         <div
-          onClick={() => !expanded && setExpanded(true)}
-          role={expanded ? undefined : "button"}
-          aria-label={expanded ? undefined : "展开地图"}
           className="relative shrink-0 overflow-hidden rounded-[20px] border border-[var(--line)] shadow-[0_10px_30px_rgba(0,0,0,.45),0_0_24px_rgba(34,224,161,0.06)]"
           style={{
             width: expanded ? "100%" : 300,
             height: expanded ? expandedHeightPx : 180,
             transition: `width ${SPRING}, height ${SPRING}`,
-            cursor: expanded ? "default" : "zoom-in",
             willChange: "width, height",
           }}
         >
           {/* 同一张地图始终在场:容器一变大,InteractiveMap 通过 ResizeObserver 感知 vp,
               再用自带的 spring(0.62s)平滑重新取景,路线 / ¥ 牌 / 场馆名等元素都自然放缩 */}
-          <div
-            className="absolute inset-0"
-            style={{
-              // 收起态吃掉地图的指针事件,让外层 onClick 接管"点小图展开"
-              pointerEvents: expanded ? "auto" : "none",
-            }}
-          >
+          <div className="absolute inset-0">
             <InteractiveMap
               courts={courts}
               selectedId={selectedId}
@@ -134,6 +124,20 @@ export function VenueMapScreen() {
               onSelect={setSelectedId}
             />
           </div>
+
+          {/* 收起态:透明覆盖按钮接管点击 / 手势。
+              这层在 InteractiveMap 之上,touch-action 显式为 manipulation:
+              横滑会冒到 CardCarousel 完成翻页,轻点则触发展开。
+              真正解决了 "InteractiveMap setPointerCapture 抢走手势导致只能滑一下" 的问题。 */}
+          {!expanded && (
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              aria-label="展开地图"
+              className="absolute inset-0 z-20 cursor-zoom-in"
+              style={{ touchAction: "manipulation" }}
+            />
+          )}
 
           {/* 缩小按钮:仅展开态显示 */}
           {expanded && (
