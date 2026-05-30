@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>球拍对比</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+  .backrow{display:flex;align-items:center;gap:10px;padding:46px 16px 10px;position:sticky;top:0;z-index:20;
+    background:linear-gradient(180deg,rgba(10,18,14,.6) 60%,transparent);}
+  .back{font-size:13px;color:var(--accent);background:rgba(34,224,161,.12);border:1px solid rgba(34,224,161,.3);
+    border-radius:9px;padding:6px 11px;cursor:pointer;font-weight:700;}
+  .backrow h1{font-size:17px;font-weight:800;}
+
+  .cmp-head{display:flex;gap:10px;}
+  .cmp-head .col{flex:1;text-align:center;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px 8px 13px;position:relative;}
+  .cmp-head .col.win{border-color:rgba(34,224,161,.5);box-shadow:0 0 0 1px rgba(34,224,161,.25),0 8px 26px rgba(0,0,0,.3);}
+  .cmp-head .pic{height:124px;display:flex;align-items:center;justify-content:center;}
+  .cmp-head .pic img{max-height:124px;max-width:90%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));}
+  .cmp-head .cn{font-size:13.5px;font-weight:800;margin-top:8px;line-height:1.2;}
+  .cmp-head .cb{font-size:10.5px;color:var(--faint);margin-top:3px;}
+  .cmp-head .cp{font-size:15px;font-weight:900;color:var(--accent);margin-top:7px;}
+  .cmp-head .tag{position:absolute;top:9px;left:50%;transform:translateX(-50%);font-size:9.5px;font-weight:800;color:#06241a;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));padding:2px 8px;border-radius:6px;white-space:nowrap;}
+
+  .cmp{margin-top:13px;}
+  .cmprow{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;gap:6px;padding:11px 4px;border-bottom:1px solid var(--line);}
+  .cmprow:last-child{border-bottom:0;}
+  .cmprow .lab{font-size:11px;color:var(--faint);text-align:center;}
+  .cmprow .v{font-size:12.5px;font-weight:700;text-align:center;color:var(--txt);}
+  .cmprow .v.win{color:var(--accent);}
+  .cmprow .v small{display:block;font-size:10px;color:var(--faint);font-weight:500;margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="phone">
+  <div class="island"></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="backrow">
+        <span class="back" onclick="goBack()">‹ 返回装备</span>
+        <h1>球拍对比</h1>
+      </div>
+
+      <div class="body">
+        <div class="dimhint">✦ 结合你的画像 <b>双打 · 进攻型 · 力量中上</b> 高亮更适合项</div>
+
+        <div class="cmp-head">
+          <div class="col win">
+            <span class="tag">✦ AI 主推</span>
+            <div class="pic"><img src="img/astrox100zz.png" alt="ASTROX 100ZZ"></div>
+            <div class="cn">ASTROX 100ZZ</div>
+            <div class="cb">YONEX · 天斧 100ZZ</div>
+            <div class="cp">¥1398</div>
+          </div>
+          <div class="col">
+            <div class="pic"><img src="img/victor.png" alt="VICTOR"></div>
+            <div class="cn">挑战者 9500</div>
+            <div class="cb">VICTOR · 轻量控制</div>
+            <div class="cp">¥328</div>
+          </div>
+        </div>
+
+        <div class="panel cmp">
+          <div class="cmprow"><div class="v win">进攻型</div><div class="lab">适合打法</div><div class="v">控制 / 全面</div></div>
+          <div class="cmprow"><div class="v">4U · 83g</div><div class="lab">重量</div><div class="v">4U · 85g</div></div>
+          <div class="cmprow"><div class="v win">头重<small>下压更狠</small></div><div class="lab">平衡点</div><div class="v">平衡<small>更灵活</small></div></div>
+          <div class="cmprow"><div class="v win">硬</div><div class="lab">中杆硬度</div><div class="v">偏软</div></div>
+          <div class="cmprow"><div class="v">20–28 磅</div><div class="lab">建议磅数</div><div class="v">22–26 磅</div></div>
+          <div class="cmprow">
+            <div class="v win"><span class="dots5"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></div>
+            <div class="lab">进攻性</div>
+            <div class="v"><span class="dots5"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span></div>
+          </div>
+          <div class="cmprow">
+            <div class="v"><span class="dots5"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></span></div>
+            <div class="lab">容错性</div>
+            <div class="v win"><span class="dots5"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></div>
+          </div>
+          <div class="cmprow">
+            <div class="v"><span class="dots5"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><small style="display:block;font-size:10px;color:var(--faint)">偏难</small></div>
+            <div class="lab">上手难度</div>
+            <div class="v win"><span class="dots5"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></span><small style="display:block;font-size:10px;color:var(--faint)">轻松</small></div>
+          </div>
+          <div class="cmprow"><div class="v win">有力量的进攻手</div><div class="lab">适合人群</div><div class="v">入门–进阶 / 求省力</div></div>
+        </div>
+
+        <div class="panel" style="border-color:rgba(34,224,161,.22);background:linear-gradient(135deg,rgba(34,224,161,.08),rgba(122,247,200,.04));">
+          <div class="sec-h" style="margin:0 0 9px;"><h2 style="font-size:15px;">AI 结论</h2><span class="ai-tag" style="margin-left:auto;">AI生成</span></div>
+          <div style="font-size:13px;color:var(--dim);line-height:1.65;">结合你「双打 · 进攻 · 力量中上」的画像，<b style="color:var(--txt)">主推左侧 ASTROX 100ZZ</b>：头重框 + 硬中杆把你的下压威力拉满，进攻上限最高。<br>若你更想要<b style="color:var(--txt)">省力、容错与灵活平抽</b>，右侧 VICTOR 更轻松好上手，但进攻上限较低——更适合过渡或副拍。</div>
+        </div>
+
+        <div class="foot">装备对比 · 隐藏屏（由装备页进入）· Demo</div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<div class="caption">球拍对比 · 横向比较参数差异 · AI 给出最适合你画像的选择</div>
+</div>
+
+<script src="../embed.js"></script>
+<script>
+  function goBack(){
+    if (window.self !== window.top) parent.postMessage({ __pager:true, action:'back' }, '*');
+    else if (history.length > 1) history.back();
+    else location.href = 'index.html';
+  }
+</script>
+</body>
+</html>
