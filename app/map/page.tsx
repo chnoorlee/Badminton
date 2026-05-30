@@ -1,10 +1,10 @@
 import { IPhoneFrame } from "@/components/layout/iphone-frame";
-import { MapScreen } from "@/components/map/map-screen";
+import { VenueMapScreen } from "@/components/map/venue-map-screen";
 
 export default function MapPage() {
   return (
     <IPhoneFrame>
-      <MapScreen />
+      <VenueMapScreen />
     </IPhoneFrame>
   );
 }

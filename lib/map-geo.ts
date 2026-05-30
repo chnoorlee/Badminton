@@ -49,6 +49,24 @@ export function toPathString(pts: Pt[]): string {
   return pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
 }
 
+export type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
+
+// 折线（含起终点）的包围盒，用于「框住整条路线」的镜头计算
+export function routeBounds(pts: Pt[]): Bounds {
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  return {
+    minX: Math.min(...xs),
+    minY: Math.min(...ys),
+    maxX: Math.max(...xs),
+    maxY: Math.max(...ys),
+  };
+}
+
+export function midpoint(a: Pt, b: Pt): Pt {
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
 // 折线总长度（像素），用于路线信息或动画
 export function routeLength(pts: Pt[]): number {
   let total = 0;
