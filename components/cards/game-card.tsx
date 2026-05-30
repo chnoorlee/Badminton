@@ -1,4 +1,5 @@
 import { GlassPanel, CardHead, AiQuote } from "@/components/ui/glass-panel";
+import { MiniMap } from "@/components/map/mini-map";
 
 export function GameCard() {
   return (
@@ -65,6 +66,8 @@ export function GameCard() {
           </div>
         </div>
       </GlassPanel>
+
+      <MiniMap />
     </section>
   );
 }
