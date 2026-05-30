@@ -1,6 +1,12 @@
 import { Home, Users, Plus, MessageCircle, User } from "lucide-react";
 
-export function BottomNav() {
+interface BottomNavProps {
+  activeIndex?: number;
+  pageCount?: number;
+  onDotClick?: (index: number) => void;
+}
+
+export function BottomNav({ activeIndex = 0, pageCount = 0, onDotClick }: BottomNavProps) {
   const tabs = [
     { label: "首页", active: true, icon: Home },
     { label: "朋友", active: false, icon: Users },
@@ -24,12 +30,11 @@ export function BottomNav() {
               key={tab.label}
               className="flex h-7 w-[42px] items-center justify-center rounded-lg border-2 border-white text-lg font-bold text-white"
               style={{
-                background:
-                  "linear-gradient(135deg, var(--accent-deep, #1ab882), var(--accent))",
-                boxShadow: "0 0 12px var(--accent-glow)",
+                background: "#fff",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.4)",
               }}
             >
-              +
+              <span className="text-black">+</span>
             </div>
           ) : (
             <div
@@ -39,20 +44,36 @@ export function BottomNav() {
               <tab.icon
                 size={17}
                 strokeWidth={tab.active ? 2.2 : 1.8}
-                className={tab.active ? "text-[var(--accent)]" : "text-[var(--txt-faint)]"}
+                className={tab.active ? "text-white" : "text-white/45"}
               />
               <span
-                className={`text-[10px] ${tab.active ? "font-bold text-[var(--accent)]" : "text-[var(--txt-faint)]"}`}
+                className={`text-[10px] ${tab.active ? "font-bold text-white" : "text-white/45"}`}
               >
                 {tab.label}
               </span>
               {tab.active && (
-                <span className="h-[3px] w-[3px] rounded-full bg-[var(--accent)] animate-dot-pulse" />
+                <span className="h-[3px] w-[3px] rounded-full bg-white" />
               )}
             </div>
           )
         )}
       </div>
+
+      {/* Dot indicators overlaid on nav bar */}
+      {pageCount > 1 && (
+        <div className="absolute inset-x-0 -top-[8px] flex items-center justify-center gap-[5px] pointer-events-auto">
+          {Array.from({ length: pageCount }).map((_, i) => (
+            <span
+              key={i}
+              className={`h-[3px] rounded-[2px] transition-all duration-300 cursor-pointer ${
+                i === activeIndex ? "w-[26px] bg-white" : "w-[18px] bg-white/22"
+              }`}
+              onClick={() => onDotClick?.(i)}
+            />
+          ))}
+        </div>
+      )}
+
       <div className="absolute bottom-2 left-1/2 h-1 w-[120px] -translate-x-1/2 rounded-full bg-white" />
     </div>
   );

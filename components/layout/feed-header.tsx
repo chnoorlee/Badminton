@@ -1,5 +1,4 @@
 import { SignalHigh, BatteryFull, Search } from "lucide-react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function FeedHeader() {
   return (
@@ -13,51 +12,24 @@ export function FeedHeader() {
         </div>
       </div>
 
-      {/* Feed tabs */}
-      <Tabs defaultValue="推荐" className="w-full">
-        <TabsList
-          variant="line"
-          className="w-full justify-center gap-4 bg-transparent text-sm text-[var(--txt-faint)] p-0 h-auto"
-        >
-          {["团购", "经验", "同城", "关注"].map((tab) => (
-            <TabsTrigger
-              key={tab}
-              value={tab}
-              className="px-0 py-0 text-sm text-[var(--txt-faint)] data-[active]:text-[var(--txt-faint)] after:hidden hover:bg-transparent"
-            >
-              {tab}
-            </TabsTrigger>
-          ))}
-          <TabsTrigger
-            value="推荐"
-            className="relative px-0 py-0 text-[15px] font-bold text-white data-[active]:text-white hover:bg-transparent"
-          >
-            推荐
-            <span
-              className="absolute after:bg-[var(--accent)] after:h-[3px] after:w-4 after:rounded-[2px] after:bottom-[-7px] after:left-1/2 after:-translate-x-1/2"
-            />
-            <span
-              className="absolute bottom-[-9px] left-1/2 -translate-x-1/2 h-[3px] w-6 rounded-full"
-              style={{
-                background: "var(--accent)",
-                boxShadow: "0 0 8px var(--accent-glow)",
-              }}
-            />
-          </TabsTrigger>
-          <span className="absolute right-[18px] flex h-7 w-7 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-elevated)] backdrop-blur-[8px]">
-            <Search size={13} className="text-[var(--txt-faint)]" />
-          </span>
-        </TabsList>
-      </Tabs>
-
-      {/* Gradient separator line */}
-      <div
-        className="mx-[18px] mt-2 h-px"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent, rgba(34,224,161,0.15), transparent)",
-        }}
-      />
+      {/* TikTok-style tabs: 关注 | 推荐 */}
+      <div className="relative flex items-center justify-center gap-5">
+        <span className="text-[15px] text-white/60">关注</span>
+        <span className="text-[15px] text-white/30">|</span>
+        <span className="relative text-[16px] font-bold text-white">
+          推荐
+          <span
+            className="absolute -bottom-[6px] left-1/2 -translate-x-1/2 h-[3px] w-5 rounded-full"
+            style={{
+              background: "var(--accent)",
+              boxShadow: "0 0 8px var(--accent-glow)",
+            }}
+          />
+        </span>
+        <span className="absolute right-[18px] flex h-8 w-8 items-center justify-center rounded-full bg-white/10 backdrop-blur-[8px]">
+          <Search size={15} className="text-white/70" />
+        </span>
+      </div>
     </div>
   );
 }
