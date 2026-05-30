@@ -9,7 +9,7 @@ import { BottomNav } from "@/components/layout/bottom-nav";
 import { ShoppingCard } from "@/components/cards/shopping-card";
 import { TournamentCard } from "@/components/cards/tournament-card";
 import { VenueCard } from "@/components/cards/venue-card";
-import { CoachingCard } from "@/components/cards/coaching-card";
+import { CoachingIndex } from "@/components/cards/coaching-index";
 import { KeyboardProvider } from "@/components/keyboard/keyboard-provider";
 import { ChatBox, type ChatContext } from "@/components/chat/chat-box";
 
@@ -51,7 +51,7 @@ export default function Home() {
             <ShoppingCard />
             <TournamentCard />
             <VenueCard />
-            <CoachingCard />
+            <CoachingIndex />
           </CardCarousel>
         </div>
         <ChatBox
