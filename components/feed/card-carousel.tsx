@@ -6,11 +6,12 @@ import { cn } from "@/lib/utils";
 interface CardCarouselProps {
   children: React.ReactNode;
   className?: string;
+  initialIndex?: number;
 }
 
-export function CardCarousel({ children, className }: CardCarouselProps) {
+export function CardCarousel({ children, className, initialIndex = 0 }: CardCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(initialIndex);
   const childCount = Array.isArray(children) ? children.length : 1;
 
   const updateDots = useCallback(() => {
@@ -27,6 +28,12 @@ export function CardCarousel({ children, className }: CardCarouselProps) {
     return () => el.removeEventListener("scroll", updateDots);
   }, [updateDots]);
 
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || initialIndex === 0) return;
+    el.scrollTo({ left: initialIndex * el.clientWidth });
+  }, [initialIndex]);
+
   return (
     <div className={cn("flex flex-col min-h-0", className)}>
       <div
@@ -38,7 +45,7 @@ export function CardCarousel({ children, className }: CardCarouselProps) {
             ? children.map((child, i) => (
                 <div
                   key={i}
-                  className="w-full shrink-0 snap-start snap-always px-[18px] h-full overflow-y-auto overflow-x-hidden hide-scrollbar"
+                  className="w-full shrink-0 snap-start snap-always px-[18px] h-full overflow-hidden"
                 >
                   {child}
                 </div>

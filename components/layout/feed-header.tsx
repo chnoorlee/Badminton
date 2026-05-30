@@ -1,4 +1,5 @@
 import { SignalHigh, BatteryFull, Search } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function FeedHeader() {
   return (
@@ -13,18 +14,31 @@ export function FeedHeader() {
       </div>
 
       {/* Feed tabs */}
-      <div className="flex items-center justify-center gap-4 text-sm text-[var(--txt-faint)]">
-        {["团购", "经验", "同城", "关注"].map((tab) => (
-          <span key={tab}>{tab}</span>
-        ))}
-        <span className="relative text-[15px] font-bold text-white">
-          推荐
-          <span className="absolute bottom-[-7px] left-1/2 h-[3px] w-4 -translate-x-1/2 rounded-[2px] bg-[var(--accent)]" />
-        </span>
-        <span className="absolute right-[18px]">
-          <Search size={16} className="text-[var(--txt-faint)]" />
-        </span>
-      </div>
+      <Tabs defaultValue="推荐" className="w-full">
+        <TabsList
+          variant="line"
+          className="w-full justify-center gap-4 bg-transparent text-sm text-[var(--txt-faint)] p-0 h-auto"
+        >
+          {["团购", "经验", "同城", "关注"].map((tab) => (
+            <TabsTrigger
+              key={tab}
+              value={tab}
+              className="px-0 py-0 text-sm text-[var(--txt-faint)] data-[active]:text-[var(--txt-faint)] after:hidden hover:bg-transparent"
+            >
+              {tab}
+            </TabsTrigger>
+          ))}
+          <TabsTrigger
+            value="推荐"
+            className="relative px-0 py-0 text-[15px] font-bold text-white data-[active]:text-white after:bg-[var(--accent)] after:h-[3px] after:w-4 after:rounded-[2px] after:bottom-[-7px] hover:bg-transparent"
+          >
+            推荐
+          </TabsTrigger>
+          <span className="absolute right-[18px]">
+            <Search size={16} className="text-[var(--txt-faint)]" />
+          </span>
+        </TabsList>
+      </Tabs>
     </div>
   );
 }
