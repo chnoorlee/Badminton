@@ -128,11 +128,11 @@ const CSS_TEXT = `
 .cindex{
   --move:#22e0a1;--gold:#ffcf4a;
   --ink:#f3f8f4;--dim:rgba(231,243,236,.66);--faint:rgba(231,243,236,.42);
-  --line:rgba(255,255,255,.16);--card-2:rgba(16,52,38,.55);
+  --line:rgba(255,255,255,.16);--card-2:rgba(255,255,255,0.06);
   touch-action:pan-x pan-y;overscroll-behavior:contain;
-  background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px;
+  background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px;
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  box-shadow:0 10px 34px rgba(0,0,0,.34);
+  box-shadow:inset 0 8px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06);
 }
 .cindex .catlist{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-top:2px;}
 .cindex .cat{border:1px solid var(--line);border-radius:13px;background:var(--card-2);overflow:hidden;}

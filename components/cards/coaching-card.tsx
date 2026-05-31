@@ -331,13 +331,13 @@ const CSS_TEXT = `
   --me:#ff5a4f;--me-soft:#ff8c78;--opp:#3b8cff;--opp-soft:#8fc0ff;
   --move:#22e0a1;--gold:#ffcf4a;
   --ink:#f3f8f4;--dim:rgba(231,243,236,.66);--faint:rgba(231,243,236,.42);
-  --line:rgba(255,255,255,.16);--card-2:rgba(16,52,38,.55);
+  --line:rgba(255,255,255,.16);--card-2:rgba(255,255,255,0.06);
   /* 横竖都交给原生滚动(浏览器按手势首动方向自动锁单轴); 滚到顶/底不外溢链到祖先 */
   touch-action:pan-x pan-y;overscroll-behavior:contain;
   /* 大卡片:整组内容收进一张玻璃卡 */
-  background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px;
+  background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px;
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  box-shadow:0 10px 34px rgba(0,0,0,.34);
+  box-shadow:inset 0 8px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06);
 }
 .coaching-demo .backmini{display:inline-flex;align-items:center;gap:2px;margin-left:auto;padding:3px 8px 3px 5px;border:1px solid rgba(34,224,161,.4);border-radius:7px;background:rgba(34,224,161,.12);color:var(--move);font-size:10.5px;font-weight:700;letter-spacing:.5px;cursor:pointer;flex:0 0 auto;transition:background .15s,transform .1s;}
 .coaching-demo .backmini:hover{background:rgba(34,224,161,.2);}
@@ -400,7 +400,7 @@ const CSS_TEXT = `
 /* 大卡片内:分段标签 + 内容区(三页常驻 DOM,隐藏页 display:none 保证动画引擎正常) */
 .coaching-demo .folder{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
 .coaching-demo .tabs{display:flex;gap:6px;margin-bottom:12px;}
-.coaching-demo .tab{flex:1;min-width:0;padding:8px 4px;font-size:12px;font-weight:700;line-height:1.1;text-align:center;color:var(--dim);background:rgba(16,52,38,.5);border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:color .18s,background .18s,border-color .18s;}
+.coaching-demo .tab{flex:1;min-width:0;padding:8px 4px;font-size:12px;font-weight:700;line-height:1.1;text-align:center;color:var(--dim);background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:color .18s,background .18s,border-color .18s;}
 .coaching-demo .tab.on{color:#06241a;background:var(--move);border-color:var(--move);}
 .coaching-demo .panels{flex:1 1 auto;min-height:0;overflow-y:auto;}
 .coaching-demo .panel{display:none;}

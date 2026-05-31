@@ -201,7 +201,7 @@ export function TournamentCard() {
         <div className="mt-1 border-t border-white/[0.06]" />
 
         {/* Second match — mini showdown card */}
-        <div className="mt-1 rounded-[12px] bg-[var(--glass-inner)] px-3 py-1 relative">
+        <div className="mt-1 rounded-[12px] px-3 py-1 relative">
           <div className="absolute top-0 left-2 -translate-y-1/2 flex items-center gap-1">
             <span className="rounded-[3px] bg-white/10 px-1.5 py-[2px] text-[8px] font-bold text-[var(--txt)]">明日赛事</span>
             <button

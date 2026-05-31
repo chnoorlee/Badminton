@@ -48,13 +48,6 @@ export function CardHead({
           {subtitle}
         </CardDescription>
       </div>
-      <span className="shrink-0 inline-flex items-center gap-1 rounded-[7px] border border-[var(--line)] px-2 py-[2px] text-[10px] text-[var(--txt-dim)] backdrop-blur-[4px] animate-fade-in-up stagger-3">
-        <span className="relative flex h-1.5 w-1.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
-          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-        </span>
-        AI生成
-      </span>
     </CardHeader>
   );
 }

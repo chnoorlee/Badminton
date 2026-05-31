@@ -19,14 +19,14 @@ import { PAGE_COUNT, CHAT_CONTEXTS } from "@/lib/chat-contexts";
 /** 装备/赛事/教学三页共用的全屏版面:头部 + 球场背板 + 卡片内容 */
 function CardScreen({
   children,
-  backdropVariant = "illustrated",
+  page,
 }: {
   children: React.ReactNode;
-  backdropVariant?: "illustrated" | "photo";
+  page: "shopping" | "tournament" | "coaching" | "venue";
 }) {
   return (
     <div className="absolute inset-0">
-      <CourtBackdrop variant={backdropVariant} />
+      <CourtBackdrop page={page} />
       <FeedHeader />
       <div
         className="absolute inset-x-0 bottom-0 z-20 px-[18px]"
@@ -61,14 +61,14 @@ export function HomeFlow({ initialIndex = 2 }: HomeFlowProps) {
         onIndexChange={setActiveIndex}
         fullBleed
       >
-        <CardScreen>
+        <CardScreen page="shopping">
           <ShoppingCard />
         </CardScreen>
-        <CardScreen backdropVariant="photo">
+        <CardScreen page="tournament">
           <TournamentCard />
         </CardScreen>
         <VenueMapScreen />
-        <CardScreen>
+        <CardScreen page="coaching">
           <CoachingCard />
         </CardScreen>
       </CardCarousel>
