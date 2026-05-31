@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { SignalHigh, BatteryFull, Search, Minimize2 } from "lucide-react";
+import { CourtBackdrop } from "@/components/feed/court-backdrop";
 import {
   courts,
   rankedCourts,
@@ -69,8 +70,9 @@ export function VenueMapScreen() {
   return (
     <div
       ref={rootRef}
-      className="relative flex h-full w-full flex-col bg-[#08110c]"
+      className="relative flex h-full w-full flex-col"
     >
+      <CourtBackdrop page="venue" />
       {/* —— 顶部状态栏 + 关注/推荐 —— */}
       <header className="relative z-30 shrink-0">
         <div className="flex h-[50px] items-center justify-between px-[26px] pt-[14px] text-sm font-semibold text-[var(--txt)]">
@@ -168,7 +170,7 @@ export function VenueMapScreen() {
       </div>
 
       {/* —— 场馆卡片列表(可滚动)。地图变高时,这块自然向下滑出可视区 —— */}
-      <div className="min-h-0 flex-1 overflow-y-auto hide-scrollbar pt-1.5">
+      <div className="relative z-10 min-h-0 flex-1 overflow-y-auto hide-scrollbar pt-1.5">
         <VenueList
           optimal={optimal}
           secondary={secondary}

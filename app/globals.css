@@ -3,8 +3,8 @@
 :root {
   --court: #1f6b4a;
   --court-deep: #0f3a28;
-  --glass: rgba(28, 74, 54, 0.55);
-  --glass-inner: rgba(16, 52, 38, 0.55);
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-inner: rgba(255, 255, 255, 0.06);
   --line: rgba(255, 255, 255, 0.16);
   --line-bright: rgba(255, 255, 255, 0.22);
   --txt: #f3f8f4;
