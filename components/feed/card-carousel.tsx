@@ -27,6 +27,29 @@ export interface CardCarouselHandle {
 /** 判定为「横向拖拽」而非点击/竖向滚动的最小位移阈值(px) */
 const DRAG_THRESHOLD = 6;
 
+function updateTransforms(el: HTMLDivElement) {
+  const track = el.children[0] as HTMLElement;
+  if (!track) return;
+  const cards = track.children as HTMLCollectionOf<HTMLElement>;
+  const vw = el.clientWidth;
+  const scrollCenter = el.scrollLeft + vw / 2;
+
+  for (let i = 0; i < cards.length; i++) {
+    const card = cards[i];
+    const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+    const progress = (cardCenter - scrollCenter) / vw;
+    const abs = Math.min(Math.abs(progress), 1.5);
+
+    const scale = 1 - abs * 0.06;
+    const opacity = 1 - abs * 0.35;
+
+    card.style.transform = `scale(${scale})`;
+    card.style.opacity = `${opacity}`;
+    card.style.transition = "transform 120ms ease-out, opacity 120ms ease-out";
+    card.style.willChange = "transform, opacity";
+  }
+}
+
 export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
   function CardCarousel(
     { children, className, initialIndex = 0, onIndexChange, fullBleed = false },
@@ -35,6 +58,7 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
     const scrollRef = useRef<HTMLDivElement>(null);
     const [ready, setReady] = useState(false);
     const childCount = Array.isArray(children) ? children.length : 1;
+    const rafRef = useRef(0);
 
     const updateIndex = useCallback(() => {
       const el = scrollRef.current;
@@ -43,6 +67,16 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
       onIndexChange?.(idx);
     }, [onIndexChange]);
 
+    const onScroll = useCallback(() => {
+      const el = scrollRef.current;
+      if (!el) return;
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        updateTransforms(el);
+        updateIndex();
+      });
+    }, [updateIndex]);
+
     useLayoutEffect(() => {
       const el = scrollRef.current;
       if (!el) return;
@@ -50,22 +84,18 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
         el.scrollLeft = initialIndex * el.clientWidth;
       }
       setReady(true);
+      updateTransforms(el);
     }, [initialIndex]);
 
     useEffect(() => {
       const el = scrollRef.current;
       if (!el) return;
-      el.addEventListener("scroll", updateIndex, { passive: true });
-      return () => el.removeEventListener("scroll", updateIndex);
-    }, [updateIndex]);
-
-    const snapToNearest = useCallback(() => {
-      const el = scrollRef.current;
-      if (!el) return;
-      const idx = Math.round(el.scrollLeft / el.clientWidth);
-      const target = Math.max(0, Math.min(childCount - 1, idx));
-      el.scrollTo({ left: target * el.clientWidth, behavior: "smooth" });
-    }, [childCount]);
+      el.addEventListener("scroll", onScroll, { passive: true });
+      return () => {
+        el.removeEventListener("scroll", onScroll);
+        cancelAnimationFrame(rafRef.current);
+      };
+    }, [onScroll]);
 
     useImperativeHandle(ref, () => ({
       scrollToIndex(index: number) {
@@ -76,12 +106,7 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
       },
     }));
 
-    /* —— 鼠标拖拽分页(桌面端) ——
-       CSS scroll-snap 容器原生只响应触摸 / 触控板 / 滚轮,鼠标按住拖动不会滚动。
-       这里在「容器层」补齐鼠标拖拽:拖动期间临时关掉 snap 直接改 scrollLeft,
-       松手后平滑吸附到最近页。因为监听挂在滚动容器上,即便子元素(地图等)
-       自行 setPointerCapture,也不影响这条以鼠标事件为主的分页通道。
-       触摸 / 触控板 / 滚轮继续走原生 scroll-snap,不受影响。 */
+    /* —— 鼠标拖拽分页(桌面端) —— */
     const drag = useRef<{
       startX: number;
       startScroll: number;
@@ -89,7 +114,7 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
     } | null>(null);
 
     const onPointerDown = useCallback((e: React.PointerEvent) => {
-      if (e.pointerType !== "mouse") return; // 仅接管鼠标,触摸交给原生
+      if (e.pointerType !== "mouse") return;
       const el = scrollRef.current;
       if (!el) return;
       drag.current = {
@@ -113,6 +138,14 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
       el.scrollLeft = d.startScroll - dx;
     }, []);
 
+    const snapToNearest = useCallback(() => {
+      const el = scrollRef.current;
+      if (!el) return;
+      const idx = Math.round(el.scrollLeft / el.clientWidth);
+      const target = Math.max(0, Math.min(childCount - 1, idx));
+      el.scrollTo({ left: target * el.clientWidth, behavior: "smooth" });
+    }, [childCount]);
+
     const endDrag = useCallback(
       (e: React.PointerEvent) => {
         const d = drag.current;
@@ -125,7 +158,6 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
         if (d.moved) {
           el.style.scrollSnapType = "";
           snapToNearest();
-          // 抑制拖拽结束瞬间的 click,避免误触地图展开 / 卡片选中
           const stop = (ev: Event) => {
             ev.stopPropagation();
             ev.preventDefault();
