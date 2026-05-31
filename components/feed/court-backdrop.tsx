@@ -1,12 +1,8 @@
 const BACKDROPS: Record<string, string> = {
-  shopping:
-    "https://images.unsplash.com/photo-1564227050211-b6061acd4158?w=1200&q=80",
-  tournament:
-    "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=1200&q=80",
-  coaching:
-    "https://images.unsplash.com/photo-1613921303354-63cdae352a9a?w=1200&q=80",
-  venue:
-    "https://images.unsplash.com/photo-1625480859504-e5eca6347c15?w=1200&q=80",
+  shopping: "/court-bg-shopping.jpg",
+  tournament: "/court-bg-tournament.jpg",
+  coaching: "/court-bg-coaching.jpg",
+  venue: "/court-bg-venue.jpg",
 };
 
 export function CourtBackdrop({ page }: { page: keyof typeof BACKDROPS }) {
