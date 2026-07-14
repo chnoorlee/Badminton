@@ -115,27 +115,35 @@ export default function RefereePage() {
             <input value={bName} onChange={(e) => setBName(e.target.value)} placeholder="选手 B"
               className="flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/40" />
           </div>
-          <div className="flex gap-3">
-            <label className="flex flex-1 flex-col gap-1">
-              <span className="text-xs font-bold text-white/50">得分制</span>
-              <select value={fmtKey} onChange={(e) => setFmtKey(e.target.value)}
-                className="rounded-lg border border-white/15 px-3 py-2 text-sm text-white"
-                style={{ background: "#1a1a1f" }}>
-                {formats.map((f) => (
-                  <option key={f.key} value={f.key} style={{ background: "#1a1a1f", color: "#fff" }}>{f.label}</option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-1 flex-col gap-1">
-              <span className="text-xs font-bold text-white/50">局数</span>
-              <select value={bestOf} onChange={(e) => setBestOf(parseInt(e.target.value, 10))}
-                className="rounded-lg border border-white/15 px-3 py-2 text-sm text-white"
-                style={{ background: "#1a1a1f" }}>
-                {bestOfs.map((b) => (
-                  <option key={b.value} value={b.value} style={{ background: "#1a1a1f", color: "#fff" }}>{b.label}</option>
-                ))}
-              </select>
-            </label>
+          {/* 得分制:按钮式选择(替代原生下拉,保证可点) */}
+          <div>
+            <div className="mb-1.5 text-xs font-bold text-white/50">得分制</div>
+            <div className="flex flex-wrap gap-1.5">
+              {formats.map((f) => (
+                <button key={f.key} onClick={() => setFmtKey(f.key)}
+                  className="rounded-lg border px-3 py-1.5 text-sm font-bold transition"
+                  style={fmtKey === f.key
+                    ? { borderColor: "#FF2D2D", background: "rgba(255,45,45,.15)", color: "#fff" }
+                    : { borderColor: "rgba(255,255,255,.15)", color: "rgba(255,255,255,.6)" }}>
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* 局数 */}
+          <div>
+            <div className="mb-1.5 text-xs font-bold text-white/50">局数</div>
+            <div className="flex flex-wrap gap-1.5">
+              {bestOfs.map((b) => (
+                <button key={b.value} onClick={() => setBestOf(b.value)}
+                  className="rounded-lg border px-3 py-1.5 text-sm font-bold transition"
+                  style={bestOf === b.value
+                    ? { borderColor: "#FF2D2D", background: "rgba(255,45,45,.15)", color: "#fff" }
+                    : { borderColor: "rgba(255,255,255,.15)", color: "rgba(255,255,255,.6)" }}>
+                  {b.label}
+                </button>
+              ))}
+            </div>
           </div>
           <button onClick={create}
             className="w-full rounded-lg bg-[#FF2D2D] py-2.5 text-sm font-extrabold uppercase italic">
@@ -145,8 +153,8 @@ export default function RefereePage() {
 
         {matches.length > 0 && (
           <div className="space-y-2">
-            <div className="text-sm font-bold text-white/70">进行中 / 历史对局</div>
-            {matches.slice().reverse().map((m) => (
+            <div className="text-sm font-bold text-white/70">进行中 / 历史对局(近 {Math.min(matches.length, 12)}/{matches.length})</div>
+            {matches.slice().reverse().slice(0, 12).map((m) => (
               <button key={m.id} onClick={() => open(m.id)}
                 className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm">
                 <span>#{m.id} {m.side_a} vs {m.side_b}</span>
