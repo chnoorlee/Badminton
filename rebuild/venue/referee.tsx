@@ -115,15 +115,27 @@ export default function RefereePage() {
             <input value={bName} onChange={(e) => setBName(e.target.value)} placeholder="选手 B"
               className="flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/40" />
           </div>
-          <div className="flex gap-2">
-            <select value={fmtKey} onChange={(e) => setFmtKey(e.target.value)}
-              className="flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm text-white">
-              {formats.map((f) => <option key={f.key} value={f.key} className="text-black">{f.label}</option>)}
-            </select>
-            <select value={bestOf} onChange={(e) => setBestOf(parseInt(e.target.value, 10))}
-              className="flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm text-white">
-              {bestOfs.map((b) => <option key={b.value} value={b.value} className="text-black">{b.label}</option>)}
-            </select>
+          <div className="flex gap-3">
+            <label className="flex flex-1 flex-col gap-1">
+              <span className="text-xs font-bold text-white/50">得分制</span>
+              <select value={fmtKey} onChange={(e) => setFmtKey(e.target.value)}
+                className="rounded-lg border border-white/15 px-3 py-2 text-sm text-white"
+                style={{ background: "#1a1a1f" }}>
+                {formats.map((f) => (
+                  <option key={f.key} value={f.key} style={{ background: "#1a1a1f", color: "#fff" }}>{f.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-1 flex-col gap-1">
+              <span className="text-xs font-bold text-white/50">局数</span>
+              <select value={bestOf} onChange={(e) => setBestOf(parseInt(e.target.value, 10))}
+                className="rounded-lg border border-white/15 px-3 py-2 text-sm text-white"
+                style={{ background: "#1a1a1f" }}>
+                {bestOfs.map((b) => (
+                  <option key={b.value} value={b.value} style={{ background: "#1a1a1f", color: "#fff" }}>{b.label}</option>
+                ))}
+              </select>
+            </label>
           </div>
           <button onClick={create}
             className="w-full rounded-lg bg-[#FF2D2D] py-2.5 text-sm font-extrabold uppercase italic">
