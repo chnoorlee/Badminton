@@ -6,14 +6,15 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 # ---- 得分原因预制按钮(前端渲染,后端只存 key/label) ----
+# 统一「本方为什么得分」视角:点某方按钮 = 该方 +1,原因都是对方失误或本方制胜。
+# (旧版「未接到/发球违例」是本方视角,语义会反;「失误」与出界/下网重复,已删。)
 SCORE_REASONS = [
     {"key": "out", "label": "对方出界", "icon": "move-up-right"},
     {"key": "net", "label": "对方下网", "icon": "arrow-down-to-line"},
-    {"key": "service_fault", "label": "发球违例", "icon": "flag"},
-    {"key": "miss", "label": "未接到", "icon": "wind"},
-    {"key": "winner", "label": "制胜球", "icon": "zap"},
+    {"key": "miss", "label": "对方未接到", "icon": "wind"},
+    {"key": "service_fault", "label": "对方发球违例", "icon": "flag"},
     {"key": "foul", "label": "对方违例", "icon": "alert-triangle"},
-    {"key": "error", "label": "对方失误", "icon": "circle-x"},
+    {"key": "winner", "label": "本方制胜球", "icon": "zap"},
 ]
 
 # ---- 分制预设(目标分/领先分/封顶,局数由 BEST_OF_OPTIONS 独立选) ----
