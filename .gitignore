@@ -47,3 +47,12 @@ dev-restart.log
 next-env.d.ts
 
 worktreeOne
+
+# rebuild 生成物(python 缓存 / sqlite)
+__pycache__/
+*.db
+/rebuild/server/data/
+
+# 冗余归档 / 重复克隆(已清理)
+/badminton.zip
+/branch_version/
