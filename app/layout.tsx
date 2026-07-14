@@ -21,7 +21,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" className="h-full antialiased">
       <body
-        className={`${outfit.variable} h-full overflow-hidden`}
+        className={`${outfit.variable} min-h-full`}
         style={{
           fontFamily:
             '"Outfit","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif',
