@@ -146,6 +146,7 @@ def create_competition(c: Competition) -> dict:
                                   "target_points": c.target_points, "win_by": c.win_by,
                                   "cap_points": c.cap_points, "best_of": c.best_of,
                                   "status": c.status, "start_time": c.start_time,
+                                  "signup_open": c.signup_open, "registered": c.registered,
                                   "created_ts": time.time()})
     return _get("competition", cid)
 
@@ -289,3 +290,100 @@ def undo(match_id: int) -> Optional[dict]:
         from . import rank_repo
         rank_repo.unsettle(match_id)
     return _get("game_match", match_id)
+
+
+# ==================== 场馆管理台(单馆:本馆) ====================
+from .venue_schemas import BUSY_STATES  # noqa: E402
+
+HOME_VENUE_ID = 1  # 本馆(场馆端管理的这一个馆)
+
+
+def _has_column(cur, table: str, col: str) -> bool:
+    if BACKEND == "mssql":
+        cur.execute("SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME=? AND COLUMN_NAME=?",
+                    (table, col))
+        return cur.fetchone() is not None
+    cur.execute(f"PRAGMA table_info({table})")
+    return any(r[1] == col for r in cur.fetchall())
+
+
+def init_floor() -> None:
+    """建馆内场地表 + 竞赛报名列 + 首次种子(幂等)。"""
+    conn = _conn()
+    try:
+        cur = conn.cursor()
+        # 1) court_unit 表
+        if BACKEND == "mssql":
+            cur.execute("IF OBJECT_ID('court_unit','U') IS NULL CREATE TABLE court_unit("
+                        "id INT IDENTITY(1,1) PRIMARY KEY, venue_id INT, no INT, "
+                        "status NVARCHAR(20), note NVARCHAR(120), updated_ts FLOAT)")
+        else:
+            cur.execute("CREATE TABLE IF NOT EXISTS court_unit("
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT, venue_id INTEGER, no INTEGER, "
+                        "status TEXT, note TEXT, updated_ts REAL)")
+        conn.commit()
+        # 2) 竞赛加报名列
+        for col, typ in (("signup_open", "NVARCHAR(40)" if BACKEND == "mssql" else "TEXT"),
+                         ("registered", "INT" if BACKEND == "mssql" else "INTEGER")):
+            if not _has_column(cur, "competition", col):
+                cur.execute(f"ALTER TABLE competition ADD {'' if BACKEND=='mssql' else 'COLUMN '}{col} {typ}")
+                conn.commit()
+        # 3) 种子:场地(空则铺 16 块)
+        cur.execute("SELECT COUNT(*) FROM court_unit WHERE venue_id=?", (HOME_VENUE_ID,))
+        if cur.fetchone()[0] == 0:
+            layout = [
+                ("场馆组织竞赛", "市青年赛 A组"), ("场馆组织竞赛", "市青年赛 B组"),
+                ("场内训练", "青少年培训班"), ("场内训练", "青少年培训班"), ("场内训练", "成人提高班"),
+                ("社会人员运动", "散客 王先生等4人"), ("社会人员运动", "散客 2人"), ("社会人员运动", "散客 陈女士"),
+                ("社会人员预定", "预定 18:00 李"), ("社会人员预定", "预定 19:30 张"),
+                ("空闲", ""), ("空闲", ""), ("空闲", ""), ("空闲", ""), ("空闲", ""), ("空闲", ""),
+            ]
+            for i, (st, note) in enumerate(layout, 1):
+                _insert("court_unit", {"venue_id": HOME_VENUE_ID, "no": i,
+                                       "status": st, "note": note, "updated_ts": time.time()})
+        # 4) 种子:竞赛报名数 + 报名开放时间(仅当为空/0)
+        for cid, reg, opent in ((1, 8, "2026-07-01"), (2, 16, "2026-07-10"), (3, 32, "2026-07-05")):
+            cur.execute("UPDATE competition SET registered=?, signup_open=? "
+                        "WHERE id=? AND (registered IS NULL OR registered=0)", (reg, opent, cid))
+        conn.commit()
+        # 5) 种子:教练(不足则补)
+        cur.execute("SELECT COUNT(*) FROM coach")
+        if cur.fetchone()[0] < 4:
+            for nm, lv, sp, ph in (
+                ("陈志远", "国家级", "男单 / 进攻体系", "138****2011"),
+                ("林雅婷", "一级", "女双 / 网前封网", "139****3322"),
+                ("王大鹏", "一级", "青少年基础 / 步法", "137****8890"),
+                ("赵敏", "教练助理", "成人零基础", "135****4567"),
+            ):
+                cur.execute("SELECT 1 FROM coach WHERE name=?", (nm,))
+                if not cur.fetchone():
+                    _insert("coach", {"name": nm, "level": lv, "specialty": sp,
+                                      "phone": ph, "status": "在职", "created_ts": time.time()})
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def list_court_units(venue_id: int = HOME_VENUE_ID) -> list[dict]:
+    return _list("court_unit", where="WHERE venue_id=?", params=(venue_id,), order="ORDER BY no")
+
+
+def set_court_status(court_unit_id: int, status: str, note: str = "") -> Optional[dict]:
+    _update("court_unit", court_unit_id, {"status": status, "note": note, "updated_ts": time.time()})
+    return _get("court_unit", court_unit_id)
+
+
+def court_summary(venue_id: int = HOME_VENUE_ID) -> dict:
+    units = list_court_units(venue_id)
+    by_status: dict = {}
+    for u in units:
+        by_status[u["status"]] = by_status.get(u["status"], 0) + 1
+    in_use = sum(1 for u in units if u["status"] in BUSY_STATES)
+    return {"total": len(units), "in_use": in_use, "free": len(units) - in_use,
+            "by_status": by_status}
+
+
+def completed_matches(limit: int = 30) -> list[dict]:
+    """已结束对局记录(供记录查询)。"""
+    rows = _list("game_match", where="WHERE status=?", params=("结束",), order="ORDER BY id DESC")
+    return rows[:limit]

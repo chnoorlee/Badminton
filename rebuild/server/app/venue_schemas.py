@@ -31,6 +31,30 @@ BEST_OF_OPTIONS = [
     {"value": 7, "label": "七局四胜 (bo7)"},
 ]
 
+# ---- 馆内场地占用状态(5 类,带配色供前端场地图) ----
+COURT_STATES = [
+    {"key": "空闲", "color": "#2f3138", "busy": False},          # 深灰 = 未使用
+    {"key": "场内训练", "color": "#4DA3FF", "busy": True},        # 蓝 = 场内训练
+    {"key": "场馆组织竞赛", "color": "#FF2D2D", "busy": True},    # 红 = 本馆竞赛
+    {"key": "社会人员预定", "color": "#FFB020", "busy": True},    # 琥珀 = 已被预定(未到场)
+    {"key": "社会人员运动", "color": "#22E0A1", "busy": True},    # 绿 = 社会散客在打
+]
+COURT_STATE_KEYS = [s["key"] for s in COURT_STATES]
+BUSY_STATES = [s["key"] for s in COURT_STATES if s["busy"]]
+
+
+class CourtUnit(BaseModel):
+    id: Optional[int] = None
+    venue_id: int = 1
+    no: int                          # 场地编号 #1、#2…
+    status: str = "空闲"             # 见 COURT_STATES
+    note: str = ""                   # 备注:谁在用 / 竞赛名 / 预定人
+
+
+class CourtStatusUpdate(BaseModel):
+    status: str
+    note: str = ""
+
 
 class Court(BaseModel):
     id: Optional[int] = None
@@ -58,7 +82,9 @@ class Competition(BaseModel):
     cap_points: Optional[int] = 30
     best_of: int = 3
     status: str = "报名中"        # 报名中 / 进行中 / 结束
-    start_time: str = ""
+    start_time: str = ""          # 开赛时间
+    signup_open: str = ""         # 报名开放时间
+    registered: int = 0           # 报名人数
 
 
 class MatchCreate(BaseModel):

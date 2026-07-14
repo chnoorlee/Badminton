@@ -8,11 +8,13 @@ from fastapi import APIRouter, Body
 from . import venue_repo
 from .venue_schemas import (
     BEST_OF_OPTIONS,
+    COURT_STATES,
     FORMAT_PRESETS,
     SCORE_REASONS,
     Coach,
     Competition,
     Court,
+    CourtStatusUpdate,
     MatchCreate,
     ScoreRequest,
 )
@@ -22,9 +24,34 @@ router = APIRouter(prefix="/venue", tags=["venue"])
 
 @router.get("/meta")
 def meta():
-    """前端渲染用:得分原因按钮 + 分制预设 + 局数选项。"""
+    """前端渲染用:得分原因按钮 + 分制预设 + 局数选项 + 场地状态定义。"""
     return {"score_reasons": SCORE_REASONS, "format_presets": FORMAT_PRESETS,
-            "best_of_options": BEST_OF_OPTIONS}
+            "best_of_options": BEST_OF_OPTIONS, "court_states": COURT_STATES}
+
+
+# ---- 场馆管理台:馆内场地 / 概览 / 对局记录 ----
+@router.get("/floor")
+def floor():
+    """本馆全部物理场地(#1…)及占用状态。"""
+    return venue_repo.list_court_units()
+
+
+@router.get("/summary")
+def summary():
+    """本馆场地使用概览:总数 / 使用中 / 空闲 / 各状态计数。"""
+    return venue_repo.court_summary()
+
+
+@router.post("/floor/{court_unit_id}/status")
+def set_court_status(court_unit_id: int, req: CourtStatusUpdate):
+    """改某块场地的占用状态(空闲/训练/竞赛/预定/社会运动)。"""
+    return venue_repo.set_court_status(court_unit_id, req.status, req.note)
+
+
+@router.get("/matches/completed")
+def completed_matches(limit: int = 30):
+    """已结束对局记录查询。"""
+    return venue_repo.completed_matches(limit)
 
 
 # ---- 场地 ----

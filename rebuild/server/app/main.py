@@ -34,6 +34,8 @@ app.add_middleware(
 repo.init_db()
 shopping_repo.init_shop()  # 选购:8 张品类表
 tour_repo.init_tour()      # 赛事:系列 + 历届
+from . import venue_repo   # noqa: E402
+venue_repo.init_floor()    # 场馆:馆内场地 + 竞赛报名 + 教练种子
 
 # 场馆端(B 端)路由:场地/教练/竞赛/对局/计分
 app.include_router(venue_router)

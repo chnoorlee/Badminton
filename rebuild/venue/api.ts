@@ -39,6 +39,29 @@ export interface Competition {
   best_of: number;
   status: string;
   start_time: string;
+  signup_open?: string;
+  registered?: number;
+}
+
+export interface CourtUnit {
+  id: number;
+  venue_id: number;
+  no: number;
+  status: string;
+  note: string;
+}
+
+export interface CourtState {
+  key: string;
+  color: string;
+  busy: boolean;
+}
+
+export interface FloorSummary {
+  total: number;
+  in_use: number;
+  free: number;
+  by_status: Record<string, number>;
 }
 export interface Match {
   id: number;
@@ -91,9 +114,15 @@ export interface BestOfOption {
 
 export const venueApi = {
   meta: () =>
-    vget<{ score_reasons: ScoreReason[]; format_presets: FormatPreset[]; best_of_options: BestOfOption[] }>(
+    vget<{ score_reasons: ScoreReason[]; format_presets: FormatPreset[]; best_of_options: BestOfOption[]; court_states: CourtState[] }>(
       "/venue/meta",
     ),
+  // 场馆管理台
+  floor: () => vget<CourtUnit[]>("/venue/floor"),
+  summary: () => vget<FloorSummary>("/venue/summary"),
+  setCourtStatus: (id: number, status: string, note = "") =>
+    vsend<CourtUnit>(`/venue/floor/${id}/status`, "POST", { status, note }),
+  completedMatches: (limit = 30) => vget<Match[]>(`/venue/matches/completed?limit=${limit}`),
   // 场地
   courts: () => vget<Court[]>("/venue/courts"),
   addCourt: (c: Partial<Court>) => vsend<Court>("/venue/courts", "POST", c),
