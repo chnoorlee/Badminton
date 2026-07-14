@@ -322,32 +322,49 @@ def init_floor() -> None:
                         "id INTEGER PRIMARY KEY AUTOINCREMENT, venue_id INTEGER, no INTEGER, "
                         "status TEXT, note TEXT, updated_ts REAL)")
         conn.commit()
-        # 2) 竞赛加报名列
-        for col, typ in (("signup_open", "NVARCHAR(40)" if BACKEND == "mssql" else "TEXT"),
-                         ("registered", "INT" if BACKEND == "mssql" else "INTEGER")):
-            if not _has_column(cur, "competition", col):
-                cur.execute(f"ALTER TABLE competition ADD {'' if BACKEND=='mssql' else 'COLUMN '}{col} {typ}")
+        # 2) 竞赛加报名列 + 教练加 venue_id
+        for tbl, col, typ in (("competition", "signup_open", "NVARCHAR(40)" if BACKEND == "mssql" else "TEXT"),
+                              ("competition", "registered", "INT" if BACKEND == "mssql" else "INTEGER"),
+                              ("coach", "venue_id", "INT" if BACKEND == "mssql" else "INTEGER")):
+            if not _has_column(cur, tbl, col):
+                cur.execute(f"ALTER TABLE {tbl} ADD {'' if BACKEND=='mssql' else 'COLUMN '}{col} {typ}")
                 conn.commit()
-        # 3) 种子:场地(空则铺 16 块)
-        cur.execute("SELECT COUNT(*) FROM court_unit WHERE venue_id=?", (HOME_VENUE_ID,))
-        if cur.fetchone()[0] == 0:
-            layout = [
-                ("场馆组织竞赛", "市青年赛 A组"), ("场馆组织竞赛", "市青年赛 B组"),
-                ("场内训练", "青少年培训班"), ("场内训练", "青少年培训班"), ("场内训练", "成人提高班"),
-                ("社会人员运动", "散客 王先生等4人"), ("社会人员运动", "散客 2人"), ("社会人员运动", "散客 陈女士"),
-                ("社会人员预定", "预定 18:00 李"), ("社会人员预定", "预定 19:30 张"),
-                ("空闲", ""), ("空闲", ""), ("空闲", ""), ("空闲", ""), ("空闲", ""), ("空闲", ""),
-            ]
-            for i, (st, note) in enumerate(layout, 1):
-                _insert("court_unit", {"venue_id": HOME_VENUE_ID, "no": i,
-                                       "status": st, "note": note, "updated_ts": time.time()})
+        cur.execute("UPDATE coach SET venue_id=? WHERE venue_id IS NULL", (HOME_VENUE_ID,))
+        conn.commit()
+        # 3) 种子:每个球馆铺场地(空则铺)。本馆手工布局,其余按模式铺。
+        venues = _list("venue_court")
+        home_layout = [
+            ("场馆组织竞赛", "市青年赛 A组"), ("场馆组织竞赛", "市青年赛 B组"),
+            ("场内训练", "青少年培训班"), ("场内训练", "青少年培训班"), ("场内训练", "成人提高班"),
+            ("社会人员运动", "散客 王先生等4人"), ("社会人员运动", "散客 2人"), ("社会人员运动", "散客 陈女士"),
+            ("社会人员预定", "预定 18:00 李"), ("社会人员预定", "预定 19:30 张"),
+            ("空闲", ""), ("空闲", ""), ("空闲", ""), ("空闲", ""), ("空闲", ""), ("空闲", ""),
+        ]
+        pool = ["空闲", "空闲", "空闲", "空闲", "场内训练", "场内训练",
+                "社会人员运动", "社会人员运动", "社会人员预定", "场馆组织竞赛"]
+        note_of = {"场内训练": "培训班", "社会人员运动": "散客", "社会人员预定": "预定", "场馆组织竞赛": "馆内赛", "空闲": ""}
+        counts = {1: 16, 2: 12, 3: 10, 4: 8, 5: 10, 6: 8, 7: 14}
+        for v in venues:
+            vid = v["id"]
+            cur.execute("SELECT COUNT(*) FROM court_unit WHERE venue_id=?", (vid,))
+            if cur.fetchone()[0] > 0:
+                continue
+            if vid == HOME_VENUE_ID:
+                for i, (st, note) in enumerate(home_layout, 1):
+                    _insert("court_unit", {"venue_id": vid, "no": i, "status": st,
+                                           "note": note, "updated_ts": time.time()})
+            else:
+                for i in range(1, counts.get(vid, 10) + 1):
+                    st = pool[(vid * 3 + i * 2) % len(pool)]
+                    _insert("court_unit", {"venue_id": vid, "no": i, "status": st,
+                                           "note": note_of[st], "updated_ts": time.time()})
         # 4) 种子:竞赛报名数 + 报名开放时间(仅当为空/0)
         for cid, reg, opent in ((1, 8, "2026-07-01"), (2, 16, "2026-07-10"), (3, 32, "2026-07-05")):
             cur.execute("UPDATE competition SET registered=?, signup_open=? "
                         "WHERE id=? AND (registered IS NULL OR registered=0)", (reg, opent, cid))
         conn.commit()
-        # 5) 种子:教练(不足则补)
-        cur.execute("SELECT COUNT(*) FROM coach")
+        # 5) 种子:本馆教练(不足则补)
+        cur.execute("SELECT COUNT(*) FROM coach WHERE venue_id=?", (HOME_VENUE_ID,))
         if cur.fetchone()[0] < 4:
             for nm, lv, sp, ph in (
                 ("陈志远", "国家级", "男单 / 进攻体系", "138****2011"),
@@ -357,11 +374,52 @@ def init_floor() -> None:
             ):
                 cur.execute("SELECT 1 FROM coach WHERE name=?", (nm,))
                 if not cur.fetchone():
-                    _insert("coach", {"name": nm, "level": lv, "specialty": sp,
-                                      "phone": ph, "status": "在职", "created_ts": time.time()})
+                    _insert("coach", {"name": nm, "level": lv, "specialty": sp, "phone": ph,
+                                      "status": "在职", "venue_id": HOME_VENUE_ID, "created_ts": time.time()})
+        # 6) 种子:其余球馆各配 2 位教练
+        pool_names = ["刘建国", "黄晓峰", "周敏", "吴国强", "徐丽", "孙浩", "马俊", "朱婷",
+                      "胡伟", "郭静", "何磊", "高翔", "罗兰", "郑凯", "冯洁", "董波"]
+        pool_sp = ["男单 / 进攻体系", "女双 / 网前", "青少年基础 / 步法", "双打战术", "杀球上网", "接杀防守"]
+        pool_lv = ["国家级", "一级", "一级", "教练助理", "一级"]
+        gi = 0
+        for v in venues:
+            vid = v["id"]
+            if vid == HOME_VENUE_ID:
+                continue
+            cur.execute("SELECT COUNT(*) FROM coach WHERE venue_id=?", (vid,))
+            for _ in range(max(0, 2 - cur.fetchone()[0])):
+                nm, sp, lv = pool_names[gi % len(pool_names)], pool_sp[gi % len(pool_sp)], pool_lv[gi % len(pool_lv)]
+                gi += 1
+                cur.execute("SELECT 1 FROM coach WHERE name=?", (nm,))
+                if cur.fetchone():
+                    continue
+                _insert("coach", {"name": nm, "level": lv, "specialty": sp, "phone": "13x****xxxx",
+                                  "status": "在职", "venue_id": vid, "created_ts": time.time()})
         conn.commit()
     finally:
         conn.close()
+
+
+def venues_overview() -> list[dict]:
+    """服务端跨馆运营视图:每个球馆的教练 + 场地空闲/使用情况。"""
+    out = []
+    for v in _list("venue_court"):
+        vid = v["id"]
+        coaches = _list("coach", where="WHERE venue_id=?", params=(vid,))
+        units = _list("court_unit", where="WHERE venue_id=?", params=(vid,))
+        by_status: dict = {}
+        for u in units:
+            by_status[u["status"]] = by_status.get(u["status"], 0) + 1
+        in_use = sum(1 for u in units if u["status"] in BUSY_STATES)
+        out.append({
+            "id": vid, "name": v["name"], "distance_km": v.get("distance_km"),
+            "coach_count": len(coaches),
+            "coaches": [{"name": c["name"], "level": c.get("level"),
+                         "specialty": c.get("specialty"), "status": c.get("status")} for c in coaches],
+            "court_total": len(units), "in_use": in_use, "free": len(units) - in_use,
+            "by_status": by_status,
+        })
+    return out
 
 
 def list_court_units(venue_id: int = HOME_VENUE_ID) -> list[dict]:

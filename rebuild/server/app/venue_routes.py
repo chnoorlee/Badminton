@@ -54,6 +54,12 @@ def completed_matches(limit: int = 30):
     return venue_repo.completed_matches(limit)
 
 
+@router.get("/venues/overview")
+def venues_overview():
+    """服务端运营视图:各球馆的教练 + 场地空闲/使用情况(跨馆聚合)。"""
+    return venue_repo.venues_overview()
+
+
 # ---- 场地 ----
 @router.get("/courts")
 def list_courts():

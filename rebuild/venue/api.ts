@@ -63,6 +63,18 @@ export interface FloorSummary {
   free: number;
   by_status: Record<string, number>;
 }
+
+export interface VenueOverview {
+  id: number;
+  name: string;
+  distance_km: number | null;
+  coach_count: number;
+  coaches: { name: string; level: string; specialty: string; status: string }[];
+  court_total: number;
+  in_use: number;
+  free: number;
+  by_status: Record<string, number>;
+}
 export interface Match {
   id: number;
   competition_id: number | null;
@@ -123,6 +135,7 @@ export const venueApi = {
   setCourtStatus: (id: number, status: string, note = "") =>
     vsend<CourtUnit>(`/venue/floor/${id}/status`, "POST", { status, note }),
   completedMatches: (limit = 30) => vget<Match[]>(`/venue/matches/completed?limit=${limit}`),
+  venuesOverview: () => vget<VenueOverview[]>("/venue/venues/overview"),
   // 场地
   courts: () => vget<Court[]>("/venue/courts"),
   addCourt: (c: Partial<Court>) => vsend<Court>("/venue/courts", "POST", c),

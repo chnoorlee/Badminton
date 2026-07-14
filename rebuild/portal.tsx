@@ -14,6 +14,11 @@ export default function Portal() {
       tag: "SQL Server", color: "#4DA3FF",
     },
     {
+      href: "/ops", emoji: "🛰️", title: "服务端 · 运营总控",
+      desc: "跨馆管理:各球馆的场地空闲/使用情况 + 教练情况一屏总览",
+      tag: "多馆聚合", color: "#c07bff",
+    },
+    {
       href: "/rank", emoji: "🏆", title: "天梯榜",
       desc: "业余 Elo(对局真算/自动结算) · 职业 BWF(全 5 类真实爬取)",
       tag: "金边红底 · 双轨", color: "#FFD24A",
@@ -31,6 +36,7 @@ export default function Portal() {
   ];
   const quick = [
     { href: "/venue/referee", label: "裁判计分台" },
+    { href: "/ops", label: "运营总控" },
     { href: "/shop", label: "装备选购" },
     { href: "/tournament", label: "羽坛赛事" },
     { href: "/rank", label: "天梯榜" },
