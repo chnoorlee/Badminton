@@ -18,10 +18,21 @@ export default function Portal() {
       desc: "业余 Elo(对局真算/自动结算) · 职业 BWF(全 5 类真实爬取)",
       tag: "金边红底 · 双轨", color: "#FFD24A",
     },
+    {
+      href: "/shop", emoji: "🛒", title: "装备选购",
+      desc: "YONEX/VICTOR/KUMPOO/李宁 官网爬取 · 8 细分品类 555 件 · 图片本地化",
+      tag: "4 品牌 · 真实数据", color: "#ff8a3d",
+    },
+    {
+      href: "/tournament", emoji: "📅", title: "羽坛赛事",
+      desc: "中羽在线爬取(过 SHA256 PoW 盾) · 120 系列 459 场 · 深链完整签表对阵",
+      tag: "过盾爬取", color: "#c07bff",
+    },
   ];
   const quick = [
     { href: "/venue/referee", label: "裁判计分台" },
-    { href: "/venue/competitions", label: "竞赛开设" },
+    { href: "/shop", label: "装备选购" },
+    { href: "/tournament", label: "羽坛赛事" },
     { href: "/rank", label: "天梯榜" },
     { href: "/user", label: "信息流" },
   ];

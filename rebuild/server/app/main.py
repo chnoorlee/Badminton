@@ -15,6 +15,10 @@ from .ollama_client import OLLAMA_MODEL, ping
 from .schemas import DecideRequest, DecideResponse, FeedbackEvent
 from .venue_routes import router as venue_router
 from .rank_routes import router as rank_router
+from .shopping_routes import router as shopping_router
+from .tour_routes import router as tour_router
+from . import shopping_repo
+from . import tour_repo
 
 app = FastAPI(title="羽球 Feed Agent", version="0.3.0")
 
@@ -28,11 +32,17 @@ app.add_middleware(
 
 # 启动即建表(SQLite;切 SQL Server 见 repo.py 顶部说明)
 repo.init_db()
+shopping_repo.init_shop()  # 选购:8 张品类表
+tour_repo.init_tour()      # 赛事:系列 + 历届
 
 # 场馆端(B 端)路由:场地/教练/竞赛/对局/计分
 app.include_router(venue_router)
 # 天梯:业余 Elo + 职业 BWF 双轨
 app.include_router(rank_router)
+# 选购:多品牌装备(YONEX/VICTOR/KUMPOO 官网数据源)
+app.include_router(shopping_router)
+# 赛事:系列 + 历届(中羽在线数据源)
+app.include_router(tour_router)
 
 
 @app.get("/health")

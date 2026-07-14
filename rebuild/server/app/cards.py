@@ -91,12 +91,68 @@ def _build_venue_card(intent_tag: str) -> CardEntry | None:
     )
 
 
+def _build_shopping_card(intent_tag: str) -> CardEntry | None:
+    """选购卡接真实数据:从 shop_racket 取一支热门球拍(有图优先)。"""
+    try:
+        from .shopping_repo import list_items
+        items = [p for p in list_items("racket") if p.get("image_url")]
+        if not items:
+            return None
+        p = items[0]
+        chips = [c for c in (p.get("play_style"), p.get("weight_class"),
+                             p.get("brand")) if c]
+        price = p.get("price") or 0
+        return CardEntry(
+            id="shopping", type=CardType.shopping, title=p["name"],
+            hook=Hook(title=p["name"], metric=f"¥{price:g}" if price else "官网询价"),
+            preview={"chips": chips, "image_url": p.get("image_url"), "brand": p.get("brand")},
+            deeplink=MiniProgramLink(appId=MINI_APP_ID, path="pages/shopping/detail",
+                                     params={"id": str(p["id"])}),
+            keywords=CATALOG["shopping"]["keywords"],
+            intentTag=intent_tag,  # type: ignore[arg-type]
+            expectedDwellMs=5000,
+        )
+    except Exception:
+        return None
+
+
+def _build_tournament_card(intent_tag: str) -> CardEntry | None:
+    """赛事卡接真实数据:从 tour_event 取最近一场赛事。"""
+    try:
+        from .tour_repo import list_events
+        evs = list_events()
+        if not evs:
+            return None
+        e = evs[0]
+        chips = [c for c in (e.get("series_name"), str(e["year"]) if e.get("year") else None) if c]
+        return CardEntry(
+            id="tournament", type=CardType.tournament, title=e["name"],
+            hook=Hook(title=e["name"], metric=str(e["year"]) if e.get("year") else "历届"),
+            preview={"chips": chips, "series": e.get("series_name")},
+            deeplink=MiniProgramLink(appId=MINI_APP_ID, path="pages/tournament/detail",
+                                     params={"tid": str(e["tid"])}),
+            keywords=CATALOG["tournament"]["keywords"],
+            intentTag=intent_tag,  # type: ignore[arg-type]
+            expectedDwellMs=4000,
+        )
+    except Exception:
+        return None
+
+
 def build_card(card_id: str, intent_tag: str = "recommend") -> CardEntry | None:
-    """把 catalog 记录补全成完整 CardEntry。venue 卡接真实球馆数据。"""
+    """把 catalog 记录补全成完整 CardEntry。venue/shopping/tournament 卡接真实数据。"""
     if card_id == "venue":
         vc = _build_venue_card(intent_tag)
         if vc:
             return vc
+    if card_id == "shopping":
+        sc = _build_shopping_card(intent_tag)
+        if sc:
+            return sc
+    if card_id == "tournament":
+        tc = _build_tournament_card(intent_tag)
+        if tc:
+            return tc
     c = CATALOG.get(card_id)
     if not c:
         return None
