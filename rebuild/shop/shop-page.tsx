@@ -6,6 +6,7 @@
  * 数据来自服务端 /shop/*(YONEX/VICTOR/KUMPOO/李宁 官网爬取)。
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { shopApi, type Catalog, type Product } from "./api";
 
 export default function ShopPage() {
@@ -47,9 +48,12 @@ export default function ShopPage() {
       {/* 顶栏 */}
       <header className="sticky top-0 z-10 border-b border-white/10 bg-[#0e0e10]/95 backdrop-blur">
         <div className="mx-auto max-w-5xl px-4 py-3">
-          <h1 className="text-xl font-extrabold italic">
-            装备<span className="text-[#ff2d2d]">选购</span>
-          </h1>
+          <div className="flex items-center gap-3">
+            <Link href="/" className="text-sm text-white/60 hover:text-white">← 返回</Link>
+            <h1 className="text-xl font-extrabold italic">
+              装备<span className="text-[#ff2d2d]">选购</span>
+            </h1>
+          </div>
           {/* 品类 tab */}
           <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
             {cats.map((c) => (

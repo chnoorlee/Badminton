@@ -6,6 +6,7 @@
  * 数据来自服务端 /tournament/*(中羽在线爬取,过 SHA256 PoW 盾)。
  */
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { tourApi, type Event, type Series } from "./api";
 
 export default function TournamentPage() {
@@ -36,9 +37,12 @@ export default function TournamentPage() {
     <div className="min-h-screen bg-[#0e0e10] text-white" data-theme="dark">
       <header className="border-b border-white/10 px-4 py-3">
         <div className="mx-auto flex max-w-5xl items-baseline justify-between">
-          <h1 className="text-xl font-extrabold italic">
-            羽坛<span className="text-[#ff2d2d]">赛事</span>
-          </h1>
+          <div className="flex items-baseline gap-3">
+            <Link href="/" className="text-sm text-white/60 hover:text-white">← 返回</Link>
+            <h1 className="text-xl font-extrabold italic">
+              羽坛<span className="text-[#ff2d2d]">赛事</span>
+            </h1>
+          </div>
           <span className="text-xs text-white/40">
             {counts.series} 系列 · {counts.events} 场赛事
           </span>

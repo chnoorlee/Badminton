@@ -11,6 +11,7 @@ export default function VenueLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen bg-[#0f0f12] text-white">
       <nav className="flex items-center gap-5 border-b border-white/10 px-6 py-3 text-sm">
+        <Link href="/" className="text-white/50 hover:text-white">← 门户</Link>
         <Link href="/venue" className="font-extrabold italic text-[#FF2D2D]">🏸 场馆端</Link>
         {nav.map((n) => (
           <Link key={n.href} href={n.href} className="text-white/70 hover:text-white">

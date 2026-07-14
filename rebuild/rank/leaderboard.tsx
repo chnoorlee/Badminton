@@ -6,6 +6,7 @@
  *  - 业余 Elo 榜:自研 Elo(场馆端真实对局结算)
  */
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { rankApi, type RankPlayer } from "./api";
 
 const CATS = [
@@ -43,6 +44,7 @@ export default function Leaderboard() {
 
   return (
     <div className="mx-auto min-h-screen max-w-2xl bg-[#0f0f12] p-5 text-white">
+      <Link href="/" className="mb-2 inline-block text-sm text-white/60 hover:text-white">← 返回</Link>
       <h1 className="mb-1 text-2xl font-extrabold italic">🏸 天梯榜</h1>
       <p className="mb-4 text-sm text-white/50">职业用羽联 BWF 世界排名 · 业余用自研 Elo</p>
 
