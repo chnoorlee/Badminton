@@ -5,50 +5,11 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { CardHead } from "@/components/ui/glass-panel";
 import { CoachingCard } from "./coaching-card";
 import { CoachingAlter } from "./coaching-alter";
-
-type View = "index" | "smash" | "clear";
-type Item = { label: string; view?: View; lvl?: string };
-type Cat = { id: string; name: string; desc: string; items: Item[]; preview?: number };
-
-const CATS: Cat[] = [
-  {
-    id: "basic",
-    name: "入门",
-    desc: "打好地基的基础动作",
-    preview: 4,
-    items: [
-      { label: "基础拍法：正手高远", view: "clear", lvl: "★★☆☆☆" },
-      { label: "基础握拍：正手", lvl: "★☆☆☆☆" },
-      { label: "基础握拍：反手", lvl: "★☆☆☆☆" },
-      { label: "基础发球：正手发球", lvl: "★☆☆☆☆" },
-      { label: "基础发球：反手发球", lvl: "★★☆☆☆" },
-      { label: "基础拍法：正手挑球", lvl: "★★☆☆☆" },
-    ],
-  },
-  {
-    id: "inter",
-    name: "进阶",
-    desc: "进攻连接 · 单双打技战术",
-    items: [
-      { label: "基础步法：杀球上网", view: "smash", lvl: "★★★☆☆" },
-      { label: "基础步法：左右截杀", lvl: "★★★☆☆" },
-      { label: "基础步法：四方步法", lvl: "★★★☆☆" },
-      { label: "单打技术：反手高远", lvl: "★★★☆☆" },
-      { label: "打破僵局：多拍变线", lvl: "★★★★☆" },
-      { label: "打破僵局：多拍变速", lvl: "★★★★☆" },
-      { label: "单打技术：鱼跃救球", lvl: "★★★★☆" },
-      { label: "单打技术：远端救球", lvl: "★★★★☆" },
-      { label: "单打判断：出界、下网、感知", lvl: "★★★★☆" },
-      { label: "双打技术：多次扑杀", lvl: "★★★★☆" },
-      { label: "双打知识：追身、盲区、职责", lvl: "★★★★☆" },
-      { label: "双打技术：离场救球", lvl: "★★★★★" },
-    ],
-  },
-];
+import { COACHING_CATEGORIES, type CoachingView } from "@/lib/expanded-mock-data";
 
 export function CoachingIndex() {
   // 默认先出现「杀球上网」技术卡;点卡内「索引」按钮才进入一览(与索引互换先后)
-  const [view, setView] = useState<View>("smash");
+  const [view, setView] = useState<CoachingView>("smash");
   // 默认每类只露前两个(expanded=null);选一个则它展全、其余收起为标题
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -63,7 +24,7 @@ export function CoachingIndex() {
       <CardHead title="羽毛球 · 教学一览" subtitle="按水平分级 · 点开选择技术" />
 
       <div className="catlist hide-scrollbar">
-        {CATS.map((c) => {
+        {COACHING_CATEGORIES.map((c) => {
           const isExpanded = expanded === c.id;
           const previewMode = expanded === null;
           const visible = isExpanded

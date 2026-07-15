@@ -1,6 +1,8 @@
 import { GlassPanel, CardHead, AiQuote } from "@/components/ui/glass-panel";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { TOURNAMENTS, TOURNAMENT_TESTIMONIAL } from "@/lib/expanded-mock-data";
+import { cn } from "@/lib/utils";
 
 export function TournamentCard() {
   return (
@@ -11,79 +13,36 @@ export function TournamentCard() {
       />
 
       <GlassPanel className="stagger-1">
-        {/* Joinable tournament 1 */}
-        <div className="flex gap-2 pb-2">
-          <div
-            className="flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-base"
-            style={{ background: "linear-gradient(160deg, #2a8f63, #0f3a28)" }}
-          >
-            🏆
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11.5px] font-bold leading-snug">
-              2026 城市业余羽毛球联赛
-              <Badge className="ml-1 rounded-[4px] bg-[var(--pink)] px-1 py-[1px] text-[8px] text-white border-none h-auto align-middle">
-                报名中
-              </Badge>
-            </div>
-            <div className="mt-0.5 text-[10px] text-[var(--txt-dim)]">
-              ⏰ 5月–7月 · 每周末 ·{" "}
-              <b className="font-bold text-[var(--accent)]">C 组</b> 还缺 1 人
-            </div>
-          </div>
-        </div>
-
-        <Separator className="bg-[var(--line)]" />
-
-        {/* Joinable tournament 2 */}
-        <div className="flex gap-2 py-2">
-          <div
-            className="flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-base"
-            style={{ background: "linear-gradient(160deg, #2a8f63, #0f3a28)" }}
-          >
-            🤝
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11.5px] font-bold leading-snug">
-              周末双打邀请赛
-              <Badge className="ml-1 rounded-[4px] bg-[var(--gold)] px-1 py-[1px] text-[8px] text-[#06241a] border-none h-auto align-middle">
-                即将截止
-              </Badge>
-            </div>
-            <div className="mt-0.5 text-[10px] text-[var(--txt-dim)]">
-              ⏰ 本周六 14:00 ·{" "}
-              <b className="font-bold text-[var(--accent)]">D 组</b> 已报 12 组
+        {TOURNAMENTS.map((event, index) => (
+          <div key={event.name}>
+            {index > 0 ? <Separator className="bg-[var(--line)]" /> : null}
+            <div className={cn("flex gap-2", index === 0 ? "pb-2" : index === TOURNAMENTS.length - 1 ? "pt-2" : "py-2")}>
+              <div className="flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-base" style={{ background: "linear-gradient(160deg, #2a8f63, #0f3a28)" }}>
+                {event.emoji}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[11.5px] font-bold leading-snug">
+                  {event.name}
+                  {event.status ? (
+                    <Badge className={cn("ml-1 h-auto rounded-[4px] border-none px-1 py-[1px] align-middle text-[8px]", event.tone === "pink" ? "bg-[var(--pink)] text-white" : "bg-[var(--gold)] text-[#06241a]")}>
+                      {event.status}
+                    </Badge>
+                  ) : null}
+                </div>
+                <div className="mt-0.5 text-[10px] text-[var(--txt-dim)]">
+                  {event.prefix} <b className="font-bold text-[var(--accent)]">{event.highlight}</b> {event.suffix}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-
-        <Separator className="bg-[var(--line)]" />
-
-        {/* Spectator event */}
-        <div className="flex gap-2 pt-2">
-          <div
-            className="flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-base"
-            style={{ background: "linear-gradient(160deg, #2a8f63, #0f3a28)" }}
-          >
-            📺
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11.5px] font-bold leading-snug">
-              苏迪曼杯 2026 · 焦点前瞻
-            </div>
-            <div className="mt-0.5 text-[10px] text-[var(--txt-dim)]">
-              ⏰ 5月25日 20:00 · ⭐{" "}
-              <b className="font-bold text-[var(--accent)]">石宇奇</b> 男单出战
-            </div>
-          </div>
-        </div>
+        ))}
       </GlassPanel>
 
       <GlassPanel className="stagger-3">
         <AiQuote>
-          报名这赛真挺值，认识了一堆同水平球友，现在天天约得到人！
+          {TOURNAMENT_TESTIMONIAL.quote}
           <br />
-          <span className="text-[var(--txt-faint)]">— 🟢 阿凯爱杀球</span>
+          <span className="text-[var(--txt-faint)]">{TOURNAMENT_TESTIMONIAL.author}</span>
         </AiQuote>
       </GlassPanel>
     </section>

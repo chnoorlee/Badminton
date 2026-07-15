@@ -18,8 +18,6 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
   function CardCarousel({ children, className, initialIndex = 0, onIndexChange }, ref) {
     const scrollRef = useRef<HTMLDivElement>(null);
     const [ready, setReady] = useState(false);
-    const childCount = Array.isArray(children) ? children.length : 1;
-
     const updateIndex = useCallback(() => {
       const el = scrollRef.current;
       if (!el) return;

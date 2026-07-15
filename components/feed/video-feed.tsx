@@ -1,13 +1,25 @@
 "use client";
 
-import { useRef, useEffect, useState, useCallback } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 
 interface VideoFeedProps {
   children: React.ReactNode;
   onIndexChange?: (index: number) => void;
 }
 
-export function VideoFeed({ children, onIndexChange }: VideoFeedProps) {
+export interface VideoFeedHandle {
+  scrollToIndex: (index: number, behavior?: ScrollBehavior) => void;
+}
+
+export const VideoFeed = forwardRef<VideoFeedHandle, VideoFeedProps>(
+function VideoFeed({ children, onIndexChange }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -36,19 +48,27 @@ export function VideoFeed({ children, onIndexChange }: VideoFeedProps) {
     return () => container.removeEventListener("scroll", handleScroll);
   }, [activeIndex, updateIndex]);
 
+  useImperativeHandle(ref, () => ({
+    scrollToIndex(index, behavior = "smooth") {
+      const container = containerRef.current;
+      if (!container) return;
+      container.scrollTo({ top: index * container.clientHeight, behavior });
+    },
+  }));
+
   return (
     <div
       ref={containerRef}
-      className="h-full w-full overflow-y-scroll snap-y snap-mandatory hide-scrollbar"
+      className="hide-scrollbar h-full w-full snap-y snap-mandatory overflow-y-scroll overscroll-y-contain touch-pan-y"
     >
       {children}
     </div>
   );
-}
+});
 
 export function VideoScreen({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative h-full w-full snap-start snap-always flex-shrink-0 overflow-hidden">
+    <div className="relative h-full w-full flex-shrink-0 snap-start snap-always overflow-hidden">
       {children}
     </div>
   );

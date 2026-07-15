@@ -1,12 +1,5 @@
 import type { Metadata } from "next";
-import { Outfit } from "next/font/google";
 import "./globals.css";
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-});
 
 export const metadata: Metadata = {
   title: "羽球懂你卡 · 刷到懂你的瞬间",
@@ -21,10 +14,10 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" className="h-full antialiased">
       <body
-        className={`${outfit.variable} h-full overflow-hidden`}
+        className="h-full overflow-hidden"
         style={{
           fontFamily:
-            '"Outfit","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif',
+            '"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Noto Sans SC","Segoe UI",sans-serif',
         }}
       >
         {children}
