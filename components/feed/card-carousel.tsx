@@ -56,32 +56,6 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
   ) {
     const scrollRef = useRef<HTMLDivElement>(null);
     const [ready, setReady] = useState(false);
-    const childCount = Array.isArray(children) ? children.length : 1;
-
-    // —— 引擎内部状态(用 ref 持有,避免事件闭包过期 / 触发重渲染) ——
-    const rafRef = useRef<number | null>(null);
-    const animatingRef = useRef(false);
-    const draggingRef = useRef(false);
-    const settleTimer = useRef<number | null>(null);
-    const activeIndexRef = useRef(initialIndex);
-    /** 最近一次 scroll 采样,用于估算松手速度(触摸/触控板) */
-    const sample = useRef<{ left: number; t: number } | null>(null);
-    const velocity = useRef(0);
-    /** 鼠标拖拽态 */
-    const drag = useRef<{
-      startX: number;
-      startScroll: number;
-      moved: boolean;
-      lastX: number;
-      lastT: number;
-      vel: number;
-    } | null>(null);
-
-    const clampIndex = useCallback(
-      (i: number) => Math.max(0, Math.min(childCount - 1, i)),
-      [childCount],
-    );
-
     const updateIndex = useCallback(() => {
       const el = scrollRef.current;
       if (!el || el.clientWidth === 0) return;
