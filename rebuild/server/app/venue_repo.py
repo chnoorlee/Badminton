@@ -445,3 +445,72 @@ def completed_matches(limit: int = 30) -> list[dict]:
     """已结束对局记录(供记录查询)。"""
     rows = _list("game_match", where="WHERE status=?", params=("结束",), order="ORDER BY id DESC")
     return rows[:limit]
+
+
+# ==================== 定场(C 端消费者预定) ====================
+from .venue_schemas import BOOKING_SLOTS, BookingCreate  # noqa: E402
+
+
+def init_booking() -> None:
+    """建预定表(幂等)。列名用 book_date 避开 SQL Server 的 DATE 关键字。"""
+    conn = _conn()
+    try:
+        cur = conn.cursor()
+        if BACKEND == "mssql":
+            cur.execute("IF OBJECT_ID('court_booking','U') IS NULL CREATE TABLE court_booking("
+                        "id INT IDENTITY(1,1) PRIMARY KEY, venue_id INT, court_no INT, "
+                        "book_date NVARCHAR(10), slot NVARCHAR(20), booker NVARCHAR(40), "
+                        "phone NVARCHAR(20), status NVARCHAR(10), created_ts FLOAT)")
+        else:
+            cur.execute("CREATE TABLE IF NOT EXISTS court_booking("
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT, venue_id INTEGER, court_no INTEGER, "
+                        "book_date TEXT, slot TEXT, booker TEXT, phone TEXT, status TEXT, created_ts REAL)")
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def booking_config() -> dict:
+    """定场页初始化数据:可选球馆列表 + 时段选项。"""
+    venues = [{"id": v["id"], "name": v["name"], "distance_km": v.get("distance_km"),
+               "price_per_hour": v.get("price_per_hour")} for v in _list("venue_court")]
+    return {"venues": venues, "slots": BOOKING_SLOTS}
+
+
+def venue_courts_for_booking(venue_id: int) -> list[dict]:
+    """某馆的物理场地编号(供选场;附当前占用状态仅作参考)。"""
+    return [{"no": u["no"], "status": u["status"]} for u in
+            _list("court_unit", where="WHERE venue_id=?", params=(venue_id,), order="ORDER BY no")]
+
+
+def list_bookings(venue_id: Optional[int] = None, date: Optional[str] = None,
+                  booker: Optional[str] = None) -> list[dict]:
+    """查预定:可按馆 / 日期 / 预定人过滤。"""
+    conds, params = [], []
+    if venue_id is not None:
+        conds.append("venue_id=?"); params.append(venue_id)
+    if date:
+        conds.append("book_date=?"); params.append(date)
+    if booker:
+        conds.append("booker=?"); params.append(booker)
+    where = ("WHERE " + " AND ".join(conds)) if conds else ""
+    return _list("court_booking", where=where, params=tuple(params), order="ORDER BY id DESC")
+
+
+def create_booking(bc: BookingCreate) -> dict:
+    """下单:同馆同场同日同时段且未取消则拒绝(防重复占位)。"""
+    clash = _list("court_booking",
+                  where="WHERE venue_id=? AND court_no=? AND book_date=? AND slot=? AND status=?",
+                  params=(bc.venue_id, bc.court_no, bc.date, bc.slot, "已预定"))
+    if clash:
+        return {"ok": False, "error": "该场地该时段已被预定", "conflict": clash[0]}
+    bid = _insert("court_booking", {
+        "venue_id": bc.venue_id, "court_no": bc.court_no, "book_date": bc.date,
+        "slot": bc.slot, "booker": bc.booker, "phone": bc.phone,
+        "status": "已预定", "created_ts": time.time()})
+    return {"ok": True, "booking": _get("court_booking", bid)}
+
+
+def cancel_booking(booking_id: int) -> Optional[dict]:
+    _update("court_booking", booking_id, {"status": "已取消"})
+    return _get("court_booking", booking_id)

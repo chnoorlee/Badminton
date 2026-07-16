@@ -17,8 +17,10 @@ from .venue_routes import router as venue_router
 from .rank_routes import router as rank_router
 from .shopping_routes import router as shopping_router
 from .tour_routes import router as tour_router
+from .coaching_routes import router as coaching_router
 from . import shopping_repo
 from . import tour_repo
+from . import coaching_repo
 
 app = FastAPI(title="羽球 Feed Agent", version="0.3.0")
 
@@ -36,6 +38,8 @@ shopping_repo.init_shop()  # 选购:8 张品类表
 tour_repo.init_tour()      # 赛事:系列 + 历届
 from . import venue_repo   # noqa: E402
 venue_repo.init_floor()    # 场馆:馆内场地 + 竞赛报名 + 教练种子
+venue_repo.init_booking()  # 定场:C 端预定表
+coaching_repo.init_coaching()  # 教学:分类视频表(+ sample 种子)
 
 # 场馆端(B 端)路由:场地/教练/竞赛/对局/计分
 app.include_router(venue_router)
@@ -45,6 +49,8 @@ app.include_router(rank_router)
 app.include_router(shopping_router)
 # 赛事:系列 + 历届(中羽在线数据源)
 app.include_router(tour_router)
+# 教学:羽毛球教学视频(分类接入 + 无头播放器消费)
+app.include_router(coaching_router)
 
 
 @app.get("/health")

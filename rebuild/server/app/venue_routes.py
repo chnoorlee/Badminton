@@ -11,6 +11,7 @@ from .venue_schemas import (
     COURT_STATES,
     FORMAT_PRESETS,
     SCORE_REASONS,
+    BookingCreate,
     Coach,
     Competition,
     Court,
@@ -164,3 +165,35 @@ def score(match_id: int, req: ScoreRequest):
 def undo(match_id: int):
     """撤销上一球(删最后事件后重放，比分自动回退)。"""
     return venue_repo.undo(match_id)
+
+
+# ---- 定场(C 端消费者预定) ----
+@router.get("/booking/config")
+def booking_config():
+    """定场页初始化:可选球馆 + 时段选项。"""
+    return venue_repo.booking_config()
+
+
+@router.get("/booking/courts")
+def booking_courts(venue_id: int):
+    """某馆可选场地编号(供选场)。"""
+    return venue_repo.venue_courts_for_booking(venue_id)
+
+
+@router.get("/bookings")
+def list_bookings(venue_id: Optional[int] = None, date: Optional[str] = None,
+                  booker: Optional[str] = None):
+    """查预定:可按馆 / 日期 / 预定人过滤(前端查某馆某日已占 + 我的预定)。"""
+    return venue_repo.list_bookings(venue_id, date, booker)
+
+
+@router.post("/bookings")
+def create_booking(bc: BookingCreate):
+    """下单预定:冲突则返回 {ok:false}。"""
+    return venue_repo.create_booking(bc)
+
+
+@router.post("/bookings/{booking_id}/cancel")
+def cancel_booking(booking_id: int):
+    """取消预定(置为已取消)。"""
+    return venue_repo.cancel_booking(booking_id)

@@ -97,6 +97,132 @@ def crawl_events(client: httpx.Client, series: dict) -> list[dict]:
     return out
 
 
+# ============ 单届详情:元信息 / 名单(种子) / 对阵 ============
+PROJECTS = {6: "男子单打", 7: "女子单打", 8: "男子双打", 9: "女子双打", 10: "混合双打"}
+PROJ_SHORT = ["男单", "女单", "男双", "女双", "混双"]
+ROUNDS = ["1/64赛", "1/32赛", "1/16赛", "1/8赛", "1/4赛", "半决赛", "决赛", "小组赛", "资格赛", "季军赛"]
+
+_SCORE_RE = re.compile(
+    r"^(?:\((\d+)\)\s*)?(.+?)\s+(\d+)\s*-\s*(\d+)\s+([\d,\s\-]+?)\s+(\d+)m\s+(?:\((\d+)\)\s*)?(.+)$")
+
+
+def _clean(s: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s)).strip()
+
+
+def _rows(html: str):
+    for tr in re.findall(r"<tr\b.*?</tr>", html, re.S | re.I):
+        cells = [_clean(td) for td in re.findall(r"<t[dh]\b.*?</t[dh]>", tr, re.S | re.I)]
+        cells = [c for c in cells if c]
+        if cells:
+            yield cells
+
+
+def parse_event_meta(html: str) -> dict:
+    """从单届页/对阵页顶部提取:级别 / 地点 / 起止日期 / 有赛程的日期列表。"""
+    meta: dict = {}
+    m = re.search(r"赛事级别：([^（(]+)[（(]赛事地点：([^）)]+)[）)]", html)
+    if m:
+        meta["level"] = m.group(1).strip()
+        meta["location"] = m.group(2).strip()
+    m2 = re.search(r"比赛时间：(\d{4})年\s*(\d{1,2})月(\d{1,2})日\s*[-–—]\s*(\d{1,2})月(\d{1,2})日", html)
+    if m2:
+        y = m2.group(1)
+        meta["date_start"] = f"{y}-{int(m2.group(2)):02d}-{int(m2.group(3)):02d}"
+        meta["date_end"] = f"{y}-{int(m2.group(4)):02d}-{int(m2.group(5)):02d}"
+    meta["dates"] = sorted(set(re.findall(
+        r"tournament_match\.php\?tid=\d+&(?:amp;)?date=([\d-]+)", html)))
+    return meta
+
+
+def parse_seeds(html: str) -> list[dict]:
+    """名单/种子:抓形如「石宇奇 M1」的格。返回 [{player, seed}]。"""
+    out, seen = [], set()
+    for cells in _rows(html):
+        for c in cells:
+            m = re.match(r"^([一-龥A-Za-z·\.\- ]+?)\s+([A-Za-z]?\d{1,3})$", c)
+            if m:
+                player = m.group(1).strip()
+                seed = m.group(2).strip()
+                if player and re.search(r"[一-龥]", player) and player not in seen:
+                    seen.add(player)
+                    out.append({"player": player, "seed": seed})
+    return out
+
+
+def parse_matches(html: str) -> list[dict]:
+    """对阵表:按「N号场地」分组,逐场解析 (种子)选手A 局比分 分数 时长 (种子)选手B。"""
+    out: list[dict] = []
+    court = ""
+    for cells in _rows(html):
+        if len(cells) == 1 and re.match(r"^\d+号场地", cells[0]):
+            court = cells[0]
+            continue
+        # 找含比分的格(matchup)
+        matchup = next((c for c in cells if _SCORE_RE.match(c)), None)
+        if not matchup:
+            continue
+        label = cells[0] if cells[0] != matchup else ""
+        # 项目只取标签里显式出现的(不继承——同场地跨项目混排,继承会错判)
+        proj = next((p for p in PROJ_SHORT if p in label), "")
+        rnd = next((r for r in ROUNDS if r in label), "")
+        tm = re.search(r"(\d{1,2}:\d{2})", label)
+        sm = _SCORE_RE.match(matchup)
+        out.append({
+            "court": court, "project": proj, "round": rnd,
+            "match_time": tm.group(1) if tm else "",
+            "seed_a": sm.group(1) or "", "player_a": sm.group(2).strip(),
+            "games_a": int(sm.group(3)), "games_b": int(sm.group(4)),
+            "sets": sm.group(5).strip(), "duration": sm.group(6) + "m",
+            "seed_b": sm.group(7) or "", "player_b": sm.group(8).strip(),
+            "raw": _clean(matchup),
+        })
+    return out
+
+
+def crawl_event_detail(client: httpx.Client, tid: int) -> dict:
+    """单届:元信息 + 逐项目名单。返回 {meta, entries_by_type}。"""
+    from . import tour_repo
+    html = _get(client, f"{BASE}/tournament.php?tid={tid}")
+    meta = parse_event_meta(html)
+    tour_repo.enrich_event(tid, level=meta.get("level"), location=meta.get("location"),
+                           date_start=meta.get("date_start"), date_end=meta.get("date_end"))
+    total = 0
+    for typ, proj in PROJECTS.items():
+        ph = _get(client, f"{BASE}/tournament.php?tid={tid}&type={typ}")
+        seeds = parse_seeds(ph)
+        if seeds:
+            tour_repo.replace_entries(tid, typ, proj, seeds)
+            total += len(seeds)
+    return {"meta": meta, "entries": total, "dates": meta.get("dates", [])}
+
+
+def crawl_matches(client: httpx.Client, tid: int, dates: list[str]) -> int:
+    """逐日抓对阵表并落库。返回对阵总数。"""
+    from . import tour_repo
+    total = 0
+    for d in dates:
+        html = _get(client, f"{BASE}/tournament_match.php?tid={tid}&date={d}")
+        ms = parse_matches(html)
+        tour_repo.replace_matches(tid, d, ms)
+        total += len(ms)
+    return total
+
+
+def crawl_event_full(tid: int) -> dict:
+    """过盾 → 单届(元信息+名单)+ 全部日期对阵 → 落库。"""
+    from . import tour_repo
+    tour_repo.init_tour()
+    cookies = solve_pow()
+    if not cookies:
+        raise RuntimeError("PoW 过盾失败")
+    with _client(cookies) as client:
+        detail = crawl_event_detail(client, tid)
+        nm = crawl_matches(client, tid, detail.get("dates", []))
+    return {"tid": tid, "entries": detail["entries"], "matches": nm,
+            "dates": detail.get("dates", []), "meta": detail["meta"]}
+
+
 def crawl_all() -> dict:
     """过盾 → 抓系列 + 历届赛事 → 落库。返回统计。"""
     from . import tour_repo

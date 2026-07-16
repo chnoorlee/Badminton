@@ -17,6 +17,7 @@ export interface Product {
   orig_price: number | null;
   image_url: string;
   source_url: string;
+  douyin_url?: string | null; // 抖音 App 内店铺/商品跳转链接(每商品一条,预留)
   spec_json: string;
   // 球拍专属(可空)
   play_style?: string;

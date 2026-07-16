@@ -13,6 +13,7 @@ COMMON = [
     ("name", "str"), ("brand", "str"), ("series", "str"),
     ("price", "float"), ("orig_price", "float"),
     ("image_url", "str"), ("source", "str"), ("source_url", "str"),
+    ("douyin_url", "str"),   # 抖音 App 内店铺/商品跳转链接(每商品一条,预留待接入填充)
     ("shop_name", "str"), ("sales", "int"), ("rating", "float"),
     ("spec_json", "text"), ("in_stock", "int"),
     ("created_ts", "float"), ("updated_ts", "float"),

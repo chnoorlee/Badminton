@@ -124,3 +124,27 @@ class Match(BaseModel):
 class ScoreRequest(BaseModel):
     side: Literal["a", "b"]
     reason: str = ""
+
+
+# ---- 定场(C 端消费者预定):整点 1 小时时段,08:00–22:00 ----
+BOOKING_SLOTS = [f"{h:02d}:00-{h + 1:02d}:00" for h in range(8, 22)]
+
+
+class BookingCreate(BaseModel):
+    venue_id: int
+    court_no: int
+    date: str                     # YYYY-MM-DD
+    slot: str                     # 见 BOOKING_SLOTS
+    booker: str
+    phone: str = ""
+
+
+class Booking(BaseModel):
+    id: int
+    venue_id: int
+    court_no: int
+    date: str
+    slot: str
+    booker: str
+    phone: str = ""
+    status: str = "已预定"        # 已预定 / 已取消

@@ -8,9 +8,11 @@
  * - 搜索框:输入关键词重新 decide(模拟抖音搜索→推卡)
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { decide, reportFeedback } from "./feed-api";
 import type { CardEntry } from "./types";
 import { FeedCard } from "./feed-card";
+import { resolveMiniTarget } from "./nav";
 
 const TAG: Record<string, string> = {
   shopping: "选购",
@@ -27,6 +29,7 @@ export function CardShell() {
   const [loading, setLoading] = useState(false);
   const [note, setNote] = useState("");
   const enterAt = useRef(0);
+  const router = useRouter();
 
   const active = feed[idx];
 
@@ -86,9 +89,15 @@ export function CardShell() {
   const openMini = () => {
     if (!active) return;
     reportFeedback({ cardId: active.id, cardType: active.type, action: "open_miniapp" });
-    // TODO: 接抖音小程序 deeplink/schema;本轮先提示
-    console.info("[openMiniProgram]", active.deeplink);
-    alert(`进入小程序:${active.deeplink.path}`);
+    const t = resolveMiniTarget(active);
+    if (t.kind === "schema") {
+      // 真机抖音:小程序内跳转到对应模块页(预留,path 以服务端 deeplink 为准)
+      (window as unknown as { tt: { miniProgram: { navigateTo: (o: { url: string }) => void } } })
+        .tt.miniProgram.navigateTo({ url: t.target });
+    } else {
+      // web 模拟:真的路由到对应模块(选购/赛事/定场/…)
+      router.push(t.target);
+    }
   };
 
   return (

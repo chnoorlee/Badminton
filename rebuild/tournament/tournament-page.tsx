@@ -8,12 +8,14 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { tourApi, type Event, type Series } from "./api";
+import { EventDetail } from "./event-detail";
 
 export default function TournamentPage() {
   const [series, setSeries] = useState<Series[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [active, setActive] = useState<number | null>(null);
-  const [counts, setCounts] = useState({ series: 0, events: 0 });
+  const [selected, setSelected] = useState<Event | null>(null);
+  const [counts, setCounts] = useState({ series: 0, events: 0, entries: 0, matches: 0 });
 
   useEffect(() => {
     tourApi.counts().then(setCounts).catch(() => {});
@@ -44,7 +46,7 @@ export default function TournamentPage() {
             </h1>
           </div>
           <span className="text-xs text-white/40">
-            {counts.series} 系列 · {counts.events} 场赛事
+            {counts.series} 系列 · {counts.events} 赛事 · {counts.matches} 对阵
           </span>
         </div>
       </header>
@@ -72,21 +74,24 @@ export default function TournamentPage() {
           <h2 className="mb-3 text-sm font-bold text-white/60">{activeName} · 历届</h2>
           <div className="flex flex-col gap-2">
             {events.map((e) => (
-              <a
+              <button
                 key={e.tid}
-                href={e.url}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 transition hover:border-[#ff2d2d]/50"
+                onClick={() => setSelected(e)}
+                className="group flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left transition hover:border-[#ff2d2d]/50"
               >
                 <div className="flex items-center gap-3">
                   {e.year && (
                     <span className="text-2xl font-black italic text-[#ff2d2d]">{e.year}</span>
                   )}
-                  <span className="text-sm font-semibold text-white/90">{e.name}</span>
+                  <div>
+                    <span className="text-sm font-semibold text-white/90">{e.name}</span>
+                    {(e.location || e.level) && (
+                      <div className="text-[11px] text-white/40">{[e.level, e.location].filter(Boolean).join(" · ")}</div>
+                    )}
+                  </div>
                 </div>
-                <span className="text-xs text-white/40 group-hover:text-[#ff2d2d]">签表/对阵 ↗</span>
-              </a>
+                <span className="text-xs text-white/40 group-hover:text-[#ff2d2d]">名单/对阵 →</span>
+              </button>
             ))}
             {events.length === 0 && (
               <div className="py-10 text-center text-sm text-white/40">选择左侧系列查看历届</div>
@@ -94,6 +99,8 @@ export default function TournamentPage() {
           </div>
         </main>
       </div>
+
+      {selected && <EventDetail event={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }

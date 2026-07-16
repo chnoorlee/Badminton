@@ -12,13 +12,27 @@ from . import shopping_schemas as S
 from .repo import BACKEND, _conn
 
 
+def _has_column(cur, table: str, col: str) -> bool:
+    if BACKEND == "mssql":
+        cur.execute("SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME=? AND COLUMN_NAME=?",
+                    (table, col))
+        return cur.fetchone() is not None
+    cur.execute(f"PRAGMA table_info({table})")
+    return any(r[1] == col for r in cur.fetchall())
+
+
 def init_shop() -> None:
-    """建全部品类表。"""
+    """建全部品类表 + 幂等补列(给已存在的表补上后加的列,如 douyin_url)。"""
     conn = _conn()
     try:
         cur = conn.cursor()
         for key in S.TABLES:
             cur.execute(S.ddl(key, BACKEND))
+            tn = S.table_name(key)
+            for col, token in S.columns(key):
+                if not _has_column(cur, tn, col):
+                    kw = "" if BACKEND == "mssql" else "COLUMN "
+                    cur.execute(f"ALTER TABLE {tn} ADD {kw}{col} {S._coltype(token, BACKEND)}")
         conn.commit()
     finally:
         conn.close()

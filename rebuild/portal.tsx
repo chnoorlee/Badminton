@@ -1,22 +1,18 @@
 import Link from "next/link";
 
-/** 全景门户:一个入口看到三端 + 天梯,点进去看各自效果。 */
+/** C 端小程序首页(INDEX):聚合除场馆外的全部消费者入口。
+ *  场馆端 / 运营后台是独立程序,不在此门户里。 */
 export default function Portal() {
   const modules = [
     {
-      href: "/user", emoji: "📱", title: "用户端 · C 端",
+      href: "/user", emoji: "📱", title: "信息流 · 用户端",
       desc: "AI 信息流卡片 · 搜索决策(Ollama) · 全互通跳转 · 观看时长 feedback",
-      tag: "抖音小程序入口", color: "#22e0a1",
+      tag: "pop-off · 抖音推流", color: "#22e0a1",
     },
     {
-      href: "/venue", emoji: "🏟️", title: "场馆端 · B 端",
-      desc: "场地 · 教练 · 竞赛 · 裁判计分(可调赛制 + 得分原因按钮)",
-      tag: "SQL Server", color: "#4DA3FF",
-    },
-    {
-      href: "/ops", emoji: "🛰️", title: "服务端 · 运营总控",
-      desc: "跨馆管理:各球馆的场地空闲/使用情况 + 教练情况一屏总览",
-      tag: "多馆聚合", color: "#c07bff",
+      href: "/booking", emoji: "📍", title: "定场",
+      desc: "选球馆 · 挑日期时段 · 订场地 —— 直接预定空场,支持查看/取消我的预定",
+      tag: "在线预定", color: "#38bdf8",
     },
     {
       href: "/rank", emoji: "🏆", title: "天梯榜",
@@ -35,19 +31,18 @@ export default function Portal() {
     },
   ];
   const quick = [
-    { href: "/venue/referee", label: "裁判计分台" },
-    { href: "/ops", label: "运营总控" },
+    { href: "/user", label: "信息流" },
+    { href: "/booking", label: "定场" },
+    { href: "/rank", label: "天梯榜" },
     { href: "/shop", label: "装备选购" },
     { href: "/tournament", label: "羽坛赛事" },
-    { href: "/rank", label: "天梯榜" },
-    { href: "/user", label: "信息流" },
   ];
 
   return (
     <div className="min-h-screen bg-[#0f0f12] text-white">
       <div className="mx-auto max-w-3xl px-6 py-10">
-        <h1 className="text-3xl font-black italic">🏸 羽球 App 全景</h1>
-        <p className="mt-1 text-sm text-white/50">rebuild · 用户端 / 场馆端 / 服务端 + 天梯双轨</p>
+        <h1 className="text-3xl font-black italic">🏸 羽球 · 小程序首页</h1>
+        <p className="mt-1 text-sm text-white/50">C 端 INDEX · 信息流 / 定场 / 天梯 / 装备 / 赛事(场馆端为独立小程序)</p>
 
         <div className="mt-8 space-y-4">
           {modules.map((m) => (

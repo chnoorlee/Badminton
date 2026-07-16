@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { shopApi, type Catalog, type Product } from "./api";
+import { openDouyinShop } from "./douyin-shop";
 
 export default function ShopPage() {
   const [cats, setCats] = useState<Catalog[]>([]);
@@ -158,6 +159,17 @@ function ProductCard({ p }: { p: Product }) {
             <span className="text-[10px] text-white/30 line-through">¥{p.orig_price}</span>
           )}
         </div>
+        {/* 抖音小店跳转:每商品一条(douyin_url),阻止冒泡以免触发外层来源页链接 */}
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openDouyinShop(p);
+          }}
+          className="mt-1.5 flex h-8 items-center justify-center gap-1 rounded-lg bg-[#fe2c55] text-[11px] font-extrabold text-white transition hover:brightness-110"
+        >
+          抖音小店购买 ↗
+        </button>
       </div>
     </a>
   );
