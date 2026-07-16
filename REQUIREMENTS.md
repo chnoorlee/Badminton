@@ -114,7 +114,7 @@ pnpm dev
 
 ## 6. 数据库
 
-- **SQLite（默认）**：首次启动自动建库建表，文件落在 `rebuild/server/data/`（已 gitignore）。
+- **SQLite（默认）**：文件 `rebuild/server/data/feed.db`。**仓库已附带一份从 SQL Server `badminton` 库导出的数据快照**（21 表 / 约 6200 行），clone 后用默认后端即可直接跑、带真实数据，无需 SQL Server。首次启动时应用会 `CREATE TABLE IF NOT EXISTS`（已存在则跳过）。
 - **SQL Server**：库名 `badminton`，Windows 认证。表：
   - 用户端 `feedback` / `user_pref` / `content_bias`
   - 场馆端 `venue_court` / `coach` / `competition` / `game_match` / `score_event`
@@ -141,4 +141,4 @@ public/         静态资源（含 public/shop 爬来的装备图 ~65MB）
 ## 8. 不进版本库的东西（已在 `.gitignore`）
 
 `node_modules/` · `.next/` · `__pycache__/` · `.env*`（除 `.env.example`）·
-`*.db` · **`rebuild/server/data/`**（含浏览器登录态 `edge_profile/`、`bdcn_cookies.json` 等，**含个人登录凭据，切勿提交**）。
+`*.db`（**例外**：`rebuild/server/data/feed.db` 数据快照随库提交）· **`rebuild/server/data/` 其余内容**（含浏览器登录态 `edge_profile/`、`bdcn_cookies.json` 等，**含个人登录凭据，切勿提交**）。
