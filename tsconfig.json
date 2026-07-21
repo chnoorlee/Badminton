@@ -30,5 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "worktreeOne"]
+  "exclude": ["node_modules", "worktreeOne", "branch_version"]
 }

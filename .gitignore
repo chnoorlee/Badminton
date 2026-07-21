@@ -47,3 +47,15 @@ dev-restart.log
 next-env.d.ts
 
 worktreeOne
+
+# rebuild 生成物(python 缓存 / sqlite)
+__pycache__/
+*.db
+/rebuild/server/data/*
+# 例外:应用数据快照(SQL Server badminton 库导出的 SQLite),随库提交,
+# clone 后用默认 sqlite 后端即可直接跑,无需 SQL Server。
+!/rebuild/server/data/feed.db
+
+# 冗余归档 / 重复克隆(已清理)
+/badminton.zip
+/branch_version/

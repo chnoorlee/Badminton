@@ -80,8 +80,9 @@
 
 html,
 body {
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: #070e0a;
   color: var(--txt);
 }

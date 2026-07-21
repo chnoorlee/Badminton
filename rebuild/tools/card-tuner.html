@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>羽球卡片 · 母版调节器</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,'Microsoft YaHei',sans-serif;background:#141417;color:#e8e8ea;display:flex;min-height:100vh}
+  .controls{width:400px;flex:none;padding:16px;background:#1b1b20;border-right:1px solid #2c2c34;overflow-y:auto;max-height:100vh}
+  .stage{flex:1;padding:22px;overflow-y:auto;max-height:100vh;background:#0f0f12}
+  h2{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.5;margin:16px 0 6px;border-top:1px solid #2c2c34;padding-top:10px}
+  h2:first-of-type{border-top:none;margin-top:2px}
+  .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}
+  .row label{width:132px;flex:none;opacity:.82}
+  .row input[type=range]{flex:1;min-width:40px;accent-color:#FF2D2D}
+  .row input[type=number]{width:54px;flex:none;background:#0e0e12;color:#7fd;border:1px solid #3a3a44;border-radius:4px;padding:2px 4px;font:11px monospace}
+  .row input[type=color]{width:40px;height:26px;border:1px solid #3a3a44;background:none;border-radius:4px;padding:0;cursor:pointer}
+  .row .hex{font:11px monospace;opacity:.6;width:64px}
+  button{background:#FF2D2D;color:#fff;border:none;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:12px;font-weight:700;margin:8px 6px 0 0}
+  button.ghost{background:#2c2c34}
+  .swatch-note{font-size:11px;opacity:.5;line-height:1.6;margin-top:6px}
+  textarea{width:100%;height:150px;margin-top:10px;background:#0e0e12;color:#8fe;border:1px solid #3a3a44;border-radius:6px;padding:8px;font:11px/1.5 monospace;resize:vertical}
+  /* ---- stage ---- */
+  .barhead{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+  .barhead b{font-size:14px}
+  .barhead span{font-size:12px;opacity:.55}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+  .slot{display:flex;flex-direction:column;gap:8px}
+  .slot .cap{font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.45}
+  .pair{display:flex;gap:14px;flex-wrap:wrap}
+
+  /* ============ 卡片母版 (体育风格) ============ */
+  .card{
+    width:calc(var(--cardW) * 1px);flex:none;
+    border-radius:calc(var(--radius) * 1px);
+    padding:calc(var(--pad) * 1px);
+    background:var(--major);
+    color:var(--minor);
+    border:calc(var(--borderW) * 1px) solid color-mix(in srgb, var(--minor) 14%, transparent);
+    box-shadow:0 10px 30px rgba(0,0,0,.28);
+    display:flex;flex-direction:column;gap:calc(var(--gap) * 1px);
+    position:relative;overflow:hidden;
+    font-style:normal;
+  }
+  /* 左侧强调条 —— 红色能量线(体育感) */
+  .card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;
+    width:calc(var(--accentBar) * 1px);background:var(--accent);
+  }
+  .c-hook{display:flex;flex-direction:column;gap:6px}
+  .c-tag{
+    align-self:flex-start;
+    font-size:calc(var(--tagSize) * 1px);font-weight:800;letter-spacing:1.5px;
+    text-transform:uppercase;font-style:italic;
+    color:#fff;background:var(--accent);
+    padding:3px 9px;border-radius:4px;
+    transform:skewX(calc(var(--skew) * -1deg));
+  }
+  .c-tag > span{display:inline-block;transform:skewX(calc(var(--skew) * 1deg))}
+  .c-title{
+    font-size:calc(var(--hookSize) * 1px);
+    font-weight:var(--weight);
+    letter-spacing:calc(var(--tracking) * 1px);
+    line-height:1.05;font-style:italic;
+    color:var(--minor);
+  }
+  .c-metric{
+    font-size:calc(var(--metricSize) * 1px);
+    font-weight:900;font-style:italic;line-height:1;
+    color:var(--accent);letter-spacing:-.5px;
+  }
+  .c-metric small{font-size:.5em;font-weight:800;opacity:.9}
+  .c-body{
+    font-size:13px;line-height:1.5;
+    color:color-mix(in srgb, var(--minor) 66%, transparent);
+    border-top:1px solid color-mix(in srgb, var(--minor) 12%, transparent);
+    padding-top:calc(var(--gap) * 1px);
+    display:flex;flex-wrap:wrap;gap:6px;
+  }
+  .chip{
+    font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;
+    border:1px solid color-mix(in srgb, var(--minor) 22%, transparent);
+    color:color-mix(in srgb, var(--minor) 80%, transparent);
+  }
+  .c-cta{display:flex;gap:8px;margin-top:2px}
+  .cta-main{
+    flex:1;height:calc(var(--ctaH) * 1px);
+    border-radius:calc(var(--ctaRadius) * 1px);
+    background:var(--accent);color:#fff;
+    font-weight:800;font-size:13px;font-style:italic;letter-spacing:.5px;
+    border:none;margin:0;cursor:default;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    text-transform:uppercase;
+  }
+  .cta-jump{
+    width:calc(var(--ctaH) * 1px);height:calc(var(--ctaH) * 1px);flex:none;
+    border-radius:calc(var(--ctaRadius) * 1px);
+    background:transparent;color:var(--minor);margin:0;
+    border:calc(var(--borderW) * 1px) solid color-mix(in srgb, var(--minor) 30%, transparent);
+    font-size:16px;font-weight:800;cursor:default;
+    display:flex;align-items:center;justify-content:center;
+  }
+</style></head>
+<body>
+<div class="controls">
+  <h2>风格预设 (先选方向, 再微调)</h2>
+  <div id="presets" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+  <div class="swatch-note" id="presetNote">选一套作为起点——我按体育设计语言调好了配色/斜切/字号层级,你只挑感觉对的那个。</div>
+
+  <h2>主题 &amp; 配色 (6 : 3 : 1)</h2>
+  <div class="row"><label>暗色·主 (60% 黑)</label><input type="color" id="darkMajor" value="#0E0E10"><span class="hex" id="darkMajor_v"></span></div>
+  <div class="row"><label>暗色·辅 (30% 白)</label><input type="color" id="darkMinor" value="#FFFFFF"><span class="hex" id="darkMinor_v"></span></div>
+  <div class="row"><label>亮色·主 (60% 白)</label><input type="color" id="lightMajor" value="#FFFFFF"><span class="hex" id="lightMajor_v"></span></div>
+  <div class="row"><label>亮色·辅 (30% 黑)</label><input type="color" id="lightMinor" value="#141417"><span class="hex" id="lightMinor_v"></span></div>
+  <div class="row"><label>强调·红 (10%)</label><input type="color" id="accent" value="#FF2D2D"><span class="hex" id="accent_v"></span></div>
+  <div class="swatch-note">主 = 大面积背景(60%) · 辅 = 文字/描边(30%) · 红 = 标签/数字/CTA(10%)。后期调色只动这 3 组值。</div>
+
+  <div id="groups"></div>
+
+  <button class="ghost" id="replayBtn">↻ 重置为默认</button>
+
+  <h2>导出 Design Tokens</h2>
+  <button id="genBtn">⤓ 生成 CSS 变量</button>
+  <button class="ghost" id="copyBtn">📋 复制</button>
+  <textarea id="tokenOut" readonly placeholder="点“生成 CSS 变量”，把这段贴进 globals.css / 卡片组件即可套用当前排版与配色。"></textarea>
+</div>
+
+<div class="stage">
+  <div class="barhead"><b>羽球卡片母版 · 全类型同屏预览</b><span id="info"></span></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+/* ---- 可调参数配置: [id, label, min, max, step, default] ; "__" 开头为分组标题 ---- */
+const CFG=[
+ ["__L","卡片版式"],
+ ["cardW","卡片宽度",280,400,2,336],
+ ["radius","圆角",0,28,1,16],
+ ["pad","内边距",10,28,1,16],
+ ["gap","区块间距",6,24,1,12],
+ ["borderW","描边粗细 ×",0,3,0.5,1.5],
+ ["accentBar","左侧红条宽",0,10,1,5],
+ ["__H","钩子区 (体育风格)"],
+ ["tagSize","标签字号",9,15,1,11],
+ ["hookSize","标题字号",16,40,1,26],
+ ["metricSize","数字字号",20,56,1,36],
+ ["weight","标题字重",600,900,100,800],
+ ["tracking","标题字间距",-1,3,0.5,0],
+ ["skew","斜切角度",0,16,1,7],
+ ["__C","入口按钮"],
+ ["ctaH","按钮高度",32,52,1,42],
+ ["ctaRadius","按钮圆角",0,26,1,10],
+];
+const ids=CFG.filter(c=>!c[0].startsWith("__")).map(c=>c[0]);
+const colorIds=["darkMajor","darkMinor","lightMajor","lightMinor","accent"];
+
+/* 自动生成滑块控件 */
+const gc=document.getElementById("groups");
+CFG.forEach(c=>{
+  if(c[0].startsWith("__")){const h=document.createElement("h2");h.textContent=c[1];gc.appendChild(h);return;}
+  const[id,label,min,max,step,val]=c;
+  const row=document.createElement("div");row.className="row";
+  row.innerHTML=`<label>${label}</label>
+   <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">
+   <input type="number" id="${id}_n" min="${min}" max="${max}" step="${step}" value="${val}">`;
+  gc.appendChild(row);
+});
+
+/* 收集当前参数 */
+function P(){
+  const p={};
+  ids.forEach(k=>p[k]=+document.getElementById(k).value);
+  colorIds.forEach(k=>p[k]=document.getElementById(k).value);
+  return p;
+}
+
+/* 4 类核心卡片的 mock 钩子数据 (装备/赛事/场馆/教学) */
+const CARDS=[
+ {tag:"选购 · 球拍", title:"YONEX 天斧 99 Pro", metric:`<small>¥</small>1,380`,
+  chips:["进攻型","4U","推荐磅数 26-28"]},
+ {tag:"赛事 · 今晚", title:"安赛龙 vs 石宇奇", metric:`20:00`,
+  chips:["全英赛 半决赛","H2H 4-3","开赛提醒"]},
+ {tag:"约球 · 附近", title:"星跃羽毛球馆", metric:`<small>¥</small>25<small>/h</small>`,
+  chips:["1.2km","今晚有空场","性价比之王"]},
+ {tag:"教学 · 杀球", title:"杀球上网衔接", metric:`5<small>步</small>`,
+  chips:["进攻衔接","俯视跑位","0.5x 慢放"]},
+];
+
+function cardHTML(c){
+  return `<div class="card">
+    <div class="c-hook">
+      <span class="c-tag"><span>${c.tag}</span></span>
+      <div class="c-title">${c.title}</div>
+      <div class="c-metric">${c.metric}</div>
+    </div>
+    <div class="c-body">${c.chips.map(x=>`<span class="chip">${x}</span>`).join("")}</div>
+    <div class="c-cta">
+      <button class="cta-main">进小程序看详情 ↗</button>
+      <button class="cta-jump">⇆</button>
+    </div>
+  </div>`;
+}
+
+function render(){
+  const p=P();
+  const stage=document.querySelector(".stage");
+  /* 排版变量注入到 stage 根 */
+  ["cardW","radius","pad","gap","borderW","accentBar","tagSize","hookSize","metricSize","weight","tracking","skew","ctaH","ctaRadius"]
+    .forEach(k=>stage.style.setProperty("--"+k,p[k]));
+  /* 颜色: 主题对由 class 决定 */
+  stage.style.setProperty("--accent",p.accent);
+  stage.style.setProperty("--dark-major",p.darkMajor);
+  stage.style.setProperty("--dark-minor",p.darkMinor);
+  stage.style.setProperty("--light-major",p.lightMajor);
+  stage.style.setProperty("--light-minor",p.lightMinor);
+  colorIds.forEach(k=>document.getElementById(k+"_v").textContent=p[k].toUpperCase());
+
+  const grid=document.getElementById("grid");
+  grid.innerHTML=CARDS.map(c=>`
+    <div class="slot">
+      <div class="cap">${c.tag.split(" · ")[0]}</div>
+      <div class="pair">
+        <div class="dark-wrap">${cardHTML(c)}</div>
+        <div class="light-wrap">${cardHTML(c)}</div>
+      </div>
+    </div>`).join("");
+  document.getElementById("info").textContent=
+    `宽 ${p.cardW}px · 圆角 ${p.radius}px · 斜切 ${p.skew}° · 强调 ${p.accent.toUpperCase()}`;
+}
+
+/* 主题包裹: 给每张卡套 major/minor 变量 */
+const themeCSS=document.createElement("style");
+themeCSS.textContent=`
+ .dark-wrap .card{--major:var(--dark-major);--minor:var(--dark-minor)}
+ .light-wrap .card{--major:var(--light-major);--minor:var(--light-minor)}
+`;
+document.head.appendChild(themeCSS);
+
+/* 导出 CSS tokens —— 可直接贴进产品 */
+function tokens(){
+  const p=P();
+  const px=k=>p[k]+"px";
+  return `/* === 羽球卡片 Design Tokens (由 card-tuner 导出) === */
+:root{
+  /* 排版 */
+  --card-w:${px("cardW")}; --card-radius:${px("radius")}; --card-pad:${px("pad")};
+  --card-gap:${px("gap")}; --card-border:${p.borderW}px; --accent-bar:${px("accentBar")};
+  --hook-tag-size:${px("tagSize")}; --hook-title-size:${px("hookSize")};
+  --hook-metric-size:${px("metricSize")}; --hook-weight:${p.weight};
+  --hook-tracking:${p.tracking}px; --hook-skew:${p.skew}deg;
+  --cta-h:${px("ctaH")}; --cta-radius:${px("ctaRadius")};
+  /* 配色 6:3:1 —— 强调恒红 */
+  --c-accent:${p.accent.toUpperCase()};
+}
+/* 暗色主题: 主黑 辅白 */
+[data-theme="dark"]{ --c-major:${p.darkMajor.toUpperCase()}; --c-minor:${p.darkMinor.toUpperCase()}; }
+/* 亮色主题: 主白 辅黑 */
+[data-theme="light"]{ --c-major:${p.lightMajor.toUpperCase()}; --c-minor:${p.lightMinor.toUpperCase()}; }`;
+}
+
+/* 事件绑定: 实时联动 */
+ids.forEach(k=>{
+  const r=document.getElementById(k),n=document.getElementById(k+"_n");
+  r.addEventListener("input",()=>{n.value=r.value;render();});
+  n.addEventListener("input",()=>{r.value=n.value;render();});
+});
+colorIds.forEach(k=>document.getElementById(k).addEventListener("input",render));
+document.getElementById("genBtn").addEventListener("click",()=>{document.getElementById("tokenOut").value=tokens();});
+document.getElementById("copyBtn").addEventListener("click",()=>{
+  const t=document.getElementById("tokenOut");t.value=t.value||tokens();
+  t.select();document.execCommand("copy");
+});
+document.getElementById("replayBtn").addEventListener("click",()=>{
+  CFG.forEach(c=>{if(c[0].startsWith("__"))return;
+    document.getElementById(c[0]).value=c[5];document.getElementById(c[0]+"_n").value=c[5];});
+  const defs={darkMajor:"#0E0E10",darkMinor:"#FFFFFF",lightMajor:"#FFFFFF",lightMinor:"#141417",accent:"#FF2D2D"};
+  colorIds.forEach(k=>document.getElementById(k).value=defs[k]);
+  render();
+});
+
+/* ===== 风格预设: 我(美工)调好的整组方案, 一键套用 ===== */
+const PRESETS=[
+ {name:"硬核 Bold", note:"篮球/Nike 感——超粗斜体、强对比、大红块,冲击力优先。",
+  vals:{cardW:336,radius:12,pad:16,gap:12,borderW:1.5,accentBar:6,tagSize:11,hookSize:28,metricSize:38,weight:900,tracking:0,skew:8,ctaH:44,ctaRadius:8,
+        accent:"#FF2D2D",darkMajor:"#0E0E10",darkMinor:"#FFFFFF",lightMajor:"#FFFFFF",lightMinor:"#141417"}},
+ {name:"竞技 Racing", note:"F1/电竞感——大斜切、亮红、小圆角、紧字距,速度与锋利。",
+  vals:{cardW:336,radius:8,pad:14,gap:10,borderW:1,accentBar:4,tagSize:10,hookSize:24,metricSize:34,weight:800,tracking:-0.5,skew:14,ctaH:40,ctaRadius:6,
+        accent:"#FF1A1A",darkMajor:"#0A0A0C",darkMinor:"#FFFFFF",lightMajor:"#FFFFFF",lightMinor:"#0E0E10"}},
+ {name:"专业 Pro", note:"国家队/克制——大留白、字重适中、红只点关键,稳重高级。",
+  vals:{cardW:344,radius:16,pad:20,gap:16,borderW:1,accentBar:3,tagSize:11,hookSize:24,metricSize:32,weight:700,tracking:0.5,skew:3,ctaH:42,ctaRadius:10,
+        accent:"#E4002B",darkMajor:"#111114",darkMinor:"#FFFFFF",lightMajor:"#FFFFFF",lightMinor:"#16181C"}},
+ {name:"潮流 Street", note:"球鞋店/活泼——大圆角、暖橙红、厚描边,年轻街头。",
+  vals:{cardW:336,radius:24,pad:18,gap:14,borderW:2,accentBar:8,tagSize:12,hookSize:26,metricSize:36,weight:800,tracking:0,skew:6,ctaH:46,ctaRadius:22,
+        accent:"#FF3B1F",darkMajor:"#0E0E10",darkMinor:"#FFFFFF",lightMajor:"#FAFAF8",lightMinor:"#141417"}},
+];
+function applyPreset(v){
+  ids.forEach(k=>{ if(k in v){ document.getElementById(k).value=v[k]; document.getElementById(k+"_n").value=v[k]; }});
+  colorIds.forEach(k=>{ if(k in v) document.getElementById(k).value=v[k]; });
+  render();
+}
+const pWrap=document.getElementById("presets");
+PRESETS.forEach((ps,i)=>{
+  const b=document.createElement("button");
+  b.textContent=ps.name; b.className=i?"ghost":""; b.style.flex="1 0 44%";
+  b.onclick=()=>{ applyPreset(ps.vals); document.getElementById("presetNote").textContent=ps.note;
+    [...pWrap.children].forEach((x,j)=>x.className=j===i?"":"ghost"); };
+  pWrap.appendChild(b);
+});
+
+render();
+</script>
+</body></html>

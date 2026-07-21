@@ -1,0 +1,11 @@
+# ── 服务端核心（feed / venue / rank / tournament / shop 接口必需）──
+fastapi>=0.110
+uvicorn[standard]>=0.29
+httpx>=0.27          # 调 Ollama HTTP API + 各爬虫的 HTTP 请求
+pydantic>=2.6
+
+# ── 可选：SQL Server 后端（FEED_BACKEND=mssql 时需要；默认 sqlite 不需要）──
+# pyodbc>=5.1        # 还需系统装 "ODBC Driver 18 for SQL Server"
+
+# ── 可选：装备/赛事爬虫（跑 shopping/bwf/bdcn 等 crawler 时需要）──
+# playwright>=1.44   # 装完还要执行:  python -m playwright install msedge
