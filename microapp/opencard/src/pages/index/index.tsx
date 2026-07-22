@@ -1,7 +1,7 @@
 
 /**
- * 羽球懂你卡片 · 自定义 Feed 卡（OpenCard）。
- * 在抖音信息流中展示个性化羽毛球推荐卡片。
+ * 羽球懂你卡片 · 自定义 Feed 卡（OpenCard）
+ * 信息流主题：体育风黑白红，左侧红色能量条，动态卡片类型。
  */
 import { View, Text } from '@tarojs/components';
 import './index.css';
@@ -9,7 +9,9 @@ import './index.css';
 interface CardView { cardType: string; intentTag: string; title: string; metric: string; chips: string[]; ctaLabel: string; }
 interface CardData { contractVersion: string; displayMode: string; views: { recommend: CardView }; }
 
-const TAG_LABEL: Record<string, string> = { shopping: '选购', tournament: '赛事', venue: '约球', coaching: '教学' };
+const TAG_LABEL: Record<string, string> = {
+  shopping: '选购', tournament: '赛事', venue: '约球', coaching: '教学',
+};
 
 const DEFAULT_DATA: CardData = {
   contractVersion: '1.0.0',

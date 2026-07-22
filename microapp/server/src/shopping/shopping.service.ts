@@ -1,47 +1,44 @@
 
+/**
+ * 选购模块 —— 从 feed.db 读取 8 品类真实商品数据。
+ */
 import { Injectable } from '@nestjs/common';
+import { DatabaseService } from '../database/database.service';
 
-const CATALOG = {
-  racket: { label: '球拍', count: 166 },
-  shoe: { label: '球鞋', count: 59 },
-  apparel: { label: '服装', count: 96 },
-  shuttle: { label: '羽毛球', count: 24 },
-  string: { label: '球线', count: 17 },
-  bag: { label: '球包', count: 29 },
-  accessory: { label: '配件', count: 127 },
-  equipment: { label: '器材', count: 37 },
-};
-
-const ITEMS: Record<string, Array<Record<string, unknown>>> = {
-  racket: [
-    { id: 1, name: '天斧 99 Pro', brand: 'YONEX', price: 1380, play_style: '进攻型', weight_class: '4U', image_url: '' },
-    { id: 2, name: '天斧 100ZZ', brand: 'YONEX', price: 1680, play_style: '进攻型', weight_class: '3U', image_url: '' },
-    { id: 3, name: '雷霆 80', brand: '李宁', price: 1280, play_style: '全面型', weight_class: '4U', image_url: '' },
-    { id: 4, name: 'TK-F 隼', brand: 'VICTOR', price: 1180, play_style: '进攻型', weight_class: '4U', image_url: '' },
-    { id: 5, name: 'Kumpoo 2300', brand: 'KUMPOO', price: 680, play_style: '防守型', weight_class: '4U', image_url: '' },
-  ],
-  shoe: [
-    { id: 1, name: '65Z3', brand: 'YONEX', price: 890, court_type: '室内', level: '专业' },
-    { id: 2, name: 'A970', brand: 'VICTOR', price: 750, court_type: '室内', level: '进阶级' },
-  ],
-  shuttle: [
-    { id: 1, name: 'AS-50', brand: 'YONEX', price: 280, feather: '鹅毛', speed: '77', grade: '比赛级' },
-    { id: 2, name: '金威肯', brand: 'VICTOR', price: 150, feather: '鹅毛', speed: '77', grade: '训练级' },
-  ],
+const TABLE_MAP: Record<string, string> = {
+  racket: 'shop_racket', shoe: 'shop_shoe', apparel: 'shop_apparel',
+  shuttle: 'shop_shuttle', string: 'shop_string', bag: 'shop_bag',
+  accessory: 'shop_accessory', equipment: 'shop_equipment',
 };
 
 @Injectable()
 export class ShoppingService {
+  constructor(private readonly db: DatabaseService) {}
+
   catalog() {
-    return Object.entries(CATALOG).map(([key, val]) => ({ key, ...val }));
+    const result: Array<{ key: string; label: string; count: number }> = [];
+    for (const [key, table] of Object.entries(TABLE_MAP)) {
+      const row = this.db.get('feed', `SELECT COUNT(*) as cnt FROM ${table}`) as { cnt: number };
+      result.push({ key, label: key, count: row?.cnt ?? 0 });
+    }
+    return result;
   }
 
-  listItems(category: string, brand?: string) {
-    const items = ITEMS[category] ?? [];
-    return brand ? items.filter((i) => i.brand === brand) : items;
+  listItems(category: string, brand?: string, series?: string, priceMax?: number) {
+    const table = TABLE_MAP[category];
+    if (!table) return [];
+    let sql = `SELECT * FROM ${table} WHERE 1=1`;
+    const params: unknown[] = [];
+    if (brand) { sql += ' AND brand = ?'; params.push(brand); }
+    if (series) { sql += ' AND series = ?'; params.push(series); }
+    if (priceMax) { sql += ' AND price <= ?'; params.push(priceMax); }
+    sql += ' ORDER BY id';
+    return this.db.all('feed', sql, params);
   }
 
   getItem(category: string, id: number) {
-    return (ITEMS[category] ?? []).find((i) => i.id === id) ?? null;
+    const table = TABLE_MAP[category];
+    if (!table) return null;
+    return this.db.get('feed', `SELECT * FROM ${table} WHERE id = ?`, [id]);
   }
 }
