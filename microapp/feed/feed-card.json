@@ -1,0 +1,19 @@
+{
+  "AppID": "tt5c392a84c25c526301",
+  "CardAppID": "ttbc23ca9e2246b27b22",
+  "PlanName": "羽球懂你卡片 - 个性化推荐投放",
+  "TemplateType": 5,
+  "TemplateStyleType": 6,
+  "DataFetchMode": "dynamic",
+  "CardBackgroundUrl": "https://lf6-developer-sign.bytemastatic.com/developer/tos-cn-i-nvscq0fgd4/7c2933927c004918927174447f393dbe~tplv-nvscq0fgd4-jpg.jpeg?lk3s=7a0fd228&x-expires=2415451721&x-signature=vXaeazIvvbHrApla3q%2BG4L5B3jI%3D",
+  "Button": "查看详情",
+  "RecommendReasonPrefix": "懂你",
+  "RecommendReasonSuffix": "羽毛球",
+  "ContentInfoList": [
+    {
+      "PageIndex": "pages/index/index",
+      "PageURL": "https://m.zjbyte.net/share/douyin/?token=QjgwOERDQzMzMzkyNzZqbmF3OW1p&share_channel=copy"
+    }
+  ],
+  "__timestamp": 1784731972987
+}

@@ -1,0 +1,126 @@
+
+/* 羽球懂你卡片 · 自定义 Feed 卡样式 */
+/* 体育风黑白红，纯 CSS，flex+vh 自适应，无 @media，无纵向滚动 */
+
+.widget-root {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 左侧红色能量条 */
+.card-accent {
+  width: 5px;
+  flex: 0 0 auto;
+  background: #FF2D2D;
+}
+
+/* 主体内容区 */
+.card-body {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 20px;
+}
+
+/* 头部区域：标签 + 标题 + 指标 */
+.card-header {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+}
+
+.card-badge {
+  align-self: flex-start;
+  background: #FF2D2D;
+  color: #fff;
+  font-size: 2.5vh;
+  font-weight: 800;
+  padding: 0.4vh 1.6vh;
+  border-radius: 0.8vh;
+  line-height: 1.4;
+}
+
+.card-title {
+  color: #fff;
+  font-size: 4.5vh;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-metric {
+  color: #FF2D2D;
+  font-size: 8vh;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* 标签区 */
+.card-chips {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1vh;
+  margin-top: 2vh;
+  padding-top: 2vh;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.card-chip {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 2.4vh;
+  font-weight: 700;
+  padding: 0.5vh 2vh;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 9999px;
+  line-height: 1.4;
+}
+
+/* CTA 按钮 */
+.card-footer {
+  flex: 0 0 auto;
+  margin-top: 2vh;
+}
+
+.card-cta {
+  background: #FF2D2D;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 7vh;
+  min-height: 40px;
+}
+
+.cta-text {
+  color: #fff;
+  font-size: 3vh;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 加载态 */
+.widget-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-text {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 3vh;
+}

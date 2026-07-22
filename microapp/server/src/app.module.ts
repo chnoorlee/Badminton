@@ -2,6 +2,7 @@
 import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
 import { AppController, HealthController } from './app.controller';
 import { AppService } from './app.service';
+import { CardDataModule } from './card-data/card-data.module';
 import { LoggerMiddleware } from './logger.middleware';
 import { AgentModule } from './agent/agent.module';
 import { VenueModule } from './venue/venue.module';
@@ -11,7 +12,7 @@ import { CoachingModule } from './coaching/coaching.module';
 import { RankModule } from './rank/rank.module';
 
 @Module({
-  imports: [AgentModule, VenueModule, ShoppingModule, TournamentModule, CoachingModule, RankModule],
+  imports: [CardDataModule, AgentModule, VenueModule, ShoppingModule, TournamentModule, CoachingModule, RankModule],
   controllers: [AppController, HealthController],
   providers: [AppService],
 })
