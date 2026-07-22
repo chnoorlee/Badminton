@@ -4,14 +4,13 @@ import { Separator } from "@/components/ui/separator";
 import { EQUIPMENT_PRODUCTS } from "@/lib/expanded-mock-data";
 
 export function ShoppingCard() {
-  const [showSpecs, setShowSpecs] = useState(false);
 
   return (
     <section className="h-full flex flex-col overflow-y-auto hide-scrollbar pb-2 [overscroll-behavior:contain] gap-1.5">
       <CardHead title="装备推荐" subtitle="根据你的打法，AI 帮你挑好物" />
 
       {/* ── 主推球拍 ── */}
-      <Panel className="stagger-1">
+      <GlassPanel className="stagger-1">
         <span className="text-[11px] font-extrabold tracking-wide text-[var(--txt)] drop-shadow-[0_0_10px_rgba(34,224,161,.2)] block">
           你常打后场进攻，这支更趁手
         </span>
