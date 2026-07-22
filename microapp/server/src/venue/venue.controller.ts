@@ -1,0 +1,50 @@
+
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { VenueService } from './venue.service';
+
+@Controller('api')
+export class VenueController {
+  constructor(private readonly venueService: VenueService) {}
+
+  @Get('venue/meta')
+  @HttpCode(200)
+  meta() { return this.venueService.meta(); }
+
+  @Get('venue/floor')
+  @HttpCode(200)
+  floor() { return this.venueService.floor(); }
+
+  @Get('venue/summary')
+  @HttpCode(200)
+  summary() { return this.venueService.summary(); }
+
+  @Post('venue/floor/:id/status')
+  @HttpCode(200)
+  setCourtStatus(@Param('id') id: number, @Body() body: { status: string; note: string }) {
+    return this.venueService.setCourtStatus(id, body.status, body.note);
+  }
+
+  @Get('venue/coaches')
+  @HttpCode(200)
+  coaches() { return this.venueService.coaches(); }
+
+  @Get('venue/competitions')
+  @HttpCode(200)
+  competitions() { return this.venueService.competitions(); }
+
+  @Get('venue/matches/completed')
+  @HttpCode(200)
+  completedMatches(@Query('limit') limit = 30) { return this.venueService.completedMatches(); }
+
+  @Get('venue/courts')
+  @HttpCode(200)
+  courts() { return this.venueService.listCourts(); }
+
+  @Get('venue/courts/recommend')
+  @HttpCode(200)
+  recommend() { return this.venueService.listWithScores(); }
+
+  @Get('venue/courts/:id')
+  @HttpCode(200)
+  court(@Param('id') id: number) { return this.venueService.getCourt(id); }
+}
