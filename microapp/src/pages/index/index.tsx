@@ -3,8 +3,9 @@
  * 羽球小程序 · 首页门户
  * 用户端（C 端）入口 + 场馆端（B 端）入口
  */
-import { View, Text } from '@tarojs/components';
+import { View, Text, Image } from '@tarojs/components';
 import Taro from '@tarojs/taro';
+import logoImg from '@/assets/logo.svg';
 
 const consumerModules = [
   { url: '/pages/feed/index', emoji: '📱', title: '信息流', desc: 'AI 懂你卡片 · 搜索决策 · 全互通跳转', color: '#22e0a1' },
@@ -23,7 +24,10 @@ const venueModules = [
 export default function Portal() {
   return (
     <View className="min-h-screen bg-[#0f0f12] px-4 py-6">
-      <Text className="block text-2xl font-extrabold italic text-white">🏸 羽球 · 小程序</Text>
+      <View className="flex items-center gap-3 mb-4">
+        <Image src={logoImg} mode="aspectFit" className="h-10 w-10" />
+        <Text className="text-2xl font-extrabold italic text-white">🏸 羽球 · 小程序</Text>
+      </View>
       <Text className="mt-1 block text-sm text-white/50">数据中心：feed.db + badminton.db</Text>
 
       {/* 用户端 */}

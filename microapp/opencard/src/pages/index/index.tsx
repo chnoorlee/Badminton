@@ -3,8 +3,9 @@
  * 羽球懂你卡片 · 自定义 Feed 卡（OpenCard）
  * 信息流主题：体育风黑白红，左侧红色能量条，动态卡片类型。
  */
-import { View, Text } from '@tarojs/components';
+import { View, Text, Image } from '@tarojs/components';
 import './index.css';
+import logoImg from '../../assets/logo.svg';
 
 interface CardView { cardType: string; intentTag: string; title: string; metric: string; chips: string[]; ctaLabel: string; }
 interface CardData { contractVersion: string; displayMode: string; views: { recommend: CardView }; }
@@ -40,6 +41,7 @@ export default function Index() {
       <View className="card-accent" />
       <View className="card-body" __lynx_timing_flag="__lynx_timing_actual_fmp">
         <View className="card-header">
+          <Image src={logoImg} mode="aspectFit" className="card-logo" />
           <Text className="card-badge">{`${tagText} · ${isDirect ? '为你直达' : '推荐'}`}</Text>
           <Text className="card-title">{view.title}</Text>
           <Text className="card-metric">{view.metric}</Text>
