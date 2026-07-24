@@ -10,12 +10,6 @@ export class ShoppingController {
   @HttpCode(200)
   catalog() { return this.shoppingService.catalog(); }
 
-  @Get('shop/recommend/rackets')
-  @HttpCode(200)
-  recommend(@Query('play_style') playStyle?: string, @Query('budget') budget?: number) {
-    return this.shoppingService.recommend(playStyle, Number(budget) || undefined);
-  }
-
   @Get('shop/:category')
   @HttpCode(200)
   list(@Param('category') category: string, @Query('brand') brand?: string) {

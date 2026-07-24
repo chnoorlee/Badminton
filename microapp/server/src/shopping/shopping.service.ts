@@ -1,6 +1,7 @@
 
 /**
  * 选购模块 —— 从 feed.db 读取 8 品类真实商品数据。
+ * NULL 字段统一返回 null，前端做空值兜底。
  */
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
@@ -16,6 +17,15 @@ const LABEL_MAP: Record<string, string> = {
   string: '球线', bag: '球包', accessory: '配件', equipment: '器材',
 };
 
+/** NULL → null 转换，保证前端不崩溃 */
+function sanitize(row: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(row)) {
+    out[k] = v ?? null;
+  }
+  return out;
+}
+
 @Injectable()
 export class ShoppingService {
   constructor(private readonly db: DatabaseService) {}
@@ -23,7 +33,7 @@ export class ShoppingService {
   catalog() {
     const result: Array<{ key: string; label: string; count: number }> = [];
     for (const [key, table] of Object.entries(TABLE_MAP)) {
-      const row = this.db.get('feed', `SELECT COUNT(*) as cnt FROM ${table}`) as { cnt: number };
+      const row = this.db.get<{ cnt: number }>('feed', `SELECT COUNT(*) as cnt FROM ${table}`);
       result.push({ key, label: LABEL_MAP[key] ?? key, count: row?.cnt ?? 0 });
     }
     return result;
@@ -38,21 +48,13 @@ export class ShoppingService {
     if (series) { sql += ' AND series = ?'; params.push(series); }
     if (priceMax) { sql += ' AND price <= ?'; params.push(priceMax); }
     sql += ' ORDER BY id';
-    return this.db.all('feed', sql, params);
+    return this.db.all('feed', sql, params).map(sanitize);
   }
 
   getItem(category: string, id: number) {
     const table = TABLE_MAP[category];
     if (!table) return null;
-    return this.db.get('feed', `SELECT * FROM ${table} WHERE id = ?`, [id]);
-  }
-
-  recommend(playStyle?: string, budget?: number) {
-    let sql = 'SELECT * FROM shop_racket WHERE in_stock = 1';
-    const params: unknown[] = [];
-    if (playStyle) { sql += ' AND play_style = ?'; params.push(playStyle); }
-    if (budget && budget > 0) { sql += ' AND price <= ?'; params.push(budget); }
-    sql += ' ORDER BY COALESCE(rating, 0) DESC, COALESCE(sales, 0) DESC, price ASC LIMIT 12';
-    return this.db.all('feed', sql, params);
+    const row = this.db.get('feed', `SELECT * FROM ${table} WHERE id = ?`, [id]);
+    return row ? sanitize(row) : null;
   }
 }
