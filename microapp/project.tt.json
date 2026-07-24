@@ -3,6 +3,7 @@
   "projectname": "microapp",
   "appid": "testAppId",
   "setting": {
+    "urlCheck": false,
     "es6": false,
     "minified": false
   }

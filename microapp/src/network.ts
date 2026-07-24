@@ -29,10 +29,27 @@ import { appendGetQuery, createUrl } from '@/utils/network-url'
  * IMPORTANT: 除非你需要添加全局参数，如给所有请求加上 header，否则不能修改此文件
  */
 export namespace Network {
+  const localProject = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?:\/|$)/.test(
+    PROJECT_DOMAIN || '',
+  )
+
+  const mergePortalIdentityHeaders = (
+    header?: Record<string, unknown>,
+  ): Record<string, unknown> | undefined => {
+    if (!localProject) return header
+
+    return {
+      'X-Portal-User-Id': 'local-user',
+      'X-Portal-Role': 'merchant',
+      'X-Portal-Venue-Id': '1',
+      ...header,
+    }
+  }
+
   const mergeExternalPlatformChannelHeader = (
     header?: Record<string, unknown>,
   ): Record<string, unknown> | undefined => {
-    const platformHeader = header
+    const platformHeader = mergePortalIdentityHeaders(header)
     return platformHeader
   }
 

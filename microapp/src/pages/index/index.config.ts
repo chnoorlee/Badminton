@@ -1,6 +1,5 @@
-
 export default definePageConfig({
-  navigationBarBackgroundColor: '#0f0f12',
-  navigationBarTitleText: '羽球门户',
-  navigationBarTextStyle: 'white',
+  navigationStyle: 'custom',
+  backgroundColor: '#0b0b0d',
+  enableShareAppMessage: true,
 });

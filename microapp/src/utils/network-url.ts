@@ -3,7 +3,11 @@ export const createUrl = (url: string): string => {
     return url
   }
 
-  return `${PROJECT_DOMAIN}${url}`
+  const base = (PROJECT_DOMAIN || '').replace(/\/$/, '')
+  if (base.endsWith('/api') && (url === '/api' || url.startsWith('/api/'))) {
+    return `${base.slice(0, -4)}${url}`
+  }
+  return `${base}${url}`
 }
 
 const encodeExistingQuery = (url: string): string => {

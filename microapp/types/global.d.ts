@@ -141,6 +141,16 @@ type DouyinMiniProgramRuntime = {
     success?: (result: { code?: string; errMsg?: string }) => void;
     fail?: (result: { errMsg?: string }) => void;
   }) => void;
+  pay?: (options: {
+    orderInfo: {
+      order_id: string;
+      order_token: string;
+    };
+    service: 5;
+    success?: (result: { code?: number; errMsg?: string }) => void;
+    fail?: (result: { code?: number; errMsg?: string }) => void;
+    complete?: () => void;
+  }) => void;
   createEventSource(params: any, timeout?: number): EventSourceTask;
   canIUseVideoFormat?: (options: {
     format: "H.265"; // 视频编码格式，目前仅支持 H.265​

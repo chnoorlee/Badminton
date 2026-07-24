@@ -66,7 +66,10 @@ const withProjectDomain = (urlPath: string): string => {
   if (isCloudEnv && isDevelopment) {
     return `${CLOUD_DEV_PROJECT_DOMAIN}${urlPath}`;
   }
-  return `http://localhost:10086${urlPath}`;
+  const localOrigin = process.env.TARO_ENV === 'h5'
+    ? 'http://localhost:10086'
+    : backendUrl;
+  return `${localOrigin}${urlPath}`;
 };
 
 export const UPLOAD_URL: string =
@@ -75,4 +78,4 @@ export const UPLOAD_URL: string =
 export const DOWNLOAD_URL: string =
   process.env.DOWNLOAD_URL || withProjectDomain(downloadUrl);
 export const PROJECT_DOMAIN: string = process.env.PROJECT_DOMAIN
-  || withProjectDomain(aioServerUrl.pathname);
+  || withProjectDomain(aioServerUrl.pathname.replace(/\/api\/?$/, ''));

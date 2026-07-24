@@ -9,6 +9,19 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeftIcon, RotateCcwIcon, SearchIcon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+
 import { decide, reportFeedback } from "./feed-api";
 import type { CardEntry } from "./types";
 import { FeedCard } from "./feed-card";
@@ -109,33 +122,54 @@ export function CardShell() {
         }}
         className="flex gap-2"
       >
-        <input
+        <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="搜:买进攻拍 / 练杀球 / 今晚订场 / 看赛事"
-          className="flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/40"
+          aria-label="搜索羽球需求"
+          className="flex-1"
         />
-        <button
-          type="submit"
-          className="rounded-lg px-4 text-sm font-bold text-white"
-          style={{ background: "var(--c-accent,#FF2D2D)" }}
-        >
+        <Button type="submit" disabled={loading}>
+          <SearchIcon data-icon="inline-start" />
           搜
-        </button>
+        </Button>
       </form>
 
       {loading ? (
-        <div className="py-10 text-center text-sm text-white/50">决策中…</div>
+        <Card className="flex-1">
+          <CardHeader>
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-7 w-4/5" />
+            <Skeleton className="h-4 w-full" />
+          </CardHeader>
+          <CardContent className="grid grid-cols-3 gap-2">
+            <Skeleton className="h-16" />
+            <Skeleton className="h-16" />
+            <Skeleton className="h-16" />
+          </CardContent>
+        </Card>
       ) : active ? (
         <FeedCard card={active} onOpen={openMini} />
       ) : (
-        <div className="py-10 text-center text-sm text-white/50">暂无卡片</div>
+        <Card>
+          <CardHeader>
+            <CardTitle>暂时没有合适的卡片</CardTitle>
+            <CardDescription>可以换个说法，或让 AI 重新推荐一张。</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button variant="secondary" onClick={() => void runDecide("")}>
+              <RotateCcwIcon data-icon="inline-start" />
+              重新推荐
+            </Button>
+          </CardContent>
+        </Card>
       )}
 
       {history.length > 0 && (
-        <button onClick={back} className="self-start text-xs text-white/60">
-          ← 返回上一张
-        </button>
+        <Button onClick={back} variant="ghost" size="xs" className="self-start">
+          <ArrowLeftIcon data-icon="inline-start" />
+          返回上一张
+        </Button>
       )}
 
       {feed.length > 1 && (
@@ -146,13 +180,14 @@ export function CardShell() {
           <div className="flex flex-wrap gap-2">
             {feed.map((c, i) =>
               i === idx ? null : (
-                <button
+                <Button
                   key={c.id}
                   onClick={() => jumpTo(i)}
-                  className="rounded-full border border-white/20 px-3 py-1 text-xs text-white/85"
+                  variant="outline"
+                  size="xs"
                 >
                   {TAG[c.type] ?? c.type} · {c.hook.title}
-                </button>
+                </Button>
               ),
             )}
           </div>

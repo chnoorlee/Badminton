@@ -190,6 +190,9 @@ const createLoginHeaders = async (header?: Record<string, unknown>) => {
 const createRequestHeaders = async (
   header?: Record<string, unknown>,
 ): Promise<Record<string, unknown> | undefined> => {
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?:\/|$)/.test(PROJECT_DOMAIN || '')) {
+    return header
+  }
   try {
     const cachedHeader = mergeCachedDouyinLoginHeaders(header)
     if (cachedHeader !== header) {

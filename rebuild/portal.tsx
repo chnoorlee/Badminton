@@ -1,86 +1,185 @@
 import Link from "next/link";
+import type { LucideIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  BarChart3Icon,
+  CalendarCheck2Icon,
+  CalendarDaysIcon,
+  ListTreeIcon,
+  MapPinIcon,
+  SearchIcon,
+  ShoppingBagIcon,
+  SlidersHorizontalIcon,
+  SparklesIcon,
+  TrophyIcon,
+  ZapIcon,
+} from "lucide-react";
 
-/** C 端小程序首页(INDEX):聚合除场馆外的全部消费者入口。
- *  场馆端 / 运营后台是独立程序,不在此门户里。 */
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
+interface ModuleFeature {
+  icon: LucideIcon;
+  label: string;
+  description: string;
+}
+
+interface ConsumerModule {
+  href: string;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  badge: string;
+  cta: string;
+  features: [ModuleFeature, ModuleFeature];
+}
+
+const MODULES: ConsumerModule[] = [
+  {
+    href: "/user",
+    icon: SparklesIcon,
+    title: "懂你卡片",
+    description: "不必先想清楚去哪一页，直接说出此刻的羽球需求。",
+    badge: "AI 推荐",
+    cta: "说出我的需求",
+    features: [
+      { icon: SearchIcon, label: "一句话找卡", description: "搜买拍、练球、订场或看赛" },
+      { icon: ZapIcon, label: "智能直达", description: "自动匹配最合适的功能入口" },
+    ],
+  },
+  {
+    href: "/booking",
+    icon: MapPinIcon,
+    title: "今晚定场",
+    description: "从“想打球”直接走到有场可打，减少反复问价和确认。",
+    badge: "附近空场",
+    cta: "查今晚空场",
+    features: [
+      { icon: MapPinIcon, label: "查可订场地", description: "按球馆、日期和时段筛选" },
+      { icon: CalendarCheck2Icon, label: "管理预订", description: "查看、确认或取消我的场次" },
+    ],
+  },
+  {
+    href: "/rank",
+    icon: TrophyIcon,
+    title: "实力天梯",
+    description: "既看自己的每一次进步，也能追踪职业选手排名。",
+    badge: "双轨排名",
+    cta: "查看我的位置",
+    features: [
+      { icon: BarChart3Icon, label: "业余 Elo", description: "对局结束后自动更新积分" },
+      { icon: TrophyIcon, label: "职业 BWF", description: "查看五个项目的世界排名" },
+    ],
+  },
+  {
+    href: "/shop",
+    icon: ShoppingBagIcon,
+    title: "装备选购",
+    description: "先按打法和预算缩小范围，再比较品牌与规格。",
+    badge: "选对再买",
+    cta: "开始选装备",
+    features: [
+      { icon: SlidersHorizontalIcon, label: "按打法筛选", description: "进攻、防守和双打各有推荐" },
+      { icon: ShoppingBagIcon, label: "品牌对比", description: "四大品牌、八类装备集中查看" },
+    ],
+  },
+  {
+    href: "/tournament",
+    icon: CalendarDaysIcon,
+    title: "羽坛赛事",
+    description: "从想看哪场比赛，到找到赛程、签表和具体对阵。",
+    badge: "赛程签表",
+    cta: "查看近期赛事",
+    features: [
+      { icon: CalendarDaysIcon, label: "找比赛", description: "按系列和年份定位赛事" },
+      { icon: ListTreeIcon, label: "看完整签表", description: "逐轮查看晋级路线与对阵" },
+    ],
+  },
+];
+
+/** C 端小程序首页：按用户任务聚合消费者入口。 */
 export default function Portal() {
-  const modules = [
-    {
-      href: "/user", emoji: "📱", title: "信息流 · 用户端",
-      desc: "AI 信息流卡片 · 搜索决策(Ollama) · 全互通跳转 · 观看时长 feedback",
-      tag: "pop-off · 抖音推流", color: "#22e0a1",
-    },
-    {
-      href: "/booking", emoji: "📍", title: "定场",
-      desc: "选球馆 · 挑日期时段 · 订场地 —— 直接预定空场,支持查看/取消我的预定",
-      tag: "在线预定", color: "#38bdf8",
-    },
-    {
-      href: "/rank", emoji: "🏆", title: "天梯榜",
-      desc: "业余 Elo(对局真算/自动结算) · 职业 BWF(全 5 类真实爬取)",
-      tag: "金边红底 · 双轨", color: "#FFD24A",
-    },
-    {
-      href: "/shop", emoji: "🛒", title: "装备选购",
-      desc: "YONEX/VICTOR/KUMPOO/李宁 官网爬取 · 8 细分品类 555 件 · 图片本地化",
-      tag: "4 品牌 · 真实数据", color: "#ff8a3d",
-    },
-    {
-      href: "/tournament", emoji: "📅", title: "羽坛赛事",
-      desc: "中羽在线爬取(过 SHA256 PoW 盾) · 120 系列 459 场 · 深链完整签表对阵",
-      tag: "过盾爬取", color: "#c07bff",
-    },
-  ];
-  const quick = [
-    { href: "/user", label: "信息流" },
-    { href: "/booking", label: "定场" },
-    { href: "/rank", label: "天梯榜" },
-    { href: "/shop", label: "装备选购" },
-    { href: "/tournament", label: "羽坛赛事" },
-  ];
-
   return (
-    <div className="min-h-screen bg-[#0f0f12] text-white">
-      <div className="mx-auto max-w-3xl px-6 py-10">
-        <h1 className="text-3xl font-black italic">🏸 羽球 · 小程序首页</h1>
-        <p className="mt-1 text-sm text-white/50">C 端 INDEX · 信息流 / 定场 / 天梯 / 装备 / 赛事(场馆端为独立小程序)</p>
-
-        <div className="mt-8 space-y-4">
-          {modules.map((m) => (
-            <Link key={m.href} href={m.href}
-              className="block rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-white/30"
-              style={{ boxShadow: `inset 4px 0 0 ${m.color}` }}>
-              <div className="flex items-center gap-3">
-                <span className="text-3xl">{m.emoji}</span>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg font-extrabold italic">{m.title}</span>
-                    <span className="rounded px-2 py-0.5 text-[10px] font-bold"
-                      style={{ background: `${m.color}22`, color: m.color }}>{m.tag}</span>
-                  </div>
-                  <div className="mt-1 text-sm text-white/55">{m.desc}</div>
-                </div>
-                <span className="text-white/30">→</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        <div className="mt-8">
-          <div className="mb-2 text-xs uppercase tracking-wide text-white/40">快捷入口</div>
-          <div className="flex flex-wrap gap-2">
-            {quick.map((q) => (
-              <Link key={q.href} href={q.href}
-                className="rounded-full border border-white/15 px-4 py-1.5 text-sm text-white/80 hover:border-[#FF2D2D] hover:text-white">
-                {q.label}
-              </Link>
-            ))}
+    <main className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto flex max-w-5xl flex-col gap-8 px-5 py-10 sm:px-8 sm:py-14">
+        <header className="flex max-w-2xl flex-col gap-3">
+          <Badge variant="secondary">
+            <SparklesIcon data-icon="inline-start" />
+            羽球 AI 助手
+          </Badge>
+          <div className="flex flex-col gap-2">
+            <h1 className="text-3xl font-black tracking-tight sm:text-4xl">今天想怎么打？</h1>
+            <p className="text-base text-muted-foreground sm:text-lg">
+              每张卡只解决一类任务。选中你现在要做的事，直接开始。
+            </p>
           </div>
-        </div>
+        </header>
 
-        <div className="mt-10 text-[11px] text-white/30">
-          服务:前端 :3000 · FastAPI :8077 · Ollama :11434 · SQL Server badminton
-        </div>
+        <section aria-label="羽球功能入口" className="grid gap-4 md:grid-cols-2">
+          {MODULES.map((module) => {
+            const ModuleIcon = module.icon;
+
+            return (
+              <Card key={module.href} className="h-full">
+                <CardHeader>
+                  <div className="mb-2 flex size-10 items-center justify-center rounded-lg bg-secondary">
+                    <ModuleIcon className="size-5" aria-hidden="true" />
+                  </div>
+                  <CardTitle>{module.title}</CardTitle>
+                  <CardDescription>{module.description}</CardDescription>
+                  <CardAction>
+                    <Badge variant="outline">{module.badge}</Badge>
+                  </CardAction>
+                </CardHeader>
+
+                <CardContent className="flex flex-1 flex-col gap-2">
+                  {module.features.map((feature) => {
+                    const FeatureIcon = feature.icon;
+
+                    return (
+                      <div
+                        key={feature.label}
+                        className="grid grid-cols-[auto_1fr] items-start gap-3 rounded-lg bg-muted p-3"
+                      >
+                        <FeatureIcon className="mt-0.5 size-4 text-primary" aria-hidden="true" />
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <span className="font-medium">{feature.label}</span>
+                          <span className="text-xs text-muted-foreground">{feature.description}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </CardContent>
+
+                <CardFooter>
+                  <Button
+                    className="w-full"
+                    size="lg"
+                    render={<Link href={module.href} />}
+                    nativeButton={false}
+                  >
+                    {module.cta}
+                    <ArrowRightIcon data-icon="inline-end" />
+                  </Button>
+                </CardFooter>
+              </Card>
+            );
+          })}
+        </section>
+
+        <p className="text-center text-xs text-muted-foreground">
+          场馆经营与裁判计分属于独立场馆端，不混入球友的日常入口。
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

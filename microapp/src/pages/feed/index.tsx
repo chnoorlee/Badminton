@@ -1,133 +1,301 @@
-
-/**
- * Feed 信息流卡片页 —— 核心「懂你卡片」体验。
- */
-import { View, Text } from '@tarojs/components';
-import { Input } from '@/components/ui/input';
+import { ScrollView, Text, Video, View } from '@tarojs/components';
+import Taro, { useLoad, useShareAppMessage } from '@tarojs/taro';
+import { useCallback, useState } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Network } from '@/network';
 
-interface CardEntry {
-  id: string; type: string; title: string;
-  hook: { title: string; metric?: string };
-  preview: { chips?: string[] };
-  intentTag: string; expectedDwellMs: number;
+type ContentType = 'venue' | 'coaching' | 'tournament' | 'shopping';
+
+interface FeedCard {
+  id: string;
+  type: ContentType;
+  title: string;
+  summary: string;
+  badge: string;
+  metric: string;
+  mediaType: 'video' | 'article' | 'product' | 'venue';
+  mediaUrl?: string;
+  coverUrl?: string;
+  route: string;
+  liked: boolean;
+  favorited: boolean;
+  commentCount: number;
 }
 
-const TAG: Record<string, string> = { shopping: '选购', tournament: '赛事', venue: '约球', coaching: '教学' };
+interface FeedPageResponse {
+  items: FeedCard[];
+  nextCursor: number | null;
+  total: number;
+}
+
+interface FeedComment {
+  id: number;
+  userId: string;
+  body: string;
+  createdTs: number;
+}
+
+const USER_ID = 'local-user';
+const TYPE_META: Record<ContentType, { label: string; icon: string; color: string }> = {
+  venue: { label: '本地球讯', icon: '📍', color: '#38bdf8' },
+  coaching: { label: '训练新知', icon: '🎓', color: '#f472b6' },
+  tournament: { label: '赛事快讯', icon: '🏆', color: '#a78bfa' },
+  shopping: { label: '装备动态', icon: '🎒', color: '#ff8a3d' },
+};
 
 export default function FeedPage() {
-  const [feed, setFeed] = useState<CardEntry[]>([]);
-  const [idx, setIdx] = useState(0);
+  const [items, setItems] = useState<FeedCard[]>([]);
   const [query, setQuery] = useState('');
+  const [activeType, setActiveType] = useState<ContentType | ''>('');
+  const [nextCursor, setNextCursor] = useState<number | null>(0);
   const [loading, setLoading] = useState(false);
-  const [note, setNote] = useState('');
-  const enterAt = useRef(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+  const [expandedId, setExpandedId] = useState('');
+  const [comments, setComments] = useState<Record<string, FeedComment[]>>({});
+  const [commentText, setCommentText] = useState('');
 
-  const active = feed[idx];
+  const expanded = items.find((item) => item.id === expandedId);
 
-  const runDecide = useCallback(async (q: string) => {
+  useShareAppMessage(() => ({
+    title: expanded?.title ?? '羽球新闻｜羽坛新鲜事',
+    path: expanded?.route ?? '/pages/feed/index',
+  }));
+
+  const load = useCallback(async (
+    reset: boolean,
+    options?: { query?: string; type?: ContentType | '' },
+  ) => {
+    if (loading && !reset) return;
+    const currentCursor = reset ? 0 : nextCursor;
+    if (currentCursor == null) return;
+    const nextQuery = options?.query ?? query;
+    const nextType = options?.type ?? activeType;
     setLoading(true);
+    setError('');
     try {
-      const res = await Network.request({
-        url: '/api/feed/decide', method: 'POST',
-        data: { query: q, userId: 'anon', context: {} },
+      const response = await Network.request({
+        url: '/api/feed/content',
+        method: 'GET',
+        data: {
+          cursor: currentCursor,
+          limit: 8,
+          query: nextQuery || undefined,
+          type: nextType || undefined,
+          userId: USER_ID,
+        },
       });
-      const data = (res as { data: { cards: CardEntry[]; mode: string; reason: string } }).data;
-      setFeed(data.cards ?? []);
-      setIdx(0);
-      setNote(`${data.mode === 'direct' ? '直达' : '推荐'} · ${data.reason}`);
+      const data = (response as { data: FeedPageResponse }).data;
+      setItems((current) => reset ? data.items : [...current, ...data.items]);
+      setNextCursor(data.nextCursor);
     } catch {
-      setNote('服务端未连通，请先启动 server');
-      setFeed([]);
+      setError('新闻暂时没有加载出来，请确认本地服务已启动');
+      if (reset) setItems([]);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  }, []);
+  }, [activeType, loading, nextCursor, query]);
 
-  useEffect(() => { void runDecide(''); }, [runDecide]);
+  useLoad((params) => {
+    const initial = typeof params.q === 'string' ? decodeURIComponent(params.q) : '';
+    setQuery(initial);
+    void load(true, { query: initial });
+  });
 
-  useEffect(() => {
-    if (!active) return;
-    enterAt.current = Date.now();
-    return () => {
-      const dwell = Date.now() - enterAt.current;
-      Network.request({
-        url: '/api/feed/feedback', method: 'POST',
-        data: { userId: 'anon', cardId: active.id, cardType: active.type,
-          action: dwell < 1500 ? 'fast_skip' : 'ignore', dwellMs: dwell,
-          consumption: Math.min(dwell / active.expectedDwellMs, 1) },
-      }).catch(() => {});
-    };
-  }, [active]);
+  const chooseType = (type: ContentType | '') => {
+    setActiveType(type);
+    setNextCursor(0);
+    setExpandedId('');
+    void load(true, { type });
+  };
 
-  const jumpTo = (target: number) => { setIdx(target); };
+  const search = () => {
+    setNextCursor(0);
+    setExpandedId('');
+    void load(true, { query });
+  };
+
+  const interact = async (card: FeedCard, action: 'like' | 'favorite') => {
+    try {
+      const response = await Network.request({
+        url: `/api/feed/content/${card.id}/interact`,
+        method: 'POST',
+        data: { userId: USER_ID, action },
+      });
+      const state = (response as { data: { liked: boolean; favorited: boolean } }).data;
+      setItems((current) => current.map((item) => item.id === card.id ? { ...item, ...state } : item));
+    } catch {
+      void Taro.showToast({ title: '操作未保存，请重试', icon: 'none' });
+    }
+  };
+
+  const loadComments = async (card: FeedCard) => {
+    setExpandedId((current) => current === card.id ? '' : card.id);
+    if (comments[card.id]) return;
+    try {
+      const response = await Network.request({
+        url: `/api/feed/content/${card.id}/comments`,
+        method: 'GET',
+      });
+      setComments((current) => ({ ...current, [card.id]: (response as { data: FeedComment[] }).data ?? [] }));
+    } catch {
+      setComments((current) => ({ ...current, [card.id]: [] }));
+    }
+  };
+
+  const addComment = async (card: FeedCard) => {
+    const body = commentText.trim();
+    if (!body) return;
+    try {
+      await Network.request({
+        url: `/api/feed/content/${card.id}/comments`,
+        method: 'POST',
+        data: { userId: USER_ID, body },
+      });
+      setCommentText('');
+      setComments((current) => ({ ...current, [card.id]: [] }));
+      setItems((current) => current.map((item) => item.id === card.id
+        ? { ...item, commentCount: item.commentCount + 1 }
+        : item));
+      const response = await Network.request({
+        url: `/api/feed/content/${card.id}/comments`,
+        method: 'GET',
+      });
+      setComments((current) => ({ ...current, [card.id]: (response as { data: FeedComment[] }).data ?? [] }));
+      setExpandedId(card.id);
+    } catch {
+      void Taro.showToast({ title: '评论发送失败', icon: 'none' });
+    }
+  };
 
   return (
-    <View className="min-h-screen bg-[#0E0E10] p-4">
-      <View className="flex gap-2 mb-3">
-        <Input
-          value={query}
-          onInput={(e) => setQuery(e.detail.value)}
-          placeholder="搜:买进攻拍 / 练杀球 / 今晚订场"
-          className="flex-1"
-        />
-        <Button
-          onClick={() => { void runDecide(query); }}
-          className="rounded-lg px-4 text-sm font-bold text-white"
-          style={{ background: '#FF2D2D' }}
-        >
-          搜
-        </Button>
-      </View>
-
-      {loading ? (
-        <Text className="block py-10 text-center text-sm text-white/50">决策中…</Text>
-      ) : active ? (
-        <View className="relative flex flex-col gap-3 overflow-hidden rounded-2xl p-4"
-          style={{ background: '#1a1a1f' }}>
-          <View className="absolute inset-y-0 left-0 w-[5px]" style={{ background: '#FF2D2D' }} />
-          <View className="flex flex-col gap-1.5 ml-2">
-            <Text className="self-start rounded bg-[#FF2D2D] px-2 py-0.5 text-xs font-extrabold text-white">
-              {TAG[active.type] ?? active.type} · {active.intentTag === 'direct' ? '为你直达' : '推荐'}
-            </Text>
-            <Text className="text-xl font-extrabold text-white">{active.hook.title}</Text>
-            {active.hook.metric ? (
-              <Text className="text-3xl font-black text-[#FF2D2D]">{active.hook.metric}</Text>
-            ) : null}
+    <View className="dark flex h-screen flex-col bg-background text-foreground">
+      <View className="flex flex-col gap-3 border-b border-border px-4 pb-3 pt-4">
+        <View className="flex items-center justify-between">
+          <View>
+            <Text className="block text-xl font-black">羽球新闻</Text>
+            <Text className="mt-0.5 block text-xs text-muted-foreground">赛事快讯、训练新知与装备动态</Text>
           </View>
-          {(active.preview?.chips?.length ?? 0) > 0 ? (
-            <View className="flex flex-wrap gap-1.5 border-t border-white/10 pt-3 ml-2">
-              {(active.preview?.chips ?? []).map((c: string) => (
-                <Text key={c} className="rounded-full border border-white/20 px-2 py-0.5 text-xs font-bold text-white/70">{c}</Text>
-              ))}
-            </View>
-          ) : null}
-          <Button className="mt-1 h-11 rounded-xl text-sm font-extrabold text-white"
-            style={{ background: '#FF2D2D' }}>
-            进小程序看详情 ↗
-          </Button>
+          <Badge variant="secondary">新闻精选</Badge>
         </View>
-      ) : (
-        <Text className="block py-10 text-center text-sm text-white/50">暂无卡片</Text>
-      )}
-
-      {feed.length > 1 ? (
-        <View className="mt-4">
-          <Text className="block text-xs text-white/40 mb-2">相关卡片 · 全互通</Text>
-          <View className="flex flex-wrap gap-2">
-            {feed.map((c, i) => i === idx ? null : (
-              <Button key={c.id} onClick={() => jumpTo(i)}
-                className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/80">
-                {TAG[c.type] ?? c.type}: {c.hook.title}
-              </Button>
+        <View className="flex gap-2">
+          <Input
+            value={query}
+            onInput={(event) => setQuery(event.detail.value)}
+            onConfirm={search}
+            confirmType="search"
+            placeholder="搜赛事、训练技巧或装备新品"
+            className="flex-1"
+          />
+          <Button size="lg" onClick={search}><Text>搜索</Text></Button>
+        </View>
+        <ScrollView scrollX enhanced showScrollbar={false} className="whitespace-nowrap">
+          <View className="flex gap-2 pb-1">
+            <Badge variant={!activeType ? 'default' : 'secondary'} onClick={() => chooseType('')}>全部新闻</Badge>
+            {(Object.keys(TYPE_META) as ContentType[]).map((type) => (
+              <Badge
+                key={type}
+                variant={activeType === type ? 'default' : 'secondary'}
+                onClick={() => chooseType(type)}
+              >
+                {TYPE_META[type].icon} {TYPE_META[type].label}
+              </Badge>
             ))}
           </View>
-        </View>
-      ) : null}
+        </ScrollView>
+      </View>
 
-      {note ? <Text className="block mt-3 text-center text-xs text-white/30">{note}</Text> : null}
+      <ScrollView
+        scrollY
+        enhanced
+        className="min-h-0 flex-1"
+        refresherEnabled
+        refresherTriggered={refreshing}
+        onRefresherRefresh={() => {
+          setRefreshing(true);
+          setNextCursor(0);
+          void load(true);
+        }}
+        onScrollToLower={() => void load(false)}
+        lowerThreshold={160}
+      >
+        <View className="flex flex-col gap-3 px-4 py-4">
+          {items.map((card) => {
+            const meta = TYPE_META[card.type];
+            const isExpanded = expandedId === card.id;
+            return (
+              <Card key={card.id} style={{ boxShadow: `0 12px 28px ${meta.color}0d` }}>
+                <CardHeader>
+                  <View className="flex items-center justify-between">
+                    <Badge variant="secondary">{meta.icon} {card.badge}</Badge>
+                    <Text className="text-xs font-semibold" style={{ color: meta.color }}>{card.metric}</Text>
+                  </View>
+                  <CardTitle className="mt-1 text-lg font-black leading-6">{card.title}</CardTitle>
+                  <CardDescription className="leading-5">{card.summary}</CardDescription>
+                </CardHeader>
+
+                {isExpanded && card.mediaType === 'video' && card.mediaUrl ? (
+                  <CardContent>
+                    <Video src={card.mediaUrl} controls objectFit="contain" className="h-48 w-full overflow-hidden rounded-xl bg-black" />
+                  </CardContent>
+                ) : null}
+
+                <CardContent className="flex gap-2">
+                  <Button size="sm" variant={card.liked ? 'default' : 'secondary'} onClick={() => void interact(card, 'like')}><Text>{card.liked ? '已赞' : '点赞'}</Text></Button>
+                  <Button size="sm" variant={card.favorited ? 'default' : 'secondary'} onClick={() => void interact(card, 'favorite')}><Text>{card.favorited ? '已收藏' : '收藏'}</Text></Button>
+                  <Button size="sm" variant="ghost" onClick={() => void loadComments(card)}><Text>评论 {card.commentCount || ''}</Text></Button>
+                  <Button size="sm" variant="ghost" onClick={() => void Taro.showShareMenu({ withShareTicket: true })}><Text>分享</Text></Button>
+                </CardContent>
+
+                {isExpanded ? (
+                  <CardContent className="flex flex-col gap-2 border-t border-border pt-3">
+                    <View className="flex gap-2">
+                      <Input value={commentText} onInput={(event) => setCommentText(event.detail.value)} onConfirm={() => void addComment(card)} confirmType="send" placeholder="说说你的看法" className="flex-1" />
+                      <Button size="lg" onClick={() => void addComment(card)}><Text>发送</Text></Button>
+                    </View>
+                    {(comments[card.id] ?? []).map((comment) => (
+                      <View key={comment.id} className="rounded-lg bg-muted px-3 py-2">
+                        <Text className="block text-xs font-bold">球友</Text>
+                        <Text className="mt-0.5 block text-sm text-muted-foreground">{comment.body}</Text>
+                      </View>
+                    ))}
+                    {!(comments[card.id]?.length) ? <Text className="py-2 text-center text-xs text-muted-foreground">还没有评论，来坐沙发</Text> : null}
+                  </CardContent>
+                ) : null}
+
+                <CardFooter className="justify-between">
+                  <Button size="sm" variant="ghost" onClick={() => void loadComments(card)}><Text>{isExpanded ? '收起详情' : '展开详情'}</Text></Button>
+                  <Button size="sm" onClick={() => void Taro.navigateTo({ url: card.route })}><Text>查看详情 →</Text></Button>
+                </CardFooter>
+              </Card>
+            );
+          })}
+
+          {loading ? <View className="flex flex-col gap-3">{[0, 1].map((key) => <Skeleton key={key} className="h-40 w-full rounded-xl" />)}</View> : null}
+
+          {!loading && error ? (
+            <Card><CardHeader><CardTitle>新闻加载失败</CardTitle><CardDescription>{error}</CardDescription><Button className="mt-2" onClick={() => void load(true)}><Text>重新加载</Text></Button></CardHeader></Card>
+          ) : null}
+
+          {!loading && !error && !items.length ? (
+            <Card><CardHeader><CardTitle>没有找到相关新闻</CardTitle><CardDescription>换个关键词，或切回“全部新闻”看看。</CardDescription></CardHeader></Card>
+          ) : null}
+
+          {!loading && items.length > 0 && nextCursor == null ? <Text className="py-4 text-center text-xs text-muted-foreground">今天的新闻看到这里啦</Text> : null}
+        </View>
+      </ScrollView>
     </View>
   );
 }

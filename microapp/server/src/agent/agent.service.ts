@@ -7,6 +7,7 @@
  */
 import { Injectable, Logger } from '@nestjs/common';
 import { CardEntry, CardType, DecideRequest, DecideResponse, FeedbackEvent, Hook, MiniProgramLink } from './agent.dto';
+import { DatabaseService } from '../database/database.service';
 
 const MINI_APP_ID = 'tt5c392a84c25c526301';
 
@@ -61,6 +62,179 @@ export class AgentService {
   // 内存存储（生产应落 MySQL）
   private prefs: Record<string, Record<string, number>> = {};
   private biases: Record<string, number> = {};
+
+  constructor(private readonly db: DatabaseService) {}
+
+  listContent(options: { cursor?: number; limit?: number; type?: string; query?: string; userId?: string }) {
+    const cursor = Math.max(0, Number(options.cursor) || 0);
+    const limit = Math.min(20, Math.max(1, Number(options.limit) || 8));
+    const query = (options.query ?? '').trim().slice(0, 40);
+    const like = `%${query}%`;
+    const userId = options.userId || 'local-user';
+    const cards: Array<Record<string, unknown>> = [];
+
+    if (!options.type || options.type === 'coaching') {
+      const rows = this.db.all<Record<string, unknown>>(
+        'feed',
+        `SELECT id, title, category, level, coach, video_url, cover_url, tags
+         FROM coaching_video
+         WHERE (? = '' OR title LIKE ? OR tags LIKE ?)
+         ORDER BY id DESC LIMIT 12`,
+        [query, like, like],
+      );
+      cards.push(...rows.map((row) => ({
+        id: `coaching-${row.id}`,
+        type: 'coaching',
+        title: row.title,
+        summary: `${row.coach || '羽球教练'} · ${row.tags || row.category}`,
+        badge: row.level || '教学',
+        metric: row.category || '技术拆解',
+        mediaType: 'video',
+        mediaUrl: row.video_url,
+        coverUrl: row.cover_url,
+        route: `/pages/coaching/index?id=${row.id}`,
+        hot: 88 - Number(row.id),
+      })));
+    }
+
+    if (!options.type || options.type === 'tournament') {
+      const rows = this.db.all<Record<string, unknown>>(
+        'feed',
+        `SELECT tid, name, series_name, year, level, location, date_start
+         FROM tour_event
+         WHERE (? = '' OR name LIKE ? OR series_name LIKE ?)
+         ORDER BY year DESC, tid DESC LIMIT 12`,
+        [query, like, like],
+      );
+      cards.push(...rows.map((row) => ({
+        id: `tournament-${row.tid}`,
+        type: 'tournament',
+        title: row.name,
+        summary: `${row.series_name || '羽坛赛事'} · ${row.location || '赛程数据'}`,
+        badge: '赛事',
+        metric: row.date_start || `${row.year} 赛季`,
+        mediaType: 'article',
+        route: `/pages/tournament/index?id=${row.tid}`,
+        hot: Number(row.year) || 0,
+      })));
+    }
+
+    if (!options.type || options.type === 'shopping') {
+      const rows = this.db.all<Record<string, unknown>>(
+        'feed',
+        `SELECT id, name, brand, price, play_style, image_url, sales
+         FROM shop_racket
+         WHERE (? = '' OR name LIKE ? OR brand LIKE ? OR play_style LIKE ?)
+         ORDER BY COALESCE(sales, 0) DESC, id LIMIT 12`,
+        [query, like, like, like],
+      );
+      cards.push(...rows.map((row) => ({
+        id: `shopping-${row.id}`,
+        type: 'shopping',
+        title: row.name,
+        summary: `${row.brand || '精选装备'} · ${row.play_style || '全能型'}`,
+        badge: '装备测评',
+        metric: `¥${row.price}`,
+        mediaType: 'product',
+        coverUrl: row.image_url,
+        route: `/pages/shop/index?id=${row.id}&category=racket`,
+        hot: Number(row.sales) || 0,
+      })));
+    }
+
+    if (!options.type || options.type === 'venue') {
+      const rows = this.db.all<Record<string, unknown>>(
+        'badminton',
+         `SELECT id, name, distance_km, price_per_hour, rating, tags, open_slot
+         FROM venue_court
+         WHERE distance_km IS NOT NULL
+           AND rating IS NOT NULL
+           AND (? = '' OR name LIKE ? OR tags LIKE ?)
+         ORDER BY rating DESC, distance_km ASC LIMIT 12`,
+        [query, like, like],
+      );
+      cards.push(...rows.map((row) => ({
+        id: `venue-${row.id}`,
+        type: 'venue',
+        title: row.name,
+        summary: `${row.distance_km}km · ${row.tags || '优质场地'} · ${row.rating}分`,
+        badge: '附近好场',
+        metric: row.open_slot || `¥${row.price_per_hour}/小时`,
+        mediaType: 'venue',
+        route: `/pages/venue/index?id=${row.id}`,
+        hot: Number(row.rating) * 100,
+      })));
+    }
+
+    const typeOrder: Record<string, number> = { venue: 0, coaching: 1, tournament: 2, shopping: 3 };
+    cards.sort((left, right) => {
+      const order = (typeOrder[String(left.type)] ?? 9) - (typeOrder[String(right.type)] ?? 9);
+      return order || Number(right.hot) - Number(left.hot);
+    });
+
+    const page = cards.slice(cursor, cursor + limit).map((card) => {
+      const state = this.db.get<{ liked: number; favorited: number }>(
+        'feed',
+        'SELECT liked, favorited FROM feed_interaction WHERE user_id = ? AND content_id = ?',
+        [userId, card.id],
+      );
+      const commentCount = this.db.get<{ count: number }>(
+        'feed',
+        'SELECT COUNT(*) AS count FROM feed_comment WHERE content_id = ?',
+        [card.id],
+      );
+      return {
+        ...card,
+        liked: Boolean(state?.liked),
+        favorited: Boolean(state?.favorited),
+        commentCount: commentCount?.count ?? 0,
+      };
+    });
+
+    const nextCursor = cursor + page.length;
+    return { items: page, nextCursor: nextCursor < cards.length ? nextCursor : null, total: cards.length };
+  }
+
+  interact(userId: string, contentId: string, action: 'like' | 'favorite') {
+    const current = this.db.get<{ liked: number; favorited: number }>(
+      'feed',
+      'SELECT liked, favorited FROM feed_interaction WHERE user_id = ? AND content_id = ?',
+      [userId, contentId],
+    ) ?? { liked: 0, favorited: 0 };
+    const next = {
+      liked: action === 'like' ? (current.liked ? 0 : 1) : current.liked,
+      favorited: action === 'favorite' ? (current.favorited ? 0 : 1) : current.favorited,
+    };
+    this.db.run(
+      'feed',
+      `INSERT INTO feed_interaction(user_id, content_id, liked, favorited, updated_ts)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(user_id, content_id) DO UPDATE SET
+         liked = excluded.liked, favorited = excluded.favorited, updated_ts = excluded.updated_ts`,
+      [userId, contentId, next.liked, next.favorited, Date.now() / 1000],
+    );
+    return { liked: Boolean(next.liked), favorited: Boolean(next.favorited) };
+  }
+
+  comments(contentId: string) {
+    return this.db.all(
+      'feed',
+      `SELECT id, user_id AS userId, body, created_ts AS createdTs
+       FROM feed_comment WHERE content_id = ? ORDER BY created_ts DESC LIMIT 30`,
+      [contentId],
+    );
+  }
+
+  addComment(contentId: string, userId: string, body: string) {
+    const normalized = body.trim().slice(0, 200);
+    if (!normalized) return null;
+    const result = this.db.run(
+      'feed',
+      'INSERT INTO feed_comment(content_id, user_id, body, created_ts) VALUES (?, ?, ?, ?)',
+      [contentId, userId || 'local-user', normalized, Date.now() / 1000],
+    );
+    return this.db.get('feed', 'SELECT * FROM feed_comment WHERE id = ?', [result.lastInsertRowid]);
+  }
 
   /** 关键词兜底选卡 */
   private keywordFallback(query: string): string {
@@ -163,15 +337,41 @@ export class AgentService {
     prevPrefs[event.cardType] = PREF_ALPHA * eng + (1 - PREF_ALPHA) * prevP;
     this.prefs[uid] = prevPrefs;
 
+    const now = Date.now() / 1000;
+    this.db.run(
+      'feed',
+      'INSERT INTO feedback(user_id, card_id, card_type, action, dwell_ms, consumption, ts) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [uid, event.cardId, event.cardType, event.action, event.dwellMs ?? 0, event.consumption ?? 0, now],
+    );
+    this.db.run(
+      'feed',
+      `INSERT INTO content_bias(user_id, a, updated_ts) VALUES (?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET a = excluded.a, updated_ts = excluded.updated_ts`,
+      [uid, newA, now],
+    );
+    this.db.run(
+      'feed',
+      `INSERT INTO user_pref(user_id, card_type, pref, updated_ts) VALUES (?, ?, ?, ?)
+       ON CONFLICT(user_id, card_type) DO UPDATE SET pref = excluded.pref, updated_ts = excluded.updated_ts`,
+      [uid, event.cardType, prevPrefs[event.cardType], now],
+    );
+
     return { bias: newA, prefs: prevPrefs };
   }
 
   /** 获取用户画像 */
   getProfile(userId: string) {
+    const bias = this.db.get<{ a: number }>('feed', 'SELECT a FROM content_bias WHERE user_id = ?', [userId]);
+    const prefRows = this.db.all<{ card_type: string; pref: number }>(
+      'feed',
+      'SELECT card_type, pref FROM user_pref WHERE user_id = ?',
+      [userId],
+    );
+    const persistedPrefs = Object.fromEntries(prefRows.map((row) => [row.card_type, row.pref]));
     return {
       userId,
-      contentBias: this.biases[userId] ?? A_COLD,
-      prefs: this.prefs[userId] ?? {},
+      contentBias: bias?.a ?? this.biases[userId] ?? A_COLD,
+      prefs: prefRows.length ? persistedPrefs : this.prefs[userId] ?? {},
     };
   }
 

@@ -63,8 +63,10 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  disabled = false,
+  onClick,
   ...props
-}: ViewProps & VariantProps<typeof buttonVariants>) {
+}: ViewProps & VariantProps<typeof buttonVariants> & { disabled?: boolean }) {
   const { hasInlineStartIcon, hasInlineEndIcon } = React.useMemo(
     () => collectDataIconState(props.children),
     [props.children]
@@ -77,11 +79,13 @@ function Button({
         buttonVariants({ variant, size }),
         hasInlineStartIcon && (size === "xs" || size === "sm" ? "pl-1.5" : "pl-2"),
         hasInlineEndIcon && (size === "xs" || size === "sm" ? "pr-1.5" : "pr-2"),
+        disabled && "pointer-events-none opacity-50",
         className
       )}
-      hoverClass={getButtonHoverClass(variant)}
+      hoverClass={disabled ? "none" : getButtonHoverClass(variant)}
       hoverStartTime={20}
       hoverStayTime={90}
+      onClick={disabled ? undefined : onClick}
       {...props}
     />
   )

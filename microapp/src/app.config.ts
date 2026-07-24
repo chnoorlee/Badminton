@@ -3,7 +3,9 @@ export default defineAppConfig({
   pages: [
     // ── 用户端（C 端）──
     'pages/index/index',          // 首页门户
-    'pages/feed/index',           // 信息流卡片
+    'pages/search/index',         // 全局搜索
+    'pages/profile/index',        // 个人中心 / 抖音登录
+    'pages/feed/index',           // 羽球新闻
     'pages/venue/index',          // 场馆约球
     'pages/shop/index',           // 装备选购
     'pages/tournament/index',     // 羽坛赛事

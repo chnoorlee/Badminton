@@ -11,14 +11,18 @@ import { ShoppingModule } from './shopping/shopping.module';
 import { TournamentModule } from './tournament/tournament.module';
 import { CoachingModule } from './coaching/coaching.module';
 import { RankModule } from './rank/rank.module';
+import { SearchModule } from './search/search.module';
+import { AuthModule } from './auth/auth.module';
+import { IdentityMiddleware } from './auth/identity.middleware';
+import { OperationsModule } from './operations/operations.module';
 
 @Module({
-  imports: [DatabaseModule, CardDataModule, AgentModule, VenueModule, ShoppingModule, TournamentModule, CoachingModule, RankModule],
+  imports: [DatabaseModule, AuthModule, OperationsModule, CardDataModule, AgentModule, VenueModule, ShoppingModule, TournamentModule, CoachingModule, RankModule, SearchModule],
   controllers: [AppController, HealthController],
   providers: [AppService],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(LoggerMiddleware).forRoutes('*');
+    consumer.apply(IdentityMiddleware, LoggerMiddleware).forRoutes('*');
   }
 }
