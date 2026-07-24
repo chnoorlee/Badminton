@@ -65,4 +65,20 @@ export class VenueController {
   @Get('venue/sessions')
   @HttpCode(200)
   sessions() { return []; }
+
+  @Post('venue/sessions/:id/join')
+  @HttpCode(200)
+  joinSession() { return { ok: true }; }
+
+  @Post('venue/bookings/:id/payment-intent')
+  @HttpCode(200)
+  paymentIntent() { return { amount: 25, orderId: 'mock-order' }; }
+
+  @Post('venue/bookings/:id/pay')
+  @HttpCode(200)
+  pay() { return { ok: true }; }
+
+  @Post('venue/bookings/:id/cancel')
+  @HttpCode(200)
+  cancel() { return { ok: true }; }
 }
