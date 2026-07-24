@@ -1,6 +1,7 @@
 import { Text, View, Image } from '@tarojs/components';
 import Taro, { useDidShow, useShareAppMessage } from '@tarojs/taro';
 import { useMemo, useState } from 'react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -178,15 +179,22 @@ export default function Portal() {
         className="flex items-center justify-between px-4 pb-4"
         style={{ paddingTop: `${statusBarHeight + 56}px` }}
       >
-        <Image
-          src={logoImg}
-          mode="aspectFit"
-          className="size-10"
+        <Button
+          variant="ghost"
+          size="icon-lg"
+          aria-label="进入个人中心"
           onClick={() => navigate('/pages/profile/index')}
-        />
-        <View className="flex flex-col items-center gap-0.5">
-          <Text className="text-lg font-black tracking-tight">羽球门户</Text>
-          <Text className="text-xs text-muted-foreground">打球人的随身主场</Text>
+        >
+          <Avatar size="lg">
+            <AvatarFallback className="bg-primary text-primary-foreground">羽</AvatarFallback>
+          </Avatar>
+        </Button>
+        <View className="flex items-center gap-2">
+          <Image src={logoImg} mode="aspectFit" className="size-7" />
+          <View className="flex flex-col items-center gap-0.5">
+            <Text className="text-lg font-black tracking-tight">羽球门户</Text>
+            <Text className="text-xs text-muted-foreground">打球人的随身主场</Text>
+          </View>
         </View>
         <Button variant="ghost" size="icon-lg" aria-label="更多" onClick={openMore}>
           <Text className="text-lg font-black tracking-widest">•••</Text>
