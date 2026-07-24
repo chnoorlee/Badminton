@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Share2 } from 'lucide-taro';
 import { Network } from '@/network';
 
 interface PortalModule {
@@ -195,7 +196,7 @@ export default function Portal() {
           </View>
         </View>
         <Button variant="ghost" size="icon-sm" aria-label="更多" onClick={openMore}>
-          <Text className="text-base font-black tracking-tighter">•••</Text>
+          <Share2 size={20} color="#fff" />
         </Button>
       </View>
 
