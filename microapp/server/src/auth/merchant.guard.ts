@@ -11,7 +11,7 @@ export class MerchantGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<PortalRequest>();
     const merchant = this.auth.resolveMerchant(
       requestIdentity(request),
-      request.headers as Record<string, unknown>,
+      request.headers,
     );
     if (!merchant) throw new ForbiddenException('当前账号未完成场馆认证');
     request.portalIdentity = {

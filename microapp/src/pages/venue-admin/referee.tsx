@@ -171,7 +171,7 @@ export default function RefereePage() {
     return (
       <View className="dark min-h-screen bg-background px-4 pb-8 pt-4 text-foreground">
         <View className="mb-4 flex items-start justify-between"><View><Text className="block text-xl font-black">裁判计分台</Text><Text className="mt-1 block text-xs text-muted-foreground">创建认证对局，完赛后自动更新 Elo</Text></View><Badge variant="secondary">实时同步</Badge></View>
-        {error && <Card className="mb-3"><CardContent className="py-4 text-sm text-destructive">{error}</CardContent></Card>}
+        {error ? <Card className="mb-3"><CardContent className="py-4 text-sm text-destructive">{error}</CardContent></Card> : null}
         <Card>
           <CardHeader><CardTitle>选手与赛制</CardTitle><CardDescription>关联本地天梯选手可自动计算积分</CardDescription></CardHeader>
           <CardContent className="space-y-4">
@@ -212,7 +212,7 @@ export default function RefereePage() {
           const serving = server === side && activeMatch.status === '进行中';
           return <Card key={side} className={isA ? 'ring-red-400/40' : 'ring-sky-400/40'}>
             <CardContent className="flex flex-col items-center px-2 py-5">
-              <View className="flex items-center gap-1"><Text className="font-black">{name}</Text>{serving && <Badge variant="secondary">发球</Badge>}</View>
+              <View className="flex items-center gap-1"><Text className="font-black">{name}</Text>{serving ? <Badge variant="secondary">发球</Badge> : null}</View>
               <Text className={`my-2 text-7xl font-black ${isA ? 'text-red-400' : 'text-sky-400'}`}>{score}</Text>
               <Text className="text-sm text-muted-foreground">局分 {games}</Text>
               <Button className={`mt-4 h-20 w-full text-2xl font-black ${isA ? 'bg-red-500 text-white' : 'bg-sky-500 text-white'}`} disabled={busy || activeMatch.status !== '进行中'} onClick={() => void addPoint(side)}>+1</Button>

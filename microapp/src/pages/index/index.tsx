@@ -114,7 +114,7 @@ export default function Portal() {
   const [isMerchant, setIsMerchant] = useState(false);
   const statusBarHeight = useMemo(() => {
     try {
-      return Taro.getWindowInfo().statusBarHeight ?? 24;
+      return Taro.getSystemInfoSync().statusBarHeight ?? 24;
     } catch {
       return 24;
     }
@@ -190,7 +190,7 @@ export default function Portal() {
         </Button>
         <View className="flex flex-col items-center gap-0.5">
           <Text className="text-lg font-black tracking-tight">羽球门户</Text>
-          <Text className="text-[10px] text-muted-foreground">打球人的随身主场</Text>
+          <Text className="text-xs text-muted-foreground">打球人的随身主场</Text>
         </View>
         <Button variant="ghost" size="icon-lg" aria-label="更多" onClick={openMore}>
           <Text className="text-lg font-black tracking-widest">•••</Text>
@@ -315,7 +315,7 @@ export default function Portal() {
           ) : null}
         </View> : null}
 
-        <Text className="block text-center text-[10px] text-muted-foreground/50">
+        <Text className="block text-center text-xs text-muted-foreground/50">
           羽球门户 v1.1.0
         </Text>
       </View>

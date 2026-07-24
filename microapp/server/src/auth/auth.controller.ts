@@ -11,7 +11,7 @@ export class AuthController {
   @HttpCode(200)
   me(@Req() request: PortalRequest) {
     const identity = requestIdentity(request);
-    const merchant = this.auth.resolveMerchant(identity, request.headers as Record<string, unknown>);
+    const merchant = this.auth.resolveMerchant(identity, request.headers);
     return {
       userId: identity.userId,
       authenticated: identity.userId !== 'anonymous',

@@ -144,7 +144,7 @@ export default function TournamentPage() {
           <View className="mt-4 flex flex-col gap-2">
             {matches.map((match) => (
               <Card key={match.id} size="sm">
-                <CardHeader><View className="flex items-start justify-between gap-3"><View className="min-w-0 flex-1"><View className="flex gap-2"><Badge variant="secondary">{match.project || '比赛'}</Badge><Text className="text-xs text-muted-foreground">{match.round}</Text></View><CardTitle className="mt-2 text-sm font-bold">{match.player_a}</CardTitle><CardTitle className="mt-1 text-sm font-bold">{match.player_b}</CardTitle></View><View className="items-end"><Text className="block text-lg font-black text-primary">{match.games_a}-{match.games_b}</Text><Text className="block text-[10px] text-muted-foreground">{match.match_time || match.duration || '完赛'}</Text></View></View></CardHeader>
+                <CardHeader><View className="flex items-start justify-between gap-3"><View className="min-w-0 flex-1"><View className="flex gap-2"><Badge variant="secondary">{match.project || '比赛'}</Badge><Text className="text-xs text-muted-foreground">{match.round}</Text></View><CardTitle className="mt-2 text-sm font-bold">{match.player_a}</CardTitle><CardTitle className="mt-1 text-sm font-bold">{match.player_b}</CardTitle></View><View className="items-end"><Text className="block text-lg font-black text-primary">{match.games_a}-{match.games_b}</Text><Text className="block text-xs text-muted-foreground">{match.match_time || match.duration || '完赛'}</Text></View></View></CardHeader>
                 {match.sets ? <CardFooter><Text className="text-xs text-muted-foreground">局分 {match.sets}</Text></CardFooter> : null}
               </Card>
             ))}
@@ -153,7 +153,7 @@ export default function TournamentPage() {
           <ScrollView scrollX enhanced showScrollbar={false} className="mt-4 whitespace-nowrap">
             <View className="flex min-w-max items-start gap-3 pb-3">
               {rounds.map((round) => (
-                <View key={round} className="w-60 shrink-0"><Text className="mb-2 block text-sm font-black">{round}</Text><View className="flex flex-col gap-2">{matches.filter((match) => (match.round || '赛程') === round).map((match) => <Card key={match.id} size="sm"><CardHeader><CardTitle className="truncate text-xs font-bold">{match.player_a}</CardTitle><Text className="text-[10px] text-muted-foreground">VS</Text><CardTitle className="truncate text-xs font-bold">{match.player_b}</CardTitle></CardHeader></Card>)}</View></View>
+                <View key={round} className="w-60 shrink-0"><Text className="mb-2 block text-sm font-black">{round}</Text><View className="flex flex-col gap-2">{matches.filter((match) => (match.round || '赛程') === round).map((match) => <Card key={match.id} size="sm"><CardHeader><CardTitle className="truncate text-xs font-bold">{match.player_a}</CardTitle><Text className="text-xs text-muted-foreground">VS</Text><CardTitle className="truncate text-xs font-bold">{match.player_b}</CardTitle></CardHeader></Card>)}</View></View>
               ))}
             </View>
           </ScrollView>

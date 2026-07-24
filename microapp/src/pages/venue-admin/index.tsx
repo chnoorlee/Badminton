@@ -167,7 +167,7 @@ export default function VenueAdmin() {
               ['今日订单', summary.booked, 'text-amber-500'], ['营收', `¥${summary.revenue}`, 'text-emerald-400'],
             ].map(([label, value, color]) => (
               <Card key={String(label)} size="sm"><CardContent className="flex flex-col items-center p-2">
-                <Text className={`text-lg font-black ${color}`}>{value}</Text><Text className="text-[10px] text-muted-foreground">{label}</Text>
+                <Text className={`text-lg font-black ${color}`}>{value}</Text><Text className="text-xs text-muted-foreground">{label}</Text>
               </CardContent></Card>
             ))}
           </View>

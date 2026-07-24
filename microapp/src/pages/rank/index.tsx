@@ -154,9 +154,9 @@ export default function RankPage() {
                 const height = 35 + ((point.elo_after - minElo) / spread) * 65;
                 return (
                   <View key={point.id} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                    <Text className={`text-[10px] ${point.delta >= 0 ? 'text-primary' : 'text-destructive'}`}>{point.delta >= 0 ? '+' : ''}{point.delta}</Text>
+                    <Text className={`text-xs ${point.delta >= 0 ? 'text-primary' : 'text-destructive'}`}>{point.delta >= 0 ? '+' : ''}{point.delta}</Text>
                     <View className="w-full rounded-t bg-primary" style={{ height: `${height}%` }} />
-                    <Text className="text-[10px] text-muted-foreground">{point.elo_after}</Text>
+                    <Text className="text-xs text-muted-foreground">{point.elo_after}</Text>
                   </View>
                 );
               })}
@@ -198,7 +198,7 @@ export default function RankPage() {
               <View className="flex items-center gap-3">
                 <Text className={`w-8 text-center text-lg font-black ${index < 3 ? 'text-primary' : 'text-muted-foreground'}`}>#{index + 1}</Text>
                 <View className="min-w-0 flex-1"><CardTitle className="font-bold">{player.name}</CardTitle><CardDescription className="mt-0.5 truncate text-xs">{player.country || player.play_style} · {player.match_count}场 {player.win_count}胜</CardDescription></View>
-                <View className="items-end"><Text className="block text-lg font-black text-primary">{tab === 'pro' ? `#${player.bwf_rank || '-'}` : player.elo}</Text><Text className="block text-[10px] text-muted-foreground">{tab === 'pro' ? 'BWF' : 'Elo'}</Text></View>
+                <View className="items-end"><Text className="block text-lg font-black text-primary">{tab === 'pro' ? `#${player.bwf_rank || '-'}` : player.elo}</Text><Text className="block text-xs text-muted-foreground">{tab === 'pro' ? 'BWF' : 'Elo'}</Text></View>
               </View>
             </CardHeader>
           </Card>
