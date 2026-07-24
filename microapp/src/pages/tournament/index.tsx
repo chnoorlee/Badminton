@@ -35,7 +35,7 @@ export default function TournamentPage() {
 
   const loadMatches = async (eventId: number) => {
     try {
-      const response = await Network.request({ url: '/api/tournament/matches', method: 'GET', data: { tid: eventId } });
+      const response = await Network.request({ url: `/api/tournament/matches?tid=${eventId}`, method: 'GET' });
       setMatches((response as { data: Match[] }).data ?? []);
     } catch {
       setMatches([]);
@@ -54,7 +54,7 @@ export default function TournamentPage() {
     setLoading(true);
     setError('');
     try {
-      const response = await Network.request({ url: '/api/tournament/events', method: 'GET', data: { series_id: seriesId } });
+      const response = await Network.request({ url: `/api/tournament/events?series_id=${seriesId}`, method: 'GET' });
       setEvents((response as { data: Event[] }).data ?? []);
     } catch {
       setEvents([]);
@@ -68,13 +68,11 @@ export default function TournamentPage() {
     setLoading(true);
     setError('');
     try {
-      const [countResponse, seriesResponse, reminderResponse] = await Promise.all([
+      const [countResponse, seriesResponse] = await Promise.all([
         Network.request({ url: '/api/tournament/counts', method: 'GET' }),
         Network.request({ url: '/api/tournament/series', method: 'GET' }),
-        Network.request({ url: '/api/tournament/reminders', method: 'GET', data: { user_id: 'local-user' } }),
       ]);
       setCounts((countResponse as { data: typeof counts }).data);
-      setReminders((reminderResponse as { data: number[] }).data ?? []);
       const list = (seriesResponse as { data: Series[] }).data ?? [];
       setSeries(list);
       if (initialEventId.current) {
@@ -107,21 +105,7 @@ export default function TournamentPage() {
   }, [selected?.tid]);
 
   const toggleReminder = async () => {
-    if (!selected) return;
-    try {
-      const response = await Network.request({
-        url: `/api/tournament/event/${selected.tid}/reminder`,
-        method: 'POST',
-        data: { user_id: 'local-user' },
-      });
-      const state = (response as { data: { enabled: boolean } }).data;
-      setReminders((current) => state.enabled
-        ? [...new Set([...current, selected.tid])]
-        : current.filter((id) => id !== selected.tid));
-      void Taro.showToast({ title: state.enabled ? '已开启提醒' : '已关闭提醒', icon: 'success' });
-    } catch {
-      void Taro.showToast({ title: '提醒设置失败', icon: 'none' });
-    }
+    void Taro.showToast({ title: '提醒功能开发中', icon: 'none' });
   };
 
   const rounds = [...new Set(matches.map((match) => match.round || '赛程'))];
