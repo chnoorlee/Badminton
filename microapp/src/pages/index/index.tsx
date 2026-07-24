@@ -176,7 +176,7 @@ export default function Portal() {
     <View className="dark min-h-screen bg-background text-foreground">
       <View
         className="flex items-center justify-between px-4 pb-4"
-        style={{ paddingTop: `${statusBarHeight + 20}px` }}
+        style={{ paddingTop: `${statusBarHeight + 56}px` }}
       >
         <Image
           src={logoImg}
