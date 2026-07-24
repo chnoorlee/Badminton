@@ -1,0 +1,14 @@
+
+import { Controller, Get, HttpCode, Param, Query } from '@nestjs/common';
+import { TournamentService } from './tournament.service';
+
+@Controller('api')
+export class TournamentController {
+  constructor(private readonly svc: TournamentService) {}
+  @Get('tournament/series') @HttpCode(200) series() { return this.svc.listSeries(); }
+  @Get('tournament/events') @HttpCode(200) events(@Query('series_id') sid?: number) { return this.svc.listEvents(sid); }
+  @Get('tournament/event/:tid') @HttpCode(200) event(@Param('tid') tid: number) { return this.svc.eventDetail(tid); }
+  @Get('tournament/counts') @HttpCode(200) counts() { return this.svc.counts(); }
+  @Get('tournament/matches') @HttpCode(200) matches(@Query('tid') tid: number, @Query('date') date?: string) { return this.svc.listMatches(tid, date); }
+  @Get('tournament/entries') @HttpCode(200) entries(@Query('tid') tid: number, @Query('type') type?: number) { return this.svc.listEntries(tid, type); }
+}
