@@ -1,7 +1,6 @@
-import { Text, View } from '@tarojs/components';
+import { Text, View, Image } from '@tarojs/components';
 import Taro, { useDidShow, useShareAppMessage } from '@tarojs/taro';
 import { useMemo, useState } from 'react';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +13,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Network } from '@/network';
+import logoImg from '@/assets/logo.svg';
 
 interface PortalModule {
   url: string;
@@ -175,19 +175,15 @@ export default function Portal() {
   return (
     <View className="dark min-h-screen bg-background text-foreground">
       <View
-        className="flex items-center justify-between px-4 pb-3"
-        style={{ paddingTop: `${statusBarHeight + 8}px` }}
+        className="flex items-center justify-between px-4 pb-4"
+        style={{ paddingTop: `${statusBarHeight + 20}px` }}
       >
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label="进入个人中心"
+        <Image
+          src={logoImg}
+          mode="aspectFit"
+          className="size-10"
           onClick={() => navigate('/pages/profile/index')}
-        >
-          <Avatar size="lg">
-            <AvatarFallback className="bg-primary text-primary-foreground">羽</AvatarFallback>
-          </Avatar>
-        </Button>
+        />
         <View className="flex flex-col items-center gap-0.5">
           <Text className="text-lg font-black tracking-tight">羽球门户</Text>
           <Text className="text-xs text-muted-foreground">打球人的随身主场</Text>
