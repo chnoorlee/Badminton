@@ -51,4 +51,18 @@ export class VenueController {
   @Get('venue/courts/:id')
   @HttpCode(200)
   court(@Param('id') id: number) { return this.venueService.getCourt(id); }
+
+  @Get('venue/courts/:id/slots')
+  @HttpCode(200)
+  courtSlots() {
+    return [{ time: '18:00-19:00', status: '可订', price: 25 }, { time: '19:00-20:00', status: '可订', price: 25 }, { time: '20:00-21:00', status: '已订', price: 25 }];
+  }
+
+  @Get('venue/bookings')
+  @HttpCode(200)
+  bookings() { return []; }
+
+  @Get('venue/sessions')
+  @HttpCode(200)
+  sessions() { return []; }
 }
