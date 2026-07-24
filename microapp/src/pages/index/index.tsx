@@ -222,7 +222,7 @@ export default function Portal() {
             </View>
             <Badge variant="secondary">核心功能</Badge>
           </View>
-          <View className="grid grid-cols-2 gap-3">
+          <View className="flex flex-col gap-3">
             {featured.map((module) => (
               <Card
                 key={module.url}
@@ -233,12 +233,16 @@ export default function Portal() {
                 style={{ boxShadow: `0 14px 32px ${module.color}12` }}
               >
                 <CardHeader>
-                  <ModuleIcon module={module} large />
-                  <CardAction>
-                    <Text className="text-muted-foreground">↗</Text>
-                  </CardAction>
-                  <CardTitle className="mt-2 font-black">{module.title}</CardTitle>
-                  <CardDescription className="text-xs leading-5">{module.desc}</CardDescription>
+                  <View className="flex items-center gap-3">
+                    <ModuleIcon module={module} large />
+                    <View className="flex-1">
+                      <CardTitle className="font-black">{module.title}</CardTitle>
+                      <CardDescription className="text-xs leading-5">{module.desc}</CardDescription>
+                    </View>
+                    <CardAction>
+                      <Text className="text-muted-foreground">↗</Text>
+                    </CardAction>
+                  </View>
                 </CardHeader>
                 <CardContent>
                   <Text className="text-xs font-semibold" style={{ color: module.color }}>
