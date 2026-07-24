@@ -194,8 +194,8 @@ export default function Portal() {
             <Text className="text-xs text-muted-foreground">打球人的随身主场</Text>
           </View>
         </View>
-        <Button variant="ghost" size="icon-lg" aria-label="更多" onClick={openMore}>
-          <Text className="text-lg font-black tracking-widest">•••</Text>
+        <Button variant="ghost" size="icon-sm" aria-label="更多" onClick={openMore}>
+          <Text className="text-base font-black tracking-tighter">•••</Text>
         </Button>
       </View>
 
