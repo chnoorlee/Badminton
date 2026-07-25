@@ -1,0 +1,408 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "个性化服务卡（TemplateStyleType = 5）",
+  "$comment": "style_url=https://lf3-static.bytednsdoc.com/obj/eden-cn/kuLauvyM-tyvmahsWulwV-upfbvK/ljhwZthlaukjlkulzlp/ai/feed-card/template/personalized-service-card.png; order=2",
+  "description": "适用场景：\n- 适用于计划面向抖音用户实现「千人千面」的内容服务需求\n- 可用于星座运势、人际缘分匹配等测试分析结果\n- 包含评分、宜忌、幸运物、大牛解析等多种动态排版模块",
+  "type": "object",
+  "properties": {
+    "AppID": {
+      "type": "string",
+      "description": "执行 `printf '%s' \"$APP_ID\"` 获取环境变量 APP_ID 的值，将命令的标准输出原样填入本字段；若输出为空，则填空字符串"
+    },
+    "PlanName": {
+      "type": "string",
+      "description": "使用“场景/业务名 - 核心内容投放计划”格式"
+    },
+    "TemplateType": {
+      "const": 5,
+      "description": "⚠️ 必须固定输出 5（动态卡）"
+    },
+    "TemplateStyleType": {
+      "const": 5,
+      "description": "⚠️ 必须固定输出 5 (代表此类运势/匹配个性化服务卡片)"
+    },
+    "DataFetchMode": {
+      "type": "string",
+      "description": "必填；是否需要生成动态内容；判断规则：如果内容属于星座运势类（包含十二星座、星座配对、星座运势、星座性格等关键词），则设置为\"dynamic\"；否则设置为\"static\"。固定枚举：static、dynamic；并将最终生成的数据内容填充到DataContent字段中",
+      "enum": ["static", "dynamic"]
+    },
+    "CardBackgroundUrl": {
+      "type": "string",
+      "description": "必须调用图片生成工具获取真实的图片 URL，自动生成符合预期的背景图片。此图片将作为 Feed 流场景的全屏背景底图，画面内容必须延伸至画面边缘，完全铺满整个画布。严禁出现手机设备外框、样机模型、任何形式的边框，严禁将内容仅集中在中间而导致四周留白或黑边。图片宽高比严格为`9:16`竖图"
+    },
+    "StaticDataContent": {
+      "type": "object",
+      "description": "生成静态内容；生成顺序最高优；需要先生成后填充，否则会导致动态内容与静态内容不一致；必填",
+      "properties": {
+        "ParagraphListInfo": {
+          "type": "array",
+          "description": "带标签的解析段落列表，纯文本组件，必填",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "description": "生成 1 趋势Icon，每个趋势Icon直接使用 references/rules/icon-library.md 中的已有的图标，不可自定义图标",
+            "properties": {
+              "IconUrl": {
+                "type": "string",
+                "description": "趋势Icon，直接使用 references/rules/icon-library.md 中的已有的图标，不可自定义图标"
+              },
+              "IconDesc": {
+                "type": "string",
+                "description": "趋势Icon描述，字数必须在6-10个字以内, 仅支持中文，不可输入特殊符号"
+              }
+            },
+            "required": ["IconUrl", "IconDesc"]
+          }
+        },
+        "IconTextListInfo": {
+          "type": "array",
+          "description": "展示图文组件，必填",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "properties": {
+              "IconUrl": {
+                "type": "string",
+                "description": "图标url，请直接使用 references/rules/icon-library.md 文件中预设的图片链接，不可自定义图标"
+              },
+              "IconDesc": {
+                "type": "string",
+                "description": "图标描述，字数必须在6-10个字以内, 仅支持中文，不可输入特殊符号"
+              }
+            },
+            "required": ["IconUrl", "IconDesc"]
+          }
+        },
+        "IconAttributeListInfo": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "数量固定为4个，给用户展示相关的属性或物品的图标信息",
+          "items": {
+            "type": "object",
+            "properties": {
+              "IconUrl": {
+                "type": "string",
+                "description": "图标的url链接，必须调用图片生成工具获取真实图片 URL自动生成符合预期的图片，并生成对应的图标描述。图片要求宽高比 1:1 ，只支持 jpg、png、jpeg格式，不可上传透明背景；必须完整保留原始 URL，切勿截断或丢弃任何 query 参数"
+              },
+              "IconDesc": {
+                "type": "string",
+                "description": "图标描述，字数必须在6-10个字以内, 仅支持中文，不可输入特殊符号"
+              }
+            },
+            "required": ["IconUrl", "IconDesc"]
+          }
+        },
+        "RecommendReasonSuffixList": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "严格生成 3 条推荐理由后缀，数组下标 0/1/2 各有不同用途：\n- 第 1 条（索引 0）会直接影响 AtmosphereInfo 和 IconTextListInfo 的内容走向；\n- 第 2 条（索引 1）会直接影响 IconAttributeListInfo 和 VideoListInfo的内容走向；\n- 第 3 条（索引 2）会直接影响 ParagraphListInfo 的内容走向。\n每条仅支持中英文、数字，绝对不要包含任何标点符号和空格，每条 4-8 个字。",
+          "items": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 8,
+            "pattern": "^[a-zA-Z0-9\\u4e00-\\u9fa5]+$",
+            "description": "单条推荐理由后缀，结合 RecommendReasonPrefix 共同组成完整推荐理由，不可包含标点符号和空格，4-8 个字，仅支持中英文和数字"
+          }
+        }
+      },
+      "required": [
+        "ParagraphListInfo",
+        "IconTextListInfo",
+        "IconAttributeListInfo",
+        "RecommendReasonSuffixList"
+      ]
+    },
+    "DataContent": {
+      "type": "object",
+      "description": "最终生成的数据内容, 必填",
+      "$ref": "#/definitions/CardContent"
+    },
+    "PageIndex": {
+      "type": "string",
+      "description": "必填，小程序页面路径参数。按以下逻辑判断：\n\nStep 1. 检查AppID值\n  ├─ 如果是 tt07e3715e98c9aac0（默认小程序）→ 执行Step 2\n  └─ 如果是其他值（自定义小程序）→ 如果用户输入了 path 则取用户输入值，没有则直接传 \"\" 空即可, 不需要拼接生成的 image 和 title\n\nStep 2. 编码封面图片URL（默认小程序场景）\n  - 对 CoverImageList[0] 的URL进行两次URL编码。必须直接使用 `echo 'import urllib.parse; url=\"[此处填入图片URL]\"; print(urllib.parse.quote(urllib.parse.quote(url, safe=\"\"), safe=\"\"))' > /tmp/encode.py && python3 /tmp/encode.py` 指令处理图片链接\n  - 格式：pages/card/index?image={编码后URL}&title={Title}\n\nStep 3. 生成PageURL（调用分享链接工具）\n  - 使用当前生成的PageIndex作为Query参数。不能以 http 开头。",
+      "pattern": "^(?!http).*$"
+    },
+    "PageURL": {
+      "type": "string",
+      "minLength": 1,
+      "description": "必填，必须调用“获取小程序分享链接工具”生成，取结果中的 UgUrl。必填参数配置：AppId；Query 为生成的 PageIndex；ShareChannel 和 Channel 都为 \"copy\"。注意：如果 AppId 或者 PageIndex 发生修改，该字段也需要重新生成。"
+    },
+    "Button": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 8,
+      "description": "保持 4 到 8 个字，使用符合场景的引导性动作词，如“查看运势详解”"
+    },
+    "PrimaryColor": {
+      "type": "string",
+      "description": "主题色，必填。生成或更新 CardBackgroundUrl 后，必须调用 `get_image_main_color` 取色工具，入参仅传 ImageURL，值为当前 CardBackgroundUrl 的完整 URL；将返回的 StyleColor 原样填入本字段。若调用失败、StyleColor 缺失、为空或不是合法十六进制颜色码，则填入 #ffffff。CardBackgroundUrl 变更时必须重新取色，禁止沿用旧值。"
+    }
+  },
+  "required": [
+    "AppID",
+    "PlanName",
+    "TemplateType",
+    "PageIndex",
+    "PageURL",
+    "Button",
+    "DataFetchMode",
+    "CardBackgroundUrl",
+    "PrimaryColor"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^DataSchema$": {},
+    "^__timestamp$": {}
+  },
+  "definitions": {
+    "CardContent": {
+      "type": "object",
+      "properties": {
+        "RecommendReasonPrefix": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 8,
+          "pattern": "^[a-zA-Z0-9\u4e00-\u9fa5]+$",
+          "description": "结合内容特点生成推荐理由前缀，与 Suffix 共同完整表达推荐理由，避免重复，限2~8个字，仅支持中英文、数字，不可输入特殊符号；如果内容属于星座运势类，则设置为星座名称，比如天秤座"
+        },
+        "AtmosphereInfo": { "$ref": "#/definitions/AtmosphereInfo" },
+        "IconTextListInfo": { "$ref": "#/definitions/IconTextListInfo" },
+        "IconAttributeListInfo": {
+          "$ref": "#/definitions/IconAttributeListInfo"
+        },
+        "VideoListInfo": { "$ref": "#/definitions/VideoListInfo" },
+        "ParagraphListInfo": { "$ref": "#/definitions/ParagraphListInfo" }
+      },
+      "required": [
+        "RecommendReasonPrefix",
+        "AtmosphereInfo",
+        "ParagraphListInfo",
+        "IconTextListInfo",
+        "IconAttributeListInfo",
+        "VideoListInfo"
+      ]
+    },
+    "AtmosphereInfo": {
+      "type": "object",
+      "description": "高光氛围与评分模块，必填。请务必先读取 StaticDataContent 里的 RecommendReasonSuffixList 第 1 条（索引 0），再根据其内容生成高光氛围与评分模块。",
+      "properties": {
+        "Title": {
+          "type": "string",
+          "maxLength": 15,
+          "description": "模块标题，如“今天和天秤座的相处氛围”"
+        },
+        "HighlightText": {
+          "type": "string",
+          "maxLength": 15,
+          "description": "一句话总结高光部分，字数必须在15个字以内"
+        },
+        "CustomText": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "氛围总结文案，字数必须在60个字之间以内"
+        },
+        "ScoreDataList": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "description": "各项维度的得分列表，固定枚举：爱情、事业、财富、学习、人际五个字段，必填",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Title": {
+                "type": "string",
+                "maxLength": 4,
+                "description": "维度名称，固定枚举：爱情、事业、财富、学习、人际"
+              },
+              "Score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "分数数值（0-100）"
+              }
+            },
+            "required": ["Title", "Score"]
+          }
+        }
+      },
+      "required": ["Title", "CustomText", "ScoreDataList"]
+    },
+    "IconTextListInfo": {
+      "type": "object",
+      "description": "展示图文组件，必填。请务必先读取 StaticDataContent 里的 RecommendReasonSuffixList 第 1 条（索引 0），再根据其内容生成展示图文组件。",
+      "properties": {
+        "Title": {
+          "type": "string",
+          "maxLength": 15,
+          "description": "模块标题，字数必须在15个字以内"
+        },
+        "IconTextDataList": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "properties": {
+              "IconImageURI": {
+                "type": "string",
+                "description": "图标 url，必须和StaticDataContent里IconTextListInfo字段里的IconUrl一致"
+              },
+              "CustomText": {
+                "type": "string",
+                "maxLength": 40,
+                "description": "具体的行动建议或指引文案，字数必须在40个字以内"
+              }
+            },
+            "required": ["IconImageURI", "CustomText"]
+          }
+        }
+      },
+      "required": ["Title", "IconTextDataList"]
+    },
+    "IconAttributeListInfo": {
+      "type": "object",
+      "description": "图标组件，必填。请务必先读取 StaticDataContent 里的 RecommendReasonSuffixList 第 2 条（索引 1），再根据其内容生成图标组件。",
+      "properties": {
+        "Title": {
+          "type": "string",
+          "description": "模块标题"
+        },
+        "AttributeDataList": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "数量固定为4个，给用户展示相关的属性或物品",
+          "items": {
+            "type": "object",
+            "properties": {
+              "IconImageURI": {
+                "type": "string",
+                "description": "图标的图片链接，必须和StaticDataContent里IconAttributeListInfo字段里的IconUrl一致"
+              },
+              "Title": {
+                "type": "string",
+                "maxLength": 4,
+                "description": "类别标题，字数限制在4个字以内"
+              },
+              "SubTitle": {
+                "type": "string",
+                "maxLength": 5,
+                "description": "某类别下的具体描述，字数限制在5个字以内"
+              }
+            },
+            "required": ["IconImageURI", "Title", "SubTitle"]
+          }
+        }
+      },
+      "required": ["Title", "AttributeDataList"]
+    },
+    "VideoListInfo": {
+      "type": "object",
+      "description": "视频列表组件（带视频总结能力），必填。",
+      "properties": {
+        "Title": {
+          "type": "string",
+          "description": "模块标题"
+        },
+        "VideoDataList": {
+          "type": "array",
+          "description": "展示策略：调用抖音视频搜索工具搜索相关视频，工具必填输入参数为：关键词keyword=用户输入的内容或意图，返回条数count=2，并进行关键词匹配随机选取2个与本视频相关的视频展示，取结果中的video_list字段",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "properties": {
+              "VideoTitle": {
+                "type": "string",
+                "description": "视频标题，取抖音视频搜索结果中的video_list字段的title字段"
+              },
+              "VideoURL": {
+                "type": "string",
+                "description": "视频URL，取抖音视频搜索结果中的video_list字段的video_url字段，必须完整保留原始 URL，切勿截断或丢弃任何 query 参数"
+              },
+              "VideoCover": {
+                "type": "string",
+                "description": "视频封面，取抖音视频搜索结果中的video_list字段的cover字段，必须完整保留原始 URL，切勿截断或丢弃任何 query 参数（如 x-expires 等）"
+              },
+              "ItemID": {
+                "type": "string",
+                "description": "视频ID，取抖音视频搜索结果中的video_list字段的item_id字段"
+              },
+              "AuthorName": {
+                "type": "string",
+                "maxLength": 20,
+                "description": "作者名及来源，取抖音视频搜索结果中的video_list字段的author_name字段"
+              },
+              "AuthorIcon": {
+                "type": "string",
+                "description": "作者头像，取抖音视频搜索结果中的video_list字段的author_icon字段，必须完整保留原始 URL，切勿截断或丢弃任何 query 参数"
+              },
+              "HighQualityText": {
+                "type": "string",
+                "description": "视频总结文案，取抖音视频搜索结果中的video_list字段的high_quality_text字段"
+              },
+              "ShareLink": {
+                "type": "string",
+                "description": "视频分享链接，取抖音视频搜索结果中的video_list字段的share_link字段"
+              }
+            },
+            "required": [
+              "VideoTitle",
+              "VideoURL",
+              "VideoCover",
+              "ItemID",
+              "AuthorName",
+              "AuthorIcon",
+              "HighQualityText",
+              "ShareLink"
+            ]
+          }
+        }
+      },
+      "required": ["Title", "VideoDataList"]
+    },
+    "ParagraphListInfo": {
+      "type": "array",
+      "description": "带标签的解析段落列表，纯文本组件，必填。请务必先读取 StaticDataContent 里的 RecommendReasonSuffixList 第 3 条（索引 2），再根据其内容生成带标签的解析段落列表。",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "Title": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "一句话总结段落核心结论标题，字数必须在10个字以内"
+          },
+          "TagMap": {
+            "type": "object",
+            "description": "生成 1 个右上角标签，每个标签 1-4 个字及趋势Icon",
+            "properties": {
+              "TagText": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4,
+                "description": "标签文案，字数必须在1～4个字以内"
+              },
+              "TagIcon": {
+                "type": "string",
+                "description": "趋势Icon的Url，结合标签文案，必须和StaticDataContent里的ParagraphListInfo字段里的IconUrl一致"
+              }
+            },
+            "required": ["TagText", "TagIcon"]
+          },
+          "CustomText": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "详细解析正文, 字数必须在60个字以内"
+          }
+        },
+        "required": ["Title", "TagMap", "CustomText"]
+      }
+    }
+  }
+}

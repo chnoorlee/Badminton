@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "style_url=https://lf3-static.bytednsdoc.com/obj/eden-cn/kuLauvyM-tyvmahsWulwV-upfbvK/ljhwZthlaukjlkulzlp/ai/feed-card/template/multi-result-card.png; order=4",
+  "title": "多结果卡（TemplateStyleType = 2）",
+  "description": "适用场景：\n- 需要展示多个独立的内容结果\n- 每个内容有自己独立的落地页\n- 适合同类内容的聚合推荐（如多个房源、多款车型、多个商品等）",
+  "type": "object",
+  "properties": {
+    "AppID": {
+      "type": "string",
+      "description": "执行 `printf '%s' \"$APP_ID\"` 获取环境变量 APP_ID 的值，将命令的标准输出原样填入本字段；若输出为空，则填空字符串"
+    },
+    "PlanName": {
+      "type": "string",
+      "description": "使用“场景/业务名 - 核心内容投放计划”格式"
+    },
+    "TemplateType": {
+      "const": 2,
+      "description": "⚠️ 必须固定输出 2 (服务卡-多结果卡)"
+    },
+    "TemplateStyleType": {
+      "const": 2,
+      "description": "⚠️ 必须固定输出 2 (服务卡-多结果卡)"
+    },
+    "ManagerPlatformSettingType": {
+      "type": "integer",
+      "enum": [1, 2],
+      "description": "如没有要求使用模板背景，则优先生产视频背景，即此项使用 2。（1 为模板类型，只需要选择 CardBackgroundType 和 TemplateIconType；2 为自定义背景，需要使用生成的视频作为背景）"
+    },
+    "CardBackgroundType": {
+      "type": "integer",
+      "enum": [1, 2, 3],
+      "description": "根据情绪选择（如科技/新闻选 1-蓝色，生活/促销选 2-橙色等）"
+    },
+    "TemplateIconType": {
+      "type": "integer",
+      "enum": [1, 2, 3, 4, 5, 6, 7],
+      "description": "根据行业/主题选择（汽车选 2-车，房子选 3-房，泛知识选 4-书，其他选 1-默认）"
+    },
+    "CardBackgroundUrl": {
+      "type": "string",
+      "description": "必须调用注入的视频生成工具获取真实的视频 URL（强制宽高比 9:16，且必须生成音频），绝对不使用伪造占位符，也不能使用图片"
+    },
+    "CardBackgroundVid": {
+      "type": "string",
+      "minLength": 1,
+      "description": "使用`视频URL换视频VID`工具，将 CardBackgroundUrl 中的视频 URL 替换为视频 VID， 必须包含全部内容，不能丢失 query，如生产失败，可尝试重新生成视频再尝试获取"
+    },
+    "RecommendReasonPrefix": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 8,
+      "pattern": "^[a-zA-Z0-9\u4e00-\u9fa5]+$",
+      "description": "结合内容特点生成推荐理由前缀，与 Suffix 共同完整表达推荐理由，避免重复，限2~8个字，仅支持中英文、数字，不可输入特殊符号"
+    },
+    "RecommendReasonSuffix": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 8,
+      "pattern": "^[a-zA-Z0-9\u4e00-\u9fa5]+$",
+      "description": "结合内容特点生成推荐理由后缀，强调结果直达和核心优势，限4~8个字，仅支持中英文、数字，不可输入特殊符号"
+    },
+    "EvaluativeInformationList": {
+      "type": "array",
+      "description": "严格生成 3 条短评式社会认同文案，仅支持中英文、数字，绝对不要包含任何标点符号和空格，每条 6-18 个字",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 6,
+        "maxLength": 18,
+        "pattern": "^[a-zA-Z0-9\u4e00-\u9fa5]+$"
+      }
+    },
+    "ContentInfoList": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "description": "至少生成 2 条内容",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Title": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 30,
+            "description": "围绕单一能力或单一内容结果来写，字数必须在 15-30 个字之间"
+          },
+          "TagList": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 9
+            },
+            "minItems": 1,
+            "maxItems": 2,
+            "description": "生成 1 到 2 个标签，全部服务同一个能力点，避免空泛词，每个标签 1-9 个字"
+          },
+          "CustomText": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 14,
+            "description": "根据实际内容提炼，用于补充来源、更新时间、活动提示或场景说明，6-14 个字"
+          },
+
+          "CoverImageDataList": {
+            "type": "array",
+            "description": "一个内容介绍封面图，必须调用图片生成工具获取真实图片 URL。要求强制生成宽高比 1:1 的图片。必须显式将工具的 `size` 参数配置为 \"1024x1024\" 字符串",
+            "items": {
+              "type": "object",
+              "properties": {
+                "CoverImageURI": {
+                  "type": "string",
+                  "description": "填入生成的真实图片 URL"
+                }
+              },
+              "required": ["CoverImageURI"]
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "PageIndex": {
+            "type": "string",
+            "description": "必填，小程序页面路径参数。按以下逻辑判断：\n\nStep 1. 检查AppID值\n  ├─ 如果是 tt07e3715e98c9aac0（默认小程序）→ 执行Step 2\n  └─ 如果是其他值（自定义小程序）→ 如果用户输入了 path 则取用户输入值，没有则直接传 \"\" 空即可, 不需要拼接生成的 image 和 title\n\nStep 2. 编码封面图片URL（默认小程序场景）\n  - 对 CoverImageList[0] 的URL进行两次URL编码。必须直接使用 `echo 'import urllib.parse; url=\"[此处填入图片URL]\"; print(urllib.parse.quote(urllib.parse.quote(url, safe=\"\"), safe=\"\"))' > /tmp/encode.py && python3 /tmp/encode.py` 指令处理图片链接\n  - 格式：pages/card/index?image={编码后URL}&title={Title}\n\nStep 3. 生成PageURL（调用分享链接工具）\n  - 使用当前生成的PageIndex作为Query参数。不能以 http 开头。",
+            "pattern": "^(?!http).*$"
+          },
+          "PageURL": {
+            "type": "string",
+            "description": "必填，必须调用“获取小程序分享链接工具”生成，取结果中的 UgUrl。必填参数配置：AppId；Query 为生成的 PageIndex；ShareChannel 和 Channel 都为 \"copy\"。注意：如果 AppId 或者 PageIndex 发生修改，该字段也需要重新生成。"
+          },
+          "HasTimeLimitedBonus": {
+            "type": "boolean",
+            "description": "是否配置权益标签“限时福利”，默认 false"
+          }
+        },
+        "required": [
+          "TagList",
+          "Title",
+          "CoverImageDataList",
+          "PageIndex",
+          "PageURL"
+        ]
+      }
+    },
+    "TemplateIconUrl": {
+      "const": "https://lf3-static.bytednsdoc.com/obj/eden-cn/lm_wwhpupt_ylwvslclk/ljhwZthlaukjlkulzlp/feed/empty.png",
+      "description": "必须固定填入透明图占位"
+    },
+    "Button": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 6,
+      "description": "保持 4 到 6 个字，使用符合场景的引导性动作词"
+    }
+  },
+  "required": [
+    "AppID",
+    "PlanName",
+    "TemplateType",
+    "ManagerPlatformSettingType",
+    "RecommendReasonPrefix",
+    "RecommendReasonSuffix",
+    "EvaluativeInformationList",
+    "ContentInfoList",
+    "TemplateIconUrl",
+    "Button"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^__timestamp$": {}
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "reference_image": "YOUR_REFERENCE_IMAGE_PATH_OR_URL.png",
+  "subject_type": "character",
+  "need_extract": false,
+  "subject_prompt": "",
+  "remove_bg": true,
+  "split_actions": true,
+  "debug": true,
+  "actions": [
+    {
+      "name": "idle",
+      "type": "loop",
+      "need_pose": false,
+      "content_aware": true
+    },
+    {
+      "name": "run",
+      "type": "loop",
+      "need_pose": true,
+      "content_aware": true
+    },
+    {
+      "name": "attack",
+      "type": "loop",
+      "need_pose": false,
+      "content_aware": false
+    },
+    {
+      "name": "die",
+      "type": "one-shot",
+      "need_pose": false,
+      "content_aware": false
+    }
+  ]
+}

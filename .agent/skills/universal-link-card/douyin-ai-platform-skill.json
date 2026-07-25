@@ -1,0 +1,12 @@
+{
+    "platform": "douyin-ai",
+    "tool_bindings": [
+        {
+            "name": "CommonLinkCard_1777107715224",
+            "id": "7632315166411131682",
+            "required_inputs": []
+        }
+    ],
+    "mcp_bindings": [],
+    "knowledge_base_bindings": []
+}

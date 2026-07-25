@@ -1,0 +1,27 @@
+{
+    "platform": "douyin-ai",
+    "tool_bindings": [
+        {
+            "name": "avatar_comment_component_1777031950560",
+            "id": "7632267736298605327",
+            "required_inputs": [
+                "_key",
+                "_val",
+                "Type",
+                "content"
+            ]
+        },
+        {
+            "name": "get_comment_poi_1777095441648",
+            "id": "7632244494637222694",
+            "required_inputs": [
+                "_key",
+                "_val",
+                "UserId",
+                "VideoItemId"
+            ]
+        }
+    ],
+    "mcp_bindings": [],
+    "knowledge_base_bindings": []
+}

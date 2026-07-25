@@ -1,0 +1,248 @@
+{
+  "7624496249533729588": {
+    "skill_id": "7624496249533729588",
+    "skill_name": "douyin-content-info-search",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/douyin_ai_skill/7631856554405006131.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=r7qyG4dZM9lLSdLv2nk1HUpH3xw%3D",
+    "file_name": "douyin-content-info-search"
+  },
+  "7625189115453410075": {
+    "skill_id": "7625189115453410075",
+    "skill_name": "PDF 文档解析",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/douyin_ai_skill/7623669786144426803.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=56nrSVmj%2BulKjNhyLbrC4Hgfcjw%3D",
+    "file_name": "PDF 文档解析"
+  },
+  "7629798297640831790": {
+    "skill_id": "7629798297640831790",
+    "skill_name": "figma2taro",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/douyin_ai_skills/7661944904146258730.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=Ji5CTcP8mbpLrJibRyfZ2jzW014%3D",
+    "file_name": "figma2taro"
+  },
+  "7630758768296643379": {
+    "skill_id": "7630758768296643379",
+    "skill_name": "microapp-generate-skill",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/douyin_ai_skills/7665513777919658794.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=ZHZMp771b4u1EAfw3XugaKGhY9c%3D",
+    "file_name": "microapp-generate-skill"
+  },
+  "7632219015407930158": {
+    "skill_id": "7632219015407930158",
+    "skill_name": "miniapp-feed-card-creator",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1783590331313418375-conv_bf8ebbe7-804d-43de-9c22-0e4add2b8e2b.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=uJfsdNXgSaXEAn%2FpT4AdNMlk4HE%3D",
+    "file_name": "miniapp-feed-card-creator"
+  },
+  "7632646541957860134": {
+    "skill_id": "7632646541957860134",
+    "skill_name": "comment-poi-info-component-skill",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1778162428439880830-conv_a1669fee-5df8-46d5-b3b2-6d52bc3a4a40.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=ctbSzVdbrmrZrujrkKNPBJ951EE%3D",
+    "file_name": "comment-poi-info-component-skill"
+  },
+  "7632647136496274214": {
+    "skill_id": "7632647136496274214",
+    "skill_name": "universal-link-card",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1777537989247924183-conv_dfff641e-8a69-43c7-bef6-a44ddf7642f5.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=XI%2BUSuozcCjsJjQGK%2FpqFGanytw%3D",
+    "file_name": "universal-link-card"
+  },
+  "7633398313594243890": {
+    "skill_id": "7633398313594243890",
+    "skill_name": "data-analysis",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/douyin_ai_skill/7633290674238376730.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=sYdoamrZsVCg10fGifFTfVaqLcU%3D",
+    "file_name": "data-analysis"
+  },
+  "7637527232734530342": {
+    "skill_id": "7637527232734530342",
+    "skill_name": "bytedance-aeolus",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1783675817752821557-conv_f3860b1d-f620-4bcc-b957-ba31d4f42ee0.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=k8kf7oW%2FsYtGUsfkjN8W9wOI%2FnQ%3D",
+    "file_name": "bytedance-aeolus"
+  },
+  "7637935863959358250": {
+    "skill_id": "7637935863959358250",
+    "skill_name": "sar-2d-game-develop-light",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784887309175167915-conv_4e83a3c2-51bc-4ae5-bfbc-53c9c29d2934.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=k93Lgj9UuHt489jP4vST4oNfQmM%3D",
+    "file_name": "sar-2d-game-develop-light"
+  },
+  "7637935863959391018": {
+    "skill_id": "7637935863959391018",
+    "skill_name": "sar-game-2d-mvp-code",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1781689166769592427-conv_5cd7a494-84dc-4043-a3d9-554d66bda20a.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=Cwqhh5W98gw3M6DZenWgg%2BSSyTo%3D",
+    "file_name": "sar-game-2d-mvp-code"
+  },
+  "7637935863959423786": {
+    "skill_id": "7637935863959423786",
+    "skill_name": "sar-game-2d-mvp-doc",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1781689021308713289-conv_2ece90f8-e9f4-40ba-8481-09a1b3d55375.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=M5rL%2FVDJmSdBF6UdlZ%2Fmc92IgnY%3D",
+    "file_name": "sar-game-2d-mvp-doc"
+  },
+  "7641145260298799913": {
+    "skill_id": "7641145260298799913",
+    "skill_name": "sar-game-2d-mvp-ui",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1782210787587379156-conv_bd56f2e2-8086-4acb-ab01-dd94fe8a8049.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=EGBbgZiS%2B3KG5byUgvq8yTj8ohk%3D",
+    "file_name": "sar-game-2d-mvp-ui"
+  },
+  "7641145260298898217": {
+    "skill_id": "7641145260298898217",
+    "skill_name": "sar-game-visual-polish",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1779709675750517115-conv_c882b46d-b255-4e22-9be7-f269b1e4cd96.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=OXV7we%2Bxv28tMzDnFJ0gH28HkMo%3D",
+    "file_name": "sar-game-visual-polish"
+  },
+  "7641202832436693798": {
+    "skill_id": "7641202832436693798",
+    "skill_name": "video-understanding",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/douyin_ai_skills/skill_7646701119636245263.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=TUyKHutR6ndzVa8HjQU6T1U07yc%3D",
+    "file_name": "video-understanding"
+  },
+  "7641804020989840168": {
+    "skill_id": "7641804020989840168",
+    "skill_name": "docx",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1779258338741355927-conv_1cb19758-a4eb-47ce-81e2-3b82808b0faf.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=XUKhZYa4Jmhv4h0oM009MKUbQW4%3D",
+    "file_name": "docx"
+  },
+  "7641804020989905704": {
+    "skill_id": "7641804020989905704",
+    "skill_name": "xlsx",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1779262916581600845-conv_098ae155-465c-4111-a059-fab971e97f4d.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=QdxbLxzZ%2FqPq%2FJk9cNkJWRQwKQ8%3D",
+    "file_name": "xlsx"
+  },
+  "7642238604441389850": {
+    "skill_id": "7642238604441389850",
+    "skill_name": "deep-research",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/douyin_ai_skills/skill_7642254050062240521.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=RgYhOO4QNKPhnMv2Yov7eMBVaZ8%3D",
+    "file_name": "deep-research"
+  },
+  "7649006175119264558": {
+    "skill_id": "7649006175119264558",
+    "skill_name": "design-skill",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784705479597321288-conv_d882a0e2-12ff-40ab-aab9-090535822d99.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=fp3JuARAzRAD7GQTTDbDEM5sSuo%3D",
+    "file_name": "design-skill"
+  },
+  "7651561917141207848": {
+    "skill_id": "7651561917141207848",
+    "skill_name": "lark-approval",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784539163517887779-conv_d6f34a54-21c3-4fe6-961d-2b9cde01f7cf.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=og89Iy2PQvLoWqsKT1%2FBQDB%2Bf8c%3D",
+    "file_name": "lark-approval"
+  },
+  "7651561917141240616": {
+    "skill_id": "7651561917141240616",
+    "skill_name": "lark-slides",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784540296063834687-conv_ad924560-0dbd-4d19-8e86-b6e755862e1f.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=xzE%2F2utwWTXZLpZDLtq0I%2FlSZ2s%3D",
+    "file_name": "lark-slides"
+  },
+  "7651561917141273384": {
+    "skill_id": "7651561917141273384",
+    "skill_name": "lark-vc",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784540323617285255-conv_084eedaa-48dd-44dc-adfa-e55f1b55f3b2.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=1NKwpdvfYHj3CM7yIvT6ExIMwEs%3D",
+    "file_name": "lark-vc"
+  },
+  "7651561917141306152": {
+    "skill_id": "7651561917141306152",
+    "skill_name": "lark-workflow-meeting-summary",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784540482337612460-conv_f9bde45f-5b1c-4c8c-9fd0-509fbe9379b5.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=1z8M2GJMvnI9HVG%2Bf548iPVwJe0%3D",
+    "file_name": "lark-workflow-meeting-summary"
+  },
+  "7651573186366098202": {
+    "skill_id": "7651573186366098202",
+    "skill_name": "lark-mail",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1782725365808857342-conv_078100e5-3535-488b-907d-4a2e26f10e9f.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=4h75lDx%2FZ7nHOY6rqw%2FT3e3HKGU%3D",
+    "file_name": "lark-mail"
+  },
+  "7651626682580437795": {
+    "skill_id": "7651626682580437795",
+    "skill_name": "lark-doc",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784539705914806784-conv_8eaadd86-44bd-4735-97d2-8fd06a8a1ce8.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=AQyTgG8VXdGzkph2Ex%2FVPmy8MEk%3D",
+    "file_name": "lark-doc"
+  },
+  "7651626682580470563": {
+    "skill_id": "7651626682580470563",
+    "skill_name": "lark-drive",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784539781873252395-conv_a6bc12af-fe4e-4b91-8859-32f7eb73c3d7.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=FY8prm3WwSZalzP%2F%2B90x9jlfzKI%3D",
+    "file_name": "lark-drive"
+  },
+  "7651626682580503331": {
+    "skill_id": "7651626682580503331",
+    "skill_name": "lark-base",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784539436515012336-conv_d239d929-ab34-43eb-80c6-79437ed6e423.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=A8eONNMVTNHzpWNMitJxasP573k%3D",
+    "file_name": "lark-base"
+  },
+  "7651626682580536099": {
+    "skill_id": "7651626682580536099",
+    "skill_name": "lark-markdown",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784540109711063963-conv_d40aaab5-2d39-42f9-8945-845a31a8d6f5.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=cJIGAKjZKBG0aGYeLZ9K%2BL61byg%3D",
+    "file_name": "lark-markdown"
+  },
+  "7651626682580568867": {
+    "skill_id": "7651626682580568867",
+    "skill_name": "lark-sheets",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784540255686203357-conv_7a77779e-8f44-4322-8e63-33f3268bb017.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=1iNTDfEhuO87uiUhUT4VuDNM9RA%3D",
+    "file_name": "lark-sheets"
+  },
+  "7651626682582846248": {
+    "skill_id": "7651626682582846248",
+    "skill_name": "lark-whiteboard",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784540430915699914-conv_a06478c9-d762-470a-a351-ef93a621f37c.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=aCfAB50WZ0MdC%2BqFK3%2FuDClZDeY%3D",
+    "file_name": "lark-whiteboard"
+  },
+  "7651626682582879016": {
+    "skill_id": "7651626682582879016",
+    "skill_name": "lark-wiki",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784540453480378537-conv_da28cc46-7c15-4e80-ac14-6e06aeadfc17.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=aXYc5En%2FjhIiAwGHozbdc7bpKKg%3D",
+    "file_name": "lark-wiki"
+  },
+  "7651626682582911784": {
+    "skill_id": "7651626682582911784",
+    "skill_name": "lark-workflow-standup-report",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784540504407852529-conv_cd2d9827-e484-45bf-94f3-6e97174ca8e6.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=bFRn3tx2tBTVxgFiuBpQdpiq4AI%3D",
+    "file_name": "lark-workflow-standup-report"
+  },
+  "7651837687971728163": {
+    "skill_id": "7651837687971728163",
+    "skill_name": "lark-im",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1782489903448283097-conv_707be05d-bd32-4306-8a11-024e5d85d2b4.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=6NgaWspoEpTmDm7ZFCaEMgrAEIE%3D",
+    "file_name": "lark-im"
+  },
+  "7651837687971760931": {
+    "skill_id": "7651837687971760931",
+    "skill_name": "lark-calendar",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784539555144107620-conv_a6cbf2e4-49a0-4657-b6c7-97dc9cc385f7.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=oUKAUV%2FDyW4reFTxYxrUoTwhef4%3D",
+    "file_name": "lark-calendar"
+  },
+  "7651837687971793699": {
+    "skill_id": "7651837687971793699",
+    "skill_name": "lark-contact",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784539644522923400-conv_4487a078-64cf-4753-ae8a-e5a5b7b7b46b.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=6VvI7%2F1J%2BtlkCbH8BTMH5mdwE2E%3D",
+    "file_name": "lark-contact"
+  },
+  "7651837687971826467": {
+    "skill_id": "7651837687971826467",
+    "skill_name": "lark-minutes",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784540130622035609-conv_e8afe5ae-e300-49a0-babd-7f6fd9fa0ea1.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=59FQEWH7I4MIc2HktblFlslJz8c%3D",
+    "file_name": "lark-minutes"
+  },
+  "7651837687971859235": {
+    "skill_id": "7651837687971859235",
+    "skill_name": "lark-task",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784540568753043257-conv_bac9599f-97f8-4a14-9122-40b48069d821.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=MxPqNJKX6DhPkEOjCGX8fqzK52c%3D",
+    "file_name": "lark-task"
+  },
+  "7651926032765160230": {
+    "skill_id": "7651926032765160230",
+    "skill_name": "sar-game-asset-manage",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1782965681099487785-conv_1f054414-cc5c-412c-9980-7260741ab963.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=SEzmkcY1f9mcHQ4raOe9g7hMUnM%3D",
+    "file_name": "sar-game-asset-manage"
+  },
+  "7652042040062528266": {
+    "skill_id": "7652042040062528266",
+    "skill_name": "spritesheet-creator",
+    "skill_url": "https://lf6-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1781887396042532970-conv_d95058d5-aec2-48e2-a5d9-fac0087d818b.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=7FaGcPrM7QLF8J40QVOX3QOYW%2BM%3D",
+    "file_name": "spritesheet-creator"
+  },
+  "7654108347821525760": {
+    "skill_id": "7654108347821525760",
+    "skill_name": "ai-platform-llm-skiil",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1783357808084669623-conv_13e2bef2-06c0-4bd4-88d4-a957b405ddd9.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=mEi1xqvwLBmR71eJHCVQL2N1E6Q%3D",
+    "file_name": "ai-platform-llm-skiil"
+  },
+  "7663530250399255296": {
+    "skill_id": "7663530250399255296",
+    "skill_name": "lark-shared",
+    "skill_url": "https://lf3-developer-sign.bytemastatic.com/developer-inner/ai-coding/zip/1784808852829668316-conv_12572e87-68c7-4e2b-9897-ecda8d521ebb.zip?lk3s=58a81089\u0026x-expires=1785027069\u0026x-signature=YLCZYakrGIVrUtlKO6xf9G25lqA%3D",
+    "file_name": "lark-shared"
+  }
+}
