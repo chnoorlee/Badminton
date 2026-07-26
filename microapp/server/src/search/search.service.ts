@@ -214,7 +214,8 @@ export class SearchService {
 
   /** DeepSeek V4 语义扩展：模糊查询词 → 数据库内存在的关键词 */
   private async expandWithLLM(query: string): Promise<string | null> {
-    const key = process.env.DEEPSEEK_API_KEY || 'sk-6214748f839b44369b6a04205a326dc4';
+    const key = process.env.DEEPSEEK_API_KEY?.trim();
+    if (!key) return null;
     const base = process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1';
     const model = process.env.DEEPSEEK_MODEL || 'deepseek-v4-flash';
 

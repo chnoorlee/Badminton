@@ -1,5 +1,7 @@
 
-import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
+import type { PortalRequest } from '../auth/portal-identity';
+import { requestIdentity } from '../auth/portal-identity';
 import { VenueService } from './venue.service';
 
 @Controller('api')

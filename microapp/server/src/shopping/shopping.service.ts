@@ -17,6 +17,12 @@ const LABEL_MAP: Record<string, string> = {
   string: '球线', bag: '球包', accessory: '配件', equipment: '器材',
 };
 
+function sanitize(row: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(row)) out[key] = value ?? null;
+  return out;
+}
+
 const FIELD_LABEL_MAP: Record<string, string> = {
   play_style: '打法定位',
   flex: '中杆硬度',

@@ -2,7 +2,13 @@
 /**
  * 场馆模块 —— 从 feed.db 读取真实场馆、教练、竞赛数据。
  */
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 
 function sanitize(row: Record<string, unknown>): Record<string, unknown> {

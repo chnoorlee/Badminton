@@ -9,6 +9,7 @@ import {
   MessageCircle,
   Newspaper,
   Search,
+  Share2,
   ShoppingBag,
   Trophy,
   UserRound,
@@ -26,7 +27,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Share2 } from 'lucide-taro';
 import { Network } from '@/network';
 
 type PortalIcon = FC<{

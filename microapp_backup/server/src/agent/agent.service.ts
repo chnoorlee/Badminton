@@ -13,7 +13,7 @@ const MINI_APP_ID = 'tt5c392a84c25c526301';
 
 // ── DeepSeek 配置 ──
 const DEEPSEEK_BASE = process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1';
-const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY || 'sk-6214748f839b44369b6a04205a326dc4';
+const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY?.trim();
 const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-v4-flash';
 
 // ── 卡片目录 ──
@@ -171,6 +171,8 @@ export class AgentService {
 
   // ── DeepSeek V4 API 调用 ──
   private async callDeepSeek(query: string): Promise<{ mode: string; cards: string[]; reason: string }> {
+    if (!DEEPSEEK_KEY) throw new Error('DEEPSEEK_API_KEY is not configured');
+
     const catalogBrief = Object.entries(CATALOG).map(([id, c]) => ({ id, type: c.type, keywords: c.keywords }));
 
     const systemPrompt = `你是羽毛球 App 信息流的"卡片决策器"。

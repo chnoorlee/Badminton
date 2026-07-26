@@ -8,8 +8,12 @@
  */
 import { Injectable, Logger } from '@nestjs/common';
 import { CardEntry, CardType, DecideRequest, DecideResponse, FeedbackEvent } from './agent.dto';
+import { DatabaseService } from '../database/database.service';
 
 const MINI_APP_ID = 'tt5c392a84c25c526301';
+const DEEPSEEK_BASE = process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1';
+const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY?.trim();
+const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-v4-flash';
 
 interface CoachingFeedRow {
   id: number;
@@ -381,6 +385,8 @@ export class AgentService {
 
   // ── DeepSeek V4 API 调用 ──
   private async callDeepSeek(query: string): Promise<{ mode: string; cards: string[]; reason: string }> {
+    if (!DEEPSEEK_KEY) throw new Error('DEEPSEEK_API_KEY is not configured');
+
     const catalogBrief = Object.entries(CATALOG).map(([id, c]) => ({ id, type: c.type, keywords: c.keywords }));
 
     const systemPrompt = `你是羽毛球 App 信息流的"卡片决策器"。

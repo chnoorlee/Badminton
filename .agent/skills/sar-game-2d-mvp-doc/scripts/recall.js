@@ -1,6 +1,6 @@
 // BGM 召回脚本 —— 通过向量检索匹配最佳背景音乐
 const DB_NAME = "cn_genui_1778961924__ai_game_bgm";
-const DB_TOKEN = "4815781828edd28fdf96fe1f332527b3" ; 
+const DB_TOKEN = process.env.BYTEREC_DB_TOKEN?.trim();
 const URL_EMBEDDING = "https://byterec.bytedance.net/api/viking_db/raw_embedding";
 const URL_RECALL = "https://byterec.bytedance.net/api/viking_db/recall";
 const FALLBACK_URL = 'https://lf3-static.bytednsdoc.com/obj/eden-cn/aelu-yvahlyj-yhz/ljhwZthlaukjlkulzlp/ljhwZthlaukjlkulzlp/sar-creator-next/game-assets/bgm/7/cx.mp3';
@@ -49,6 +49,7 @@ async function recall(prompt) {
 
 async function main() {
   try {
+    if (!DB_TOKEN) throw new Error('BYTEREC_DB_TOKEN is not configured');
     const promptIdx = process.argv.indexOf('--prompt');
     if (promptIdx === -1 || !process.argv[promptIdx + 1]) throw new Error('缺少 --prompt');
     const prompt = process.argv[promptIdx + 1];
