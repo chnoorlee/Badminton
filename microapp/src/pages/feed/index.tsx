@@ -65,6 +65,7 @@ export default function FeedPage() {
   const [expandedId, setExpandedId] = useState('');
   const [comments, setComments] = useState<Record<string, FeedComment[]>>({});
   const [commentText, setCommentText] = useState('');
+  const [commentSubmitting, setCommentSubmitting] = useState(false);
 
   const expanded = items.find((item) => item.id === expandedId);
 
@@ -142,6 +143,7 @@ export default function FeedPage() {
   };
 
   const loadComments = async (card: FeedCard) => {
+    if (expandedId !== card.id) setCommentText('');
     setExpandedId((current) => current === card.id ? '' : card.id);
     if (comments[card.id]) return;
     try {
@@ -157,7 +159,8 @@ export default function FeedPage() {
 
   const addComment = async (card: FeedCard) => {
     const body = commentText.trim();
-    if (!body) return;
+    if (!body || commentSubmitting) return;
+    setCommentSubmitting(true);
     try {
       await Network.request({
         url: `/api/feed/content/${card.id}/comments`,
@@ -177,11 +180,13 @@ export default function FeedPage() {
       setExpandedId(card.id);
     } catch {
       void Taro.showToast({ title: '评论发送失败', icon: 'none' });
+    } finally {
+      setCommentSubmitting(false);
     }
   };
 
   return (
-    <View className="dark flex h-screen flex-col bg-background text-foreground">
+    <View className="dark sport-page flex h-screen flex-col bg-background text-foreground">
       <View className="flex flex-col gap-3 border-b border-border px-4 pb-3 pt-4">
         <View className="flex items-center justify-between">
           <View>
@@ -255,15 +260,15 @@ export default function FeedPage() {
                 <CardContent className="flex gap-2">
                   <Button size="sm" variant={card.liked ? 'default' : 'secondary'} onClick={() => void interact(card, 'like')}><Text>{card.liked ? '已赞' : '点赞'}</Text></Button>
                   <Button size="sm" variant={card.favorited ? 'default' : 'secondary'} onClick={() => void interact(card, 'favorite')}><Text>{card.favorited ? '已收藏' : '收藏'}</Text></Button>
-                  <Button size="sm" variant="ghost" onClick={() => void loadComments(card)}><Text>评论 {card.commentCount || ''}</Text></Button>
+                  <Button size="sm" variant="ghost" onClick={() => void loadComments(card)}><Text>评论 {card.commentCount}</Text></Button>
                   <Button size="sm" variant="ghost" onClick={() => void Taro.showShareMenu({ withShareTicket: true })}><Text>分享</Text></Button>
                 </CardContent>
 
                 {isExpanded ? (
                   <CardContent className="flex flex-col gap-2 border-t border-border pt-3">
                     <View className="flex gap-2">
-                      <Input value={commentText} onInput={(event) => setCommentText(event.detail.value)} onConfirm={() => void addComment(card)} confirmType="send" placeholder="说说你的看法" className="flex-1" />
-                      <Button size="lg" onClick={() => void addComment(card)}><Text>发送</Text></Button>
+                      <Input value={commentText} onInput={(event) => setCommentText(event.detail.value)} onConfirm={() => void addComment(card)} confirmType="send" placeholder="说说你的看法" disabled={commentSubmitting} className="flex-1" />
+                      <Button size="lg" disabled={!commentText.trim() || commentSubmitting} onClick={() => void addComment(card)}><Text>{commentSubmitting ? '发送中…' : '发送'}</Text></Button>
                     </View>
                     {(comments[card.id] ?? []).map((comment) => (
                       <View key={comment.id} className="rounded-lg bg-muted px-3 py-2">
@@ -276,7 +281,7 @@ export default function FeedPage() {
                 ) : null}
 
                 <CardFooter className="justify-between">
-                  <Button size="sm" variant="ghost" onClick={() => void loadComments(card)}><Text>{isExpanded ? '收起详情' : '展开详情'}</Text></Button>
+                  <Button size="sm" variant="ghost" onClick={() => void loadComments(card)}><Text>{isExpanded ? '收起讨论' : '展开讨论'}</Text></Button>
                   <Button size="sm" onClick={() => void Taro.navigateTo({ url: card.route })}><Text>查看详情 →</Text></Button>
                 </CardFooter>
               </Card>

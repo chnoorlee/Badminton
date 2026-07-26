@@ -34,6 +34,7 @@ type Scope = 'national' | 'local' | 'friends';
 const CATEGORY_LABEL: Record<string, string> = {
   MS: '男单', WS: '女单', MD: '男双', WD: '女双', XD: '混双',
 };
+const PAGE_SIZE = 20;
 
 export default function RankPage() {
   const [tab, setTab] = useState<'amateur' | 'pro'>('amateur');
@@ -42,6 +43,7 @@ export default function RankPage() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [selected, setSelected] = useState<Player | null>(null);
   const [history, setHistory] = useState<EloPoint[]>([]);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const initialId = useRef<number | null>(null);
@@ -77,6 +79,7 @@ export default function RankPage() {
   ) => {
     setLoading(true);
     setError('');
+    setVisibleCount(PAGE_SIZE);
     try {
       const response = await Network.request({
         url: '/api/rank/players',
@@ -117,7 +120,7 @@ export default function RankPage() {
   if (selected) {
     const winRate = selected.match_count ? Math.round(selected.win_count / selected.match_count * 100) : 0;
     return (
-      <View className="dark min-h-screen bg-background px-4 py-4 text-foreground">
+      <View className="dark sport-page min-h-screen bg-background px-4 py-4 text-foreground">
         <Button variant="ghost" size="sm" onClick={() => setSelected(null)}><Text>← 返回排行榜</Text></Button>
         <Card className="mt-3">
           <CardHeader>
@@ -154,9 +157,9 @@ export default function RankPage() {
                 const height = 35 + ((point.elo_after - minElo) / spread) * 65;
                 return (
                   <View key={point.id} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                    <Text className={`text-[10px] ${point.delta >= 0 ? 'text-primary' : 'text-destructive'}`}>{point.delta >= 0 ? '+' : ''}{point.delta}</Text>
+                    <Text className={`text-xs ${point.delta >= 0 ? 'text-primary' : 'text-destructive'}`}>{point.delta >= 0 ? '+' : ''}{point.delta}</Text>
                     <View className="w-full rounded-t bg-primary" style={{ height: `${height}%` }} />
-                    <Text className="text-[10px] text-muted-foreground">{point.elo_after}</Text>
+                    <Text className="text-xs text-muted-foreground">{point.elo_after}</Text>
                   </View>
                 );
               })}
@@ -171,7 +174,7 @@ export default function RankPage() {
   }
 
   return (
-    <View className="dark min-h-screen bg-background px-4 py-4 text-foreground">
+    <View className="dark sport-page min-h-screen bg-background px-4 py-4 text-foreground">
       <View className="flex items-end justify-between">
         <View><Text className="block text-xl font-black">天梯榜</Text><Text className="mt-0.5 block text-xs text-muted-foreground">业余 Elo 与职业 BWF 双轨排名</Text></View>
         <Badge variant="secondary">数据榜</Badge>
@@ -192,13 +195,13 @@ export default function RankPage() {
       </ScrollView>
 
       <View className="mt-4 flex flex-col gap-2">
-        {players.map((player, index) => (
+        {players.slice(0, visibleCount).map((player, index) => (
           <Card key={player.id} size="sm" onClick={() => void openPlayer(player)} hoverClass="scale-[0.99] opacity-90">
             <CardHeader>
               <View className="flex items-center gap-3">
                 <Text className={`w-8 text-center text-lg font-black ${index < 3 ? 'text-primary' : 'text-muted-foreground'}`}>#{index + 1}</Text>
                 <View className="min-w-0 flex-1"><CardTitle className="font-bold">{player.name}</CardTitle><CardDescription className="mt-0.5 truncate text-xs">{player.country || player.play_style} · {player.match_count}场 {player.win_count}胜</CardDescription></View>
-                <View className="items-end"><Text className="block text-lg font-black text-primary">{tab === 'pro' ? `#${player.bwf_rank || '-'}` : player.elo}</Text><Text className="block text-[10px] text-muted-foreground">{tab === 'pro' ? 'BWF' : 'Elo'}</Text></View>
+                <View className="items-end"><Text className="block text-lg font-black text-primary">{tab === 'pro' ? `#${player.bwf_rank || '-'}` : player.elo}</Text><Text className="block text-xs text-muted-foreground">{tab === 'pro' ? 'BWF' : 'Elo'}</Text></View>
               </View>
             </CardHeader>
           </Card>
@@ -206,6 +209,7 @@ export default function RankPage() {
         {loading ? <><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /></> : null}
         {!loading && error ? <Card><CardHeader><CardTitle>排行榜加载失败</CardTitle><CardDescription>{error}</CardDescription><Button className="mt-2" onClick={() => void load()}><Text>重新加载</Text></Button></CardHeader></Card> : null}
         {!loading && !error && !players.length ? <Card><CardHeader><CardTitle>暂无排名</CardTitle><CardDescription>该分类暂时没有可展示的数据。</CardDescription></CardHeader></Card> : null}
+        {!loading && !error && players.length ? <View className="flex flex-col items-center gap-2 py-3"><Text className="text-xs text-muted-foreground">已显示 {Math.min(visibleCount, players.length)} / {players.length}</Text>{visibleCount < players.length ? <Button variant="outline" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}><Text>加载更多排名</Text></Button> : null}</View> : null}
       </View>
     </View>
   );

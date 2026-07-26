@@ -64,7 +64,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "rounded-lg bg-muted",
+        default: "rounded-xl bg-muted/90",
         line: "gap-1 rounded-none bg-transparent",
       },
     },
@@ -87,7 +87,7 @@ function TabsList({
         data-slot="tabs-list"
         className={cn(
           tabsListVariants({ variant }),
-          tabs.orientation === "horizontal" && "h-8",
+          tabs.orientation === "horizontal" && "h-10",
           tabs.orientation === "vertical" && "h-fit flex-col",
           className
         )}
@@ -117,13 +117,13 @@ function TabsTrigger({
       data-slot="tabs-trigger"
       aria-disabled={disabled || undefined}
       className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-[calc(100%-2px)] flex-1 items-center justify-center gap-1.5 rounded-lg border border-transparent px-3 py-1 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-all hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         ctx.orientation === "vertical" && "w-full justify-start",
         list.variant === "line" && "bg-transparent",
         hasInlineStartIcon && "pl-1",
         hasInlineEndIcon && "pr-1",
         isActive &&
-          "bg-background text-foreground dark:border-input dark:bg-input/30 dark:text-foreground",
+          "border-border bg-card text-foreground",
         list.variant === "default" && isActive && "shadow-sm",
         list.variant === "line" &&
           isActive &&

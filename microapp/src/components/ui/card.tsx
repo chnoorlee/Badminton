@@ -29,8 +29,8 @@ function Card({
         data-slot="card"
         data-size={size}
         className={cn(
-          "group/card flex flex-col overflow-hidden rounded-xl bg-card text-sm text-card-foreground ring-1 ring-foreground/10 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
-          size === "sm" ? "gap-3 py-3" : "gap-4 py-4",
+          "group/card flex flex-col overflow-hidden rounded-2xl bg-card/95 text-sm text-card-foreground shadow-[0_16px_40px_rgba(0,0,0,0.16)] ring-1 ring-border has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-2xl *:[img:last-child]:rounded-b-2xl",
+          size === "sm" ? "gap-3 py-3.5" : "gap-4 py-5",
           hasFooter && "pb-0",
           className
         )}
@@ -56,7 +56,7 @@ function CardHeader({ className, children, ...props }: ViewProps) {
     <View
       data-slot="card-header"
       className={cn(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl",
+        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-2xl",
         size === "sm" ? "px-3" : "px-4",
         hasAction && "grid-cols-[1fr_auto]",
         hasDescription && "grid-rows-[auto_auto]",
@@ -76,7 +76,7 @@ function CardTitle({ className, ...props }: ViewProps) {
     <View
       data-slot="card-title"
       className={cn(
-        "font-heading text-base leading-snug font-medium",
+        "font-heading text-base leading-snug font-semibold tracking-tight",
         size === "sm" && "text-sm",
         className
       )}
@@ -125,7 +125,7 @@ function CardFooter({ className, ...props }: ViewProps) {
     <View
       data-slot="card-footer"
       className={cn(
-        "flex items-center rounded-b-xl border-t bg-muted/50",
+        "flex items-center rounded-b-2xl border-t bg-muted/50",
         size === "sm" ? "p-3" : "p-4",
         className
       )}

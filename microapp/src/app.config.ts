@@ -7,6 +7,9 @@ export default defineAppConfig({
     'pages/profile/index',        // 个人中心 / 抖音登录
     'pages/feed/index',           // 羽球新闻
     'pages/venue/index',          // 场馆约球
+    'pages/matchmaking/index',    // 附近球友 / 球龄匹配
+    'pages/community/index',      // 论坛 / 社区互通
+    'pages/chat/index',           // 球友私聊
     'pages/shop/index',           // 装备选购
     'pages/tournament/index',     // 羽坛赛事
     'pages/coaching/index',       // 技术教学

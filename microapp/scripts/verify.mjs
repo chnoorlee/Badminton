@@ -6,7 +6,7 @@
  *   1) static  (并行，错误汇总后一起抛出)
  *      - pnpm lint
  *      - pnpm build
- *      - pnpm init-mysql-db
+ *      - pnpm init-mysql-db（仅配置 MYSQL_ADDRESS 时）
  *      - feed schema
  *   2) dynamic (串行)
  *      - 端口检查（失败则重启 pnpm dev 一次后再查）
@@ -213,12 +213,12 @@ const runFeedSchemaTask = async () => {
 };
 
 /**
- * 静态阶段：lint | build | init-db | feed-schema 并行。
+ * 静态阶段：lint | build | 可选 init-db | feed-schema 并行。
  * lint 始终打印输出；其余成功只打一行状态（不刷 build/init-mysql-db 全文），
  * 失败才打完整输出并汇总退出。
  */
 const runStaticPhase = async () => {
-  logPhase("static (parallel: lint | build | init-db | feed schema)");
+  logPhase("static (parallel: lint | build | optional init-db | feed schema)");
 
   /** @type {Array<{ name: string, run: () => Promise<{ name: string, command: string, code: number, output: string }> }>} */
   const tasks = [
@@ -230,15 +230,21 @@ const runStaticPhase = async () => {
       name: "build",
       run: () => runCaptured("build", "pnpm build"),
     },
-    {
+  ];
+
+  if (process.env.MYSQL_ADDRESS?.trim()) {
+    tasks.push({
       name: "init-db",
       run: () => runCaptured("init-db", "pnpm init-mysql-db"),
-    },
-    {
-      name: "feed-schema",
-      run: () => runFeedSchemaTask(),
-    },
-  ];
+    });
+  } else {
+    console.log("[verify] MYSQL_ADDRESS is not configured; skipping external MySQL initialization.");
+  }
+
+  tasks.push({
+    name: "feed-schema",
+    run: () => runFeedSchemaTask(),
+  });
 
   console.log(
     `[verify] Starting ${tasks.length} static tasks in parallel: ${tasks

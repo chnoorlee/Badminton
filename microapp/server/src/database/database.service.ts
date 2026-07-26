@@ -3,6 +3,18 @@ import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
 import Database from 'better-sqlite3';
 import * as path from 'path';
 
+export const migrateCommunityPostSeedSchema = (database: Database.Database) => {
+  const columns = database.pragma('table_info(community_post)') as Array<{ name: string }>;
+  if (!columns.some((column) => column.name === 'seed_key')) {
+    database.exec('ALTER TABLE community_post ADD COLUMN seed_key TEXT');
+  }
+  database.exec(`
+    DROP INDEX IF EXISTS idx_community_post_seed;
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_community_post_seed_key
+      ON community_post(seed_key) WHERE seed_key IS NOT NULL;
+  `);
+};
+
 @Injectable()
 export class DatabaseService implements OnModuleInit {
   private readonly logger = new Logger(DatabaseService.name);
@@ -53,7 +65,65 @@ export class DatabaseService implements OnModuleInit {
         updated_ts REAL NOT NULL,
         PRIMARY KEY (user_id, step_key)
       );
+      CREATE TABLE IF NOT EXISTS community_post (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        author_id TEXT NOT NULL,
+        author_name TEXT NOT NULL,
+        douyin_id TEXT NOT NULL DEFAULT '',
+        section TEXT NOT NULL,
+        content_type TEXT NOT NULL,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        cover_url TEXT,
+        media_url TEXT,
+        level TEXT NOT NULL DEFAULT '全部水平',
+        tags TEXT NOT NULL DEFAULT '',
+        source_route TEXT NOT NULL DEFAULT '/pages/community/index',
+        reward_points INTEGER NOT NULL DEFAULT 10,
+        like_count INTEGER NOT NULL DEFAULT 0,
+        comment_count INTEGER NOT NULL DEFAULT 0,
+        created_ts REAL NOT NULL,
+        seed_key TEXT
+      );
+      CREATE INDEX IF NOT EXISTS idx_community_post_section
+        ON community_post(section, created_ts DESC);
+      CREATE TABLE IF NOT EXISTS community_comment (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        post_id INTEGER NOT NULL,
+        user_id TEXT NOT NULL,
+        author_name TEXT NOT NULL,
+        body TEXT NOT NULL,
+        created_ts REAL NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_community_comment_post
+        ON community_comment(post_id, created_ts ASC);
+      CREATE INDEX IF NOT EXISTS idx_community_comment_post_id
+        ON community_comment(post_id, id DESC);
+      CREATE TABLE IF NOT EXISTS community_message (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        sender_id TEXT NOT NULL,
+        recipient_id TEXT NOT NULL,
+        body TEXT NOT NULL,
+        created_ts REAL NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_community_message_pair
+        ON community_message(sender_id, recipient_id, created_ts ASC);
+      CREATE INDEX IF NOT EXISTS idx_community_message_pair_id
+        ON community_message(sender_id, recipient_id, id DESC);
+      CREATE TABLE IF NOT EXISTS equipment_review (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category TEXT NOT NULL,
+        product_id INTEGER NOT NULL,
+        user_id TEXT NOT NULL,
+        author_name TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        body TEXT NOT NULL,
+        created_ts REAL NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_equipment_review_product
+        ON equipment_review(category, product_id, created_ts DESC);
     `);
+    migrateCommunityPostSeedSchema(this.dbFeed);
 
     this.dbBadminton.exec(`
       CREATE TABLE IF NOT EXISTS court_booking (
@@ -121,7 +191,138 @@ export class DatabaseService implements OnModuleInit {
         detail TEXT NOT NULL DEFAULT '',
         updated_ts REAL NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS match_profile (
+        user_id TEXT PRIMARY KEY,
+        nickname TEXT NOT NULL,
+        badminton_years REAL NOT NULL DEFAULT 0,
+        level TEXT NOT NULL DEFAULT '新手',
+        distance_km REAL NOT NULL DEFAULT 0,
+        avatar_text TEXT NOT NULL DEFAULT '羽',
+        douyin_id TEXT NOT NULL DEFAULT '',
+        available INTEGER NOT NULL DEFAULT 1,
+        updated_ts REAL NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS match_room (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        owner_id TEXT NOT NULL,
+        venue_id INTEGER NOT NULL,
+        capacity INTEGER NOT NULL,
+        level TEXT NOT NULL,
+        min_years REAL NOT NULL DEFAULT 0,
+        max_years REAL NOT NULL DEFAULT 99,
+        status TEXT NOT NULL DEFAULT '招募中',
+        created_ts REAL NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS match_room_member (
+        room_id INTEGER NOT NULL,
+        user_id TEXT NOT NULL,
+        side TEXT NOT NULL,
+        seat INTEGER NOT NULL,
+        joined_ts REAL NOT NULL,
+        PRIMARY KEY (room_id, user_id)
+      );
+      CREATE TABLE IF NOT EXISTS match_invite (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        sender_id TEXT NOT NULL,
+        recipient_id TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT '已发送',
+        created_ts REAL NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS court_presence (
+        id INTEGER PRIMARY KEY,
+        venue_id INTEGER NOT NULL,
+        court_no INTEGER NOT NULL,
+        play_mode TEXT NOT NULL,
+        side TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        user_name TEXT NOT NULL,
+        badminton_years REAL NOT NULL DEFAULT 0
+      );
     `);
+
+    const now = Date.now() / 1000;
+    const communitySeeds = [
+      ['coach-lin', '林教练', 'lin-coach88', '技术教学', 'video', '高远球总打不到底线？先检查这三个发力顺序', '转髋、引拍、击球点缺一不可。先做无球慢动作，再逐渐加速。', '', 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', '初级', '高远球,发力,基础动作', '/pages/coaching/index', 56, 12],
+      ['sugar', '阿糖', 'sugar-badminton', '训练笔记', 'note', '第一次把反手过渡球练顺了，我用的是四步法', '不要一上来追求速度：先侧身、架拍、拇指顶住、击球后回中。', '', '', '入门', '反手,过渡球,训练复盘', '/pages/coaching/index', 34, 8],
+      ['gear-lab', '羽球器材实验室', 'gear-lab', '装备评价', 'article', '同一支进攻拍，26 磅与 28 磅的真实差别', '我们只比较容错、出球速度和手臂负担，不把价格当性能。', '', '', '中级', '球拍,球线,磅数', '/pages/shop/index', 89, 21],
+      ['match-cut', '今日比赛切片', 'match-cut', '赛事讨论', 'video', '决胜局连续六拍防守反击，转折点在回中节奏', '看完比分更要看回合：这段最值得复盘的是防守后的第一步。', '', 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4', '进阶', '比赛切片,防守,回中', '/pages/tournament/index', 112, 37],
+      ['court-scout', '球馆侦察员', 'court-scout', '场馆评价', 'note', '下班后去这家馆，19:30 前空场更多', '地胶防滑和灯光都不错；本文为球友体验记录，不代表平台商业推荐。', '', '', '全部水平', '场馆,灯光,地胶', '/pages/venue/index', 28, 6],
+      ['xiaoyu', '小宇练球记', 'xiaoyu-smash', '随笔吹水', 'note', '输球后我只复盘三件事', '主动失误、接发选择和体能分配。把情绪留在场上，把问题带回训练。', '', '', '中级', '复盘,心态,训练', '/pages/community/index', 47, 15],
+      ['coach-zhou', '周教练', 'zhou-footwork', '技术教学', 'article', '双打轮转不是背站位：看懂谁在创造进攻', '前封后攻只是结果，真正的判断来自出球质量和搭档重心。', '', '', '高级', '双打,轮转,战术意识', '/pages/coaching/index', 76, 19],
+      ['stringer', '认真穿线的老陈', 'chen-stringer', '商家评价', 'note', '怎样判断穿线师有没有认真做拍框保护', '看护线管、拉线顺序和打结位置；只陈述可观察事实，不做无依据排名。', '', '', '全部水平', '穿线,商家,客观评价', '/pages/community/index', 63, 14],
+    ] as const;
+    for (const [seedIndex, seed] of communitySeeds.entries()) {
+      const seedKey = `community-seed-${seedIndex + 1}`;
+      this.dbFeed.prepare(
+        `UPDATE community_post SET seed_key = ?
+         WHERE id = (
+           SELECT id FROM community_post
+           WHERE author_id = ? AND title = ?
+           ORDER BY id ASC LIMIT 1
+         ) AND seed_key IS NULL`,
+      ).run(seedKey, seed[0], seed[5]);
+      this.dbFeed.prepare(
+        `INSERT OR IGNORE INTO community_post(
+          author_id, author_name, douyin_id, section, content_type, title, body,
+          cover_url, media_url, level, tags, source_route, like_count, comment_count, created_ts, seed_key
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(...seed, now - seedIndex * 3600, seedKey);
+    }
+
+    const profileSeeds = [
+      ['local-user', '羽球用户', 1.5, '中级', 0, '羽', ''],
+      ['player-xiaoyu', '小宇', 2.0, '中级', 0.6, '宇', 'xiaoyu-smash'],
+      ['player-anan', '安安', 0.5, '新手', 1.1, '安', 'anan-badminton'],
+      ['player-laochen', '老陈', 6.0, '高级', 1.8, '陈', 'chen-stringer'],
+      ['player-momo', '沫沫', 3.0, '中级', 2.4, '沫', 'momo-court'],
+      ['player-afei', '阿飞', 8.0, '高级', 3.2, '飞', 'afei-77'],
+    ] as const;
+    for (const profile of profileSeeds) {
+      this.dbBadminton.prepare(
+        `INSERT OR IGNORE INTO match_profile(
+          user_id, nickname, badminton_years, level, distance_km, avatar_text, douyin_id, updated_ts
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(...profile, now);
+    }
+
+    const presenceSeeds = [
+      [1, 1, 1, '双打', 'A', 1, '小宇', 2.0],
+      [2, 1, 1, '双打', 'A', 2, '沫沫', 3.0],
+      [3, 1, 1, '双打', 'B', 1, '老陈', 6.0],
+      [4, 1, 1, '双打', 'B', 2, '阿飞', 8.0],
+      [5, 1, 2, '单打', 'A', 1, '安安', 0.5],
+      [6, 1, 2, '单打', 'B', 1, '周教练', 9.0],
+    ] as const;
+    for (const presence of presenceSeeds) {
+      this.dbBadminton.prepare(
+        `INSERT OR IGNORE INTO court_presence(
+          id, venue_id, court_no, play_mode, side, position, user_name, badminton_years
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(...presence);
+    }
+
+    this.dbBadminton.prepare(
+      `INSERT OR IGNORE INTO match_room(
+        id, owner_id, venue_id, capacity, level, min_years, max_years, status, created_ts
+      ) VALUES (1001, 'player-xiaoyu', 1, 4, '中级', 1, 4, '招募中', ?)`,
+    ).run(now - 900);
+    this.dbBadminton.prepare(
+      `INSERT OR IGNORE INTO match_room_member(room_id, user_id, side, seat, joined_ts)
+       VALUES (1001, 'player-xiaoyu', 'A', 1, ?)`,
+    ).run(now - 900);
+    this.dbBadminton.prepare(
+      `INSERT OR IGNORE INTO match_room_member(room_id, user_id, side, seat, joined_ts)
+       VALUES (1001, 'player-momo', 'A', 2, ?)`,
+    ).run(now - 600);
+    this.dbBadminton.prepare(
+      `INSERT OR IGNORE INTO match_room(
+        id, owner_id, venue_id, capacity, level, min_years, max_years, status, created_ts
+      ) VALUES (1002, 'player-anan', 1, 2, '新手', 0, 2, '招募中', ?)`,
+    ).run(now - 300);
+    this.dbBadminton.prepare(
+      `INSERT OR IGNORE INTO match_room_member(room_id, user_id, side, seat, joined_ts)
+       VALUES (1002, 'player-anan', 'A', 1, ?)`,
+    ).run(now - 300);
 
     if (process.env.NODE_ENV !== 'production') {
       this.dbBadminton.prepare(

@@ -15,9 +15,10 @@ import { SearchModule } from './search/search.module';
 import { AuthModule } from './auth/auth.module';
 import { IdentityMiddleware } from './auth/identity.middleware';
 import { OperationsModule } from './operations/operations.module';
+import { CommunityModule } from './community/community.module';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, OperationsModule, CardDataModule, AgentModule, VenueModule, ShoppingModule, TournamentModule, CoachingModule, RankModule, SearchModule],
+  imports: [DatabaseModule, AuthModule, OperationsModule, CardDataModule, AgentModule, VenueModule, ShoppingModule, TournamentModule, CoachingModule, RankModule, SearchModule, CommunityModule],
   controllers: [AppController, HealthController],
   providers: [AppService],
 })

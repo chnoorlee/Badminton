@@ -15,4 +15,6 @@ export class TournamentController {
   @Get('tournament/entries') @HttpCode(200) entries(@Query('tid') tid: number, @Query('type') type?: number) { return this.svc.listEntries(tid, type); }
   @Get('tournament/reminders') @HttpCode(200) reminders(@Req() request: PortalRequest) { return this.svc.reminders(requestIdentity(request).userId); }
   @Post('tournament/event/:tid/reminder') @HttpCode(200) reminder(@Req() request: PortalRequest, @Param('tid') tid: number) { return this.svc.setReminder(tid, requestIdentity(request).userId); }
+  @Get('tournament/players') @HttpCode(200) players(@Query('query') query?: string) { return this.svc.listPlayers(query); }
+  @Get('tournament/player/:name') @HttpCode(200) player(@Param('name') name: string) { return this.svc.playerDetail(name); }
 }

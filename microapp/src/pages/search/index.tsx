@@ -10,7 +10,7 @@ import { Network } from '@/network';
 
 interface SearchItem {
   id: string;
-  kind: 'venue' | 'event' | 'product' | 'player' | 'coaching';
+  kind: 'venue' | 'event' | 'product' | 'player' | 'coaching' | 'community';
   title: string;
   subtitle: string;
   badge: string;
@@ -30,6 +30,7 @@ const KIND_ICON: Record<SearchItem['kind'], string> = {
   product: '🎒',
   player: '🏆',
   coaching: '🎓',
+  community: '💬',
 };
 
 export default function SearchPage() {
@@ -67,7 +68,7 @@ export default function SearchPage() {
   };
 
   return (
-    <View className="dark min-h-screen bg-background px-4 py-4 text-foreground">
+    <View className="dark sport-page min-h-screen bg-background px-4 py-4 text-foreground">
       <View className="flex gap-2">
         <Input
           value={query}

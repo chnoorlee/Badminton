@@ -111,6 +111,69 @@ export class VenueController {
   @HttpCode(200)
   joinSession(@Param('id') id: number) { return this.venueService.joinSession(id); }
 
+  @Get('venue/live-courts')
+  @HttpCode(200)
+  liveCourts(@Query('venue_id') venueId?: number) {
+    return this.venueService.liveCourts(Number(venueId) || 1);
+  }
+
+  @Get('venue/matchmaking/profile')
+  @HttpCode(200)
+  matchProfile(@Req() request: PortalRequest) {
+    return this.venueService.matchProfile(requestIdentity(request).userId);
+  }
+
+  @Post('venue/matchmaking/profile')
+  @HttpCode(200)
+  updateMatchProfile(
+    @Req() request: PortalRequest,
+    @Body() body: { nickname?: string; badminton_years?: number; level?: string },
+  ) {
+    return this.venueService.updateMatchProfile(requestIdentity(request).userId, body);
+  }
+
+  @Get('venue/matchmaking/nearby')
+  @HttpCode(200)
+  nearbyPlayers(@Req() request: PortalRequest) {
+    return this.venueService.nearbyPlayers(requestIdentity(request).userId);
+  }
+
+  @Get('venue/matchmaking/rooms')
+  @HttpCode(200)
+  matchRooms(@Query('venue_id') venueId?: number) {
+    return this.venueService.matchRooms(venueId ? Number(venueId) : undefined);
+  }
+
+  @Post('venue/matchmaking/rooms')
+  @HttpCode(201)
+  createMatchRoom(
+    @Req() request: PortalRequest,
+    @Body() body: { venue_id?: number; capacity?: number; level?: string },
+  ) {
+    return this.venueService.createMatchRoom(requestIdentity(request).userId, body);
+  }
+
+  @Post('venue/matchmaking/rooms/:id/join')
+  @HttpCode(200)
+  joinMatchRoom(@Req() request: PortalRequest, @Param('id') id: number) {
+    return this.venueService.joinMatchRoom(Number(id), requestIdentity(request).userId);
+  }
+
+  @Post('venue/matchmaking/auto')
+  @HttpCode(200)
+  autoMatch(
+    @Req() request: PortalRequest,
+    @Body() body: { venue_id?: number; capacity?: number; level?: string },
+  ) {
+    return this.venueService.autoMatch(requestIdentity(request).userId, body);
+  }
+
+  @Post('venue/matchmaking/invite/:recipientId')
+  @HttpCode(201)
+  invitePlayer(@Req() request: PortalRequest, @Param('recipientId') recipientId: string) {
+    return this.venueService.invitePlayer(requestIdentity(request).userId, recipientId);
+  }
+
   @Get('venue/admin/bookings')
   @HttpCode(200)
   @UseGuards(MerchantGuard)

@@ -606,6 +606,12 @@ export default defineConfig(async (merge) => {
         chunkFilename: "css/[name].[chunkhash].css",
       },
       postcss: {
+        pxtransform: {
+          enable: true,
+          config: {
+            selectorBlackList: ['html', 'sport-page', 'sport-bottom-nav'],
+          },
+        },
         autoprefixer: {
           enable: true,
           config: {},

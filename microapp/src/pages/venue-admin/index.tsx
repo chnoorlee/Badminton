@@ -78,7 +78,7 @@ export default function VenueAdmin() {
       setVenue(venueData);
       setPrice(String(venueData?.price_per_hour ?? ''));
       setFloor((floorRes as { data: CourtUnit[] }).data ?? []);
-      setSummary((summaryRes as { data: Summary }).data ?? summary);
+      setSummary((current) => (summaryRes as { data: Summary }).data ?? current);
       setBookings((bookingRes as { data: Booking[] }).data ?? []);
       setCoaches(coachData);
       setCoachId((current) => current || coachData[0]?.id || 0);
@@ -136,7 +136,7 @@ export default function VenueAdmin() {
   };
 
   return (
-    <View className="dark min-h-screen bg-background px-4 pb-8 pt-4 text-foreground">
+    <View className="dark sport-page min-h-screen bg-background px-4 pb-8 pt-4 text-foreground">
       <View className="mb-4 flex items-start justify-between">
         <View>
           <Text className="block text-xl font-black">{venue?.name ?? '场馆管理台'}</Text>
@@ -167,7 +167,7 @@ export default function VenueAdmin() {
               ['今日订单', summary.booked, 'text-amber-500'], ['营收', `¥${summary.revenue}`, 'text-emerald-400'],
             ].map(([label, value, color]) => (
               <Card key={String(label)} size="sm"><CardContent className="flex flex-col items-center p-2">
-                <Text className={`text-lg font-black ${color}`}>{value}</Text><Text className="text-[10px] text-muted-foreground">{label}</Text>
+                <Text className={`text-lg font-black ${color}`}>{value}</Text><Text className="text-xs text-muted-foreground">{label}</Text>
               </CardContent></Card>
             ))}
           </View>

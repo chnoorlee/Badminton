@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3540" height="1120" viewBox="0 0 3540 1120">
+  <defs>
+    <linearGradient id="board" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#06110D"/>
+      <stop offset="1" stop-color="#0B1712"/>
+    </linearGradient>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#C8FF62"/>
+      <stop offset="1" stop-color="#92DF35"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#75C8FF"/>
+      <stop offset="1" stop-color="#3C8FFF"/>
+    </linearGradient>
+    <linearGradient id="court" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#1D7251"/>
+      <stop offset="1" stop-color="#12513B"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.32"/>
+    </filter>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <clipPath id="p1"><rect x="500" y="180" width="390" height="844" rx="44"/></clipPath>
+    <clipPath id="p2"><rect x="930" y="180" width="390" height="844" rx="44"/></clipPath>
+    <clipPath id="p3"><rect x="1360" y="180" width="390" height="844" rx="44"/></clipPath>
+    <clipPath id="p4"><rect x="1790" y="180" width="390" height="844" rx="44"/></clipPath>
+    <clipPath id="p5"><rect x="2220" y="180" width="390" height="844" rx="44"/></clipPath>
+    <clipPath id="p6"><rect x="2650" y="180" width="390" height="844" rx="44"/></clipPath>
+    <clipPath id="p7"><rect x="3080" y="180" width="390" height="844" rx="44"/></clipPath>
+    <style>
+      .title{font:700 34px 'Inter','PingFang SC','Microsoft YaHei',sans-serif;fill:#F5FBF7;letter-spacing:-1px}
+      .subtitle{font:500 15px 'Inter','PingFang SC','Microsoft YaHei',sans-serif;fill:#9EB3A7}
+      .screen-title{font:800 25px 'Inter','PingFang SC','Microsoft YaHei',sans-serif;fill:#F7FCF9;letter-spacing:-.5px}
+      .h2{font:700 16px 'Inter','PingFang SC','Microsoft YaHei',sans-serif;fill:#F7FCF9}
+      .body{font:500 13px 'Inter','PingFang SC','Microsoft YaHei',sans-serif;fill:#C4D2CA}
+      .caption{font:500 11px 'Inter','PingFang SC','Microsoft YaHei',sans-serif;fill:#8EA197}
+      .label{font:700 11px 'Inter','PingFang SC','Microsoft YaHei',sans-serif;fill:#07110D;letter-spacing:.4px}
+      .lime{fill:#B9F44A}.white{fill:#F7FCF9}.muted{fill:#8EA197}.coral{fill:#FF7B5C}.sky{fill:#64B5FF}
+      .surface{fill:#0F1E18;stroke:#FFFFFF;stroke-opacity:.08}
+      .surface2{fill:#14271F;stroke:#FFFFFF;stroke-opacity:.08}
+      .phone{fill:#08140F;stroke:#FFFFFF;stroke-opacity:.14;stroke-width:2}
+      .pill{fill:#172B22}.line{stroke:#EAFBF0;stroke-opacity:.16}.courtline{stroke:#E8FFF2;stroke-opacity:.82;stroke-width:2}
+    </style>
+  </defs>
+
+  <rect width="3540" height="1120" fill="url(#board)"/>
+  <circle cx="420" cy="30" r="260" fill="#B9F44A" opacity=".05" filter="url(#glow)"/>
+  <text x="50" y="68" class="title">羽球门户 · UI 重构 V2</text>
+  <text x="50" y="98" class="subtitle">FIRST PRINCIPLES / 场地 · 对手 · 技术 · 装备 / 390 × 844 / Figma design baseline</text>
+
+  <!-- Design system -->
+  <g transform="translate(50 150)">
+    <rect width="410" height="874" rx="32" fill="#0C1A14" stroke="#FFFFFF" stroke-opacity=".1"/>
+    <text x="28" y="48" class="screen-title">Design system</text>
+    <text x="28" y="73" class="caption">夜场球馆 / court after dark</text>
+    <text x="28" y="115" class="h2">核心色彩</text>
+    <g transform="translate(28 136)">
+      <rect width="78" height="78" rx="18" fill="#B9F44A"/><text x="10" y="99" class="caption">羽球绿</text>
+      <rect x="92" width="78" height="78" rx="18" fill="#64B5FF"/><text x="102" y="99" class="caption">信息蓝</text>
+      <rect x="184" width="78" height="78" rx="18" fill="#FF7B5C"/><text x="194" y="99" class="caption">直播橙</text>
+      <rect x="276" width="78" height="78" rx="18" fill="#14271F" stroke="#FFFFFF" stroke-opacity=".12"/><text x="286" y="99" class="caption">场地面</text>
+    </g>
+    <text x="28" y="275" class="h2">字体层级</text>
+    <text x="28" y="320" style="font:800 30px Inter,'PingFang SC',sans-serif;fill:#F7FCF9">今晚开打</text>
+    <text x="28" y="355" style="font:700 20px Inter,'PingFang SC',sans-serif;fill:#F7FCF9">附近 12 片场可约</text>
+    <text x="28" y="385" class="body">正文 14 / 20 · 一屏一个核心任务</text>
+    <text x="28" y="409" class="caption">辅助信息 12 / 18 · 弱化但保持可读</text>
+    <text x="28" y="455" class="h2">交互组件</text>
+    <rect x="28" y="477" width="170" height="48" rx="15" fill="url(#hero)"/>
+    <text x="63" y="507" class="label" style="font-size:14px">立即约场  →</text>
+    <rect x="210" y="477" width="158" height="48" rx="15" class="surface2"/>
+    <text x="247" y="507" class="body">查看详情</text>
+    <rect x="28" y="543" width="98" height="30" rx="15" fill="#B9F44A" fill-opacity=".16" stroke="#B9F44A" stroke-opacity=".36"/>
+    <text x="49" y="563" style="font:700 11px Inter,'PingFang SC',sans-serif;fill:#C8FF62">可立即预订</text>
+    <rect x="136" y="543" width="76" height="30" rx="15" fill="#FF7B5C" fill-opacity=".16"/>
+    <text x="156" y="563" style="font:700 11px Inter,'PingFang SC',sans-serif;fill:#FF9A83">LIVE</text>
+    <rect x="222" y="543" width="90" height="30" rx="15" fill="#64B5FF" fill-opacity=".15"/>
+    <text x="241" y="563" style="font:700 11px Inter,'PingFang SC',sans-serif;fill:#8BCBFF">2.4 km</text>
+    <text x="28" y="620" class="h2">卡片规则</text>
+    <rect x="28" y="640" width="340" height="145" rx="22" class="surface"/>
+    <circle cx="63" cy="680" r="18" fill="#B9F44A" fill-opacity=".15"/>
+    <path d="M55 681h16M63 673v16" stroke="#B9F44A" stroke-width="2" stroke-linecap="round"/>
+    <text x="92" y="678" class="h2">任务先于信息</text>
+    <text x="92" y="701" class="caption">每张卡只保留一个主操作</text>
+    <line x1="48" y1="724" x2="348" y2="724" class="line"/>
+    <text x="48" y="754" class="body">20–24 圆角 · 44px 点击区 · 12–16 间距</text>
+    <text x="28" y="831" class="caption">Tokens: court-950 / shuttle-400 / live-400 / info-400</text>
+  </g>
+
+  <!-- labels -->
+  <text x="500" y="153" class="h2">01 首页 / 今晚开打</text>
+  <text x="930" y="153" class="h2">02 场馆 / 实时场地</text>
+  <text x="1360" y="153" class="h2">03 对手 / 房间匹配</text>
+  <text x="1790" y="153" class="h2">04 技术 / 视频笔记</text>
+  <text x="2220" y="153" class="h2">05 赛事 / 时间线</text>
+  <text x="2650" y="153" class="h2">06 装备 / 六维评价</text>
+  <text x="3080" y="153" class="h2">07 社区 / 论坛互通</text>
+
+  <!-- Screen 1 Home -->
+  <g clip-path="url(#p1)">
+    <rect x="500" y="180" width="390" height="844" class="phone"/>
+    <circle cx="820" cy="240" r="150" fill="#B9F44A" opacity=".07" filter="url(#glow)"/>
+    <text x="524" y="220" class="caption">11:08  ·  新加坡</text>
+    <circle cx="846" cy="215" r="18" class="surface2"/><circle cx="846" cy="211" r="5" fill="#B9F44A"/><path d="M837 223c2-7 16-7 18 0" stroke="#B9F44A" stroke-width="2" fill="none"/>
+    <text x="524" y="267" class="screen-title">今晚开打</text>
+    <text x="524" y="293" class="body">场地、对手与状态，一屏决定</text>
+    <rect x="524" y="319" width="342" height="152" rx="25" fill="url(#hero)" filter="url(#shadow)"/>
+    <text x="548" y="352" style="font:700 12px Inter,'PingFang SC',sans-serif;fill:#27410A">NEARBY NOW</text>
+    <text x="548" y="389" style="font:800 28px Inter,'PingFang SC',sans-serif;fill:#0B170E">附近 12 片场可约</text>
+    <text x="548" y="416" style="font:600 13px Inter,'PingFang SC',sans-serif;fill:#294512">最近 1.2 km · 19:00 后空闲</text>
+    <rect x="548" y="432" width="126" height="28" rx="14" fill="#0B170E"/><text x="573" y="451" style="font:700 11px Inter,'PingFang SC',sans-serif;fill:#C8FF62">查场地  →</text>
+    <path d="M792 351l45 70M817 347l-24 78M785 380l45-15" stroke="#0B170E" stroke-opacity=".18" stroke-width="4" stroke-linecap="round"/>
+    <text x="524" y="510" class="h2">四个核心面</text><text x="780" y="510" class="caption">全部服务</text>
+    <g>
+      <rect x="524" y="529" width="165" height="108" rx="20" class="surface"/>
+      <circle cx="555" cy="559" r="17" fill="#64B5FF" fill-opacity=".14"/><path d="M546 564h18M550 555h10" stroke="#64B5FF" stroke-width="2"/>
+      <text x="548" y="598" class="h2">找场地</text><text x="548" y="619" class="caption">空场 · 时段 · 预约</text>
+      <rect x="701" y="529" width="165" height="108" rx="20" class="surface"/>
+      <circle cx="732" cy="559" r="17" fill="#B9F44A" fill-opacity=".14"/><circle cx="728" cy="556" r="4" fill="#B9F44A"/><circle cx="737" cy="556" r="4" fill="#B9F44A"/><path d="M724 566h17" stroke="#B9F44A" stroke-width="2"/>
+      <text x="725" y="598" class="h2">找球友</text><text x="725" y="619" class="caption">球龄 · 距离 · 房间</text>
+      <rect x="524" y="649" width="165" height="108" rx="20" class="surface"/>
+      <circle cx="555" cy="679" r="17" fill="#FF7B5C" fill-opacity=".14"/><path d="M547 685l16-16M551 669l12 12" stroke="#FF7B5C" stroke-width="2"/>
+      <text x="548" y="718" class="h2">练技术</text><text x="548" y="739" class="caption">切片 · 拆解 · 计划</text>
+      <rect x="701" y="649" width="165" height="108" rx="20" class="surface"/>
+      <circle cx="732" cy="679" r="17" fill="#C9A7FF" fill-opacity=".14"/><path d="M724 671h16v17h-16zM728 667h8" stroke="#C9A7FF" stroke-width="2" fill="none"/>
+      <text x="725" y="718" class="h2">挑装备</text><text x="725" y="739" class="caption">参数 · 评分 · 配套</text>
+    </g>
+    <rect x="524" y="778" width="342" height="78" rx="20" fill="#14271F"/>
+    <rect x="538" y="792" width="50" height="50" rx="16" fill="#FF7B5C" fill-opacity=".14"/><text x="553" y="824" style="font:700 18px Inter,sans-serif;fill:#FF8F76">LIVE</text>
+    <text x="603" y="808" class="caption">全英公开赛 · 进行中</text><text x="603" y="834" class="h2">决胜局 18 : 17</text><text x="828" y="825" class="lime">›</text>
+    <rect x="500" y="929" width="390" height="95" fill="#0B1812"/><line x1="500" y1="929" x2="890" y2="929" class="line"/>
+    <circle cx="548" cy="962" r="20" fill="#B9F44A" fill-opacity=".14"/><text x="535" y="996" class="caption" style="fill:#B9F44A">首页</text>
+    <text x="618" y="970" class="muted">场馆</text><text x="696" y="970" class="muted">匹配</text><text x="774" y="970" class="muted">社区</text><text x="842" y="970" class="muted">我的</text>
+  </g>
+  <rect x="500" y="180" width="390" height="844" rx="44" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/>
+
+  <!-- Screen 2 Venue -->
+  <g clip-path="url(#p2)">
+    <rect x="930" y="180" width="390" height="844" class="phone"/>
+    <text x="954" y="222" class="caption">‹ 返回</text><text x="954" y="266" class="screen-title">附近场馆</text><text x="954" y="291" class="body">实时看场，再决定约哪一片</text>
+    <rect x="954" y="314" width="342" height="46" rx="16" class="surface2"/><circle cx="977" cy="337" r="7" fill="none" stroke="#8EA197" stroke-width="2"/><line x1="982" y1="342" x2="988" y2="348" stroke="#8EA197" stroke-width="2"/><text x="999" y="342" class="caption">搜索球馆或地标</text>
+    <rect x="954" y="379" width="342" height="320" rx="26" class="surface" filter="url(#shadow)"/>
+    <text x="975" y="411" class="h2">星跃羽毛球馆</text><rect x="1169" y="392" width="103" height="28" rx="14" fill="#B9F44A" fill-opacity=".15"/><text x="1190" y="411" style="font:700 11px Inter,'PingFang SC',sans-serif;fill:#C8FF62">2 片空场</text>
+    <text x="975" y="434" class="caption">1.2 km · 4.8 分 · 营业至 23:00</text>
+    <rect x="975" y="454" width="300" height="172" rx="16" fill="url(#court)"/>
+    <line x1="1125" y1="454" x2="1125" y2="626" class="courtline"/>
+    <line x1="975" y1="540" x2="1275" y2="540" class="courtline"/>
+    <rect x="994" y="472" width="262" height="136" rx="2" fill="none" class="courtline"/>
+    <line x1="994" y1="497" x2="1256" y2="497" class="courtline"/><line x1="994" y1="583" x2="1256" y2="583" class="courtline"/>
+    <circle cx="1050" cy="511" r="15" fill="#64B5FF"/><text x="1044" y="516" class="label">林</text><circle cx="1200" cy="567" r="15" fill="#FF7B5C"/><text x="1194" y="572" class="label">周</text>
+    <rect x="987" y="636" width="118" height="30" rx="15" fill="#14271F"/><text x="1005" y="656" class="caption">1 号场 · 单打</text>
+    <rect x="1115" y="636" width="141" height="30" rx="15" fill="#B9F44A"/><text x="1137" y="656" class="label">19:00 可预订</text>
+    <text x="954" y="739" class="h2">今晚推荐时段</text><text x="1238" y="739" class="caption">更多</text>
+    <g transform="translate(954 758)">
+      <rect width="104" height="70" rx="18" fill="#B9F44A"/><text x="20" y="29" class="label">19:00</text><text x="20" y="51" style="font:700 13px Inter,sans-serif;fill:#0B170E">¥ 48 / h</text>
+      <rect x="116" width="104" height="70" rx="18" class="surface2"/><text x="136" y="29" class="body">20:00</text><text x="136" y="51" class="caption">剩 1 片</text>
+      <rect x="232" width="104" height="70" rx="18" class="surface2"/><text x="252" y="29" class="body">21:00</text><text x="252" y="51" class="caption">充足</text>
+    </g>
+    <rect x="954" y="853" width="342" height="56" rx="18" fill="url(#hero)"/><text x="1080" y="887" class="label" style="font-size:14px">选择场地与时段</text>
+    <rect x="930" y="929" width="390" height="95" fill="#0B1812"/><line x1="930" y1="929" x2="1320" y2="929" class="line"/><text x="975" y="976" class="muted">首页</text><circle cx="1054" cy="962" r="20" fill="#B9F44A" fill-opacity=".14"/><text x="1041" y="996" class="caption" style="fill:#B9F44A">场馆</text><text x="1126" y="976" class="muted">匹配</text><text x="1204" y="976" class="muted">社区</text><text x="1272" y="976" class="muted">我的</text>
+  </g>
+  <rect x="930" y="180" width="390" height="844" rx="44" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/>
+
+  <!-- Screen 3 Matchmaking -->
+  <g clip-path="url(#p3)">
+    <rect x="1360" y="180" width="390" height="844" class="phone"/>
+    <text x="1384" y="222" class="caption">‹ 返回</text><text x="1384" y="266" class="screen-title">附近球友</text><text x="1384" y="291" class="body">先看球龄与距离，再决定加入</text>
+    <rect x="1384" y="314" width="342" height="94" rx="24" fill="url(#hero)"/>
+    <text x="1406" y="345" style="font:700 12px Inter,'PingFang SC',sans-serif;fill:#294512">SMART MATCH</text><text x="1406" y="376" style="font:800 22px Inter,'PingFang SC',sans-serif;fill:#0B170E">一键匹配今晚球局</text><rect x="1622" y="336" width="82" height="44" rx="15" fill="#0B170E"/><text x="1643" y="363" style="font:700 12px Inter,'PingFang SC',sans-serif;fill:#C8FF62">开始</text>
+    <text x="1384" y="450" class="h2">正在等待 · 6 个房间</text>
+    <rect x="1384" y="469" width="342" height="176" rx="24" class="surface"/>
+    <rect x="1404" y="489" width="78" height="27" rx="14" fill="#64B5FF" fill-opacity=".15"/><text x="1423" y="507" style="font:700 11px Inter,sans-serif;fill:#8BCBFF">双打 2/4</text><text x="1650" y="507" class="caption">1.8 km</text>
+    <g transform="translate(1408 535)">
+      <circle cx="22" cy="22" r="22" fill="#274A3A"/><text x="13" y="28" class="white">陈</text><circle cx="76" cy="22" r="22" fill="#2F4052"/><text x="67" y="28" class="white">梁</text><circle cx="130" cy="22" r="22" fill="#15271F" stroke="#FFFFFF" stroke-opacity=".18" stroke-dasharray="4 3"/><text x="124" y="28" class="muted">+</text><circle cx="184" cy="22" r="22" fill="#15271F" stroke="#FFFFFF" stroke-opacity=".18" stroke-dasharray="4 3"/><text x="178" y="28" class="muted">+</text>
+    </g>
+    <text x="1408" y="602" class="body">球龄 3–5 年 · 娱乐进阶</text><rect x="1604" y="585" width="98" height="40" rx="14" fill="#B9F44A"/><text x="1631" y="610" class="label">加入房间</text>
+    <rect x="1384" y="661" width="342" height="176" rx="24" class="surface"/>
+    <rect x="1404" y="681" width="78" height="27" rx="14" fill="#C9A7FF" fill-opacity=".15"/><text x="1423" y="699" style="font:700 11px Inter,sans-serif;fill:#D8BFFF">单打 1/2</text><text x="1650" y="699" class="caption">3.2 km</text>
+    <circle cx="1430" cy="747" r="22" fill="#4D3430"/><text x="1421" y="753" class="white">叶</text><circle cx="1484" cy="747" r="22" fill="#15271F" stroke="#FFFFFF" stroke-opacity=".18" stroke-dasharray="4 3"/><text x="1478" y="753" class="muted">+</text>
+    <text x="1408" y="794" class="body">球龄 8 年 · 竞技单打</text><rect x="1604" y="777" width="98" height="40" rx="14" class="surface2"/><text x="1631" y="802" class="body">查看详情</text>
+    <rect x="1384" y="859" width="342" height="50" rx="16" class="surface2"/><text x="1455" y="890" class="body">＋ 创建自己的房间</text>
+    <rect x="1360" y="929" width="390" height="95" fill="#0B1812"/><line x1="1360" y1="929" x2="1750" y2="929" class="line"/><text x="1405" y="976" class="muted">首页</text><text x="1484" y="976" class="muted">场馆</text><circle cx="1562" cy="962" r="20" fill="#B9F44A" fill-opacity=".14"/><text x="1549" y="996" class="caption" style="fill:#B9F44A">匹配</text><text x="1634" y="976" class="muted">社区</text><text x="1702" y="976" class="muted">我的</text>
+  </g>
+  <rect x="1360" y="180" width="390" height="844" rx="44" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/>
+
+  <!-- Screen 4 Coaching -->
+  <g clip-path="url(#p4)">
+    <rect x="1790" y="180" width="390" height="844" class="phone"/>
+    <text x="1814" y="222" class="caption">‹ 返回</text><text x="1814" y="266" class="screen-title">技术广场</text><text x="1814" y="291" class="body">短视频、动作拆解与真实练习笔记</text>
+    <rect x="1814" y="315" width="342" height="44" rx="15" class="surface2"/><text x="1870" y="343" class="caption">搜索动作、问题或球员</text>
+    <rect x="1814" y="377" width="342" height="42" rx="15" fill="#14271F"/><rect x="1818" y="381" width="83" height="34" rx="12" fill="#B9F44A"/><text x="1845" y="403" class="label">推荐</text><text x="1932" y="404" class="caption">短视频</text><text x="2012" y="404" class="caption">图文笔记</text><text x="2100" y="404" class="caption">训练计划</text>
+    <g>
+      <rect x="1814" y="438" width="164" height="256" rx="22" class="surface"/>
+      <rect x="1814" y="438" width="164" height="150" rx="22" fill="#204638"/><path d="M1875 488l40 25-40 25z" fill="#F7FCF9" fill-opacity=".9"/><text x="1828" y="614" class="h2">杀球总下网？</text><text x="1828" y="636" class="caption">先改击球点，再谈力量</text><text x="1828" y="671" class="caption">▶ 2.8 万 · 06:42</text>
+      <rect x="1992" y="438" width="164" height="206" rx="22" class="surface"/>
+      <rect x="1992" y="438" width="164" height="112" rx="22" fill="#3B3224"/><path d="M2057 474l28 18-28 18z" fill="#F7FCF9" fill-opacity=".9"/><text x="2006" y="576" class="h2">反手高远球</text><text x="2006" y="598" class="caption">三个发力误区</text><text x="2006" y="625" class="caption">♥ 1,284</text>
+      <rect x="1814" y="708" width="164" height="188" rx="22" class="surface"/>
+      <rect x="1814" y="708" width="164" height="90" rx="22" fill="#283549"/><text x="1828" y="826" class="h2">步法训练清单</text><text x="1828" y="849" class="caption">每周 3 次 · 20 分钟</text><rect x="1828" y="866" width="80" height="20" rx="10" fill="#64B5FF" fill-opacity=".15"/><text x="1844" y="880" style="font:700 10px Inter,sans-serif;fill:#8BCBFF">图文笔记</text>
+      <rect x="1992" y="658" width="164" height="238" rx="22" class="surface"/>
+      <rect x="1992" y="658" width="164" height="135" rx="22" fill="#442E31"/><text x="2006" y="821" class="h2">双打轮转图解</text><text x="2006" y="844" class="caption">封网与补位别抢</text><text x="2006" y="876" class="caption">评论 68 · 收藏 921</text>
+    </g>
+    <rect x="1790" y="929" width="390" height="95" fill="#0B1812"/><line x1="1790" y1="929" x2="2180" y2="929" class="line"/><text x="1835" y="976" class="muted">首页</text><text x="1914" y="976" class="muted">场馆</text><text x="1992" y="976" class="muted">匹配</text><circle cx="2070" cy="962" r="20" fill="#B9F44A" fill-opacity=".14"/><text x="2057" y="996" class="caption" style="fill:#B9F44A">社区</text><text x="2132" y="976" class="muted">我的</text>
+  </g>
+  <rect x="1790" y="180" width="390" height="844" rx="44" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/>
+
+  <!-- Screen 5 Tournament -->
+  <g clip-path="url(#p5)">
+    <rect x="2220" y="180" width="390" height="844" class="phone"/>
+    <text x="2244" y="222" class="caption">‹ 返回</text><text x="2244" y="266" class="screen-title">赛事中心</text><text x="2244" y="291" class="body">按时间追赛程，不错过关键场</text>
+    <rect x="2244" y="315" width="342" height="118" rx="24" fill="#14271F"/>
+    <rect x="2262" y="334" width="76" height="27" rx="14" fill="#FF7B5C" fill-opacity=".17"/><text x="2282" y="352" style="font:700 11px Inter,sans-serif;fill:#FF9A83">LIVE 直播</text>
+    <text x="2262" y="386" class="h2">全英公开赛 · 女单半决赛</text><text x="2262" y="410" class="caption">陈雨菲  18 : 17  山口茜 · 决胜局</text><circle cx="2552" cy="376" r="20" fill="#FF7B5C"/><path d="M2546 368l14 8-14 8z" fill="#0B170E"/>
+    <text x="2244" y="473" class="h2">本周赛程</text><rect x="2480" y="453" width="106" height="34" rx="15" class="surface2"/><text x="2498" y="475" class="caption">全部球员⌄</text>
+    <line x1="2271" y1="511" x2="2271" y2="846" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="2"/>
+    <circle cx="2271" cy="538" r="7" fill="#64B5FF"/><text x="2292" y="533" class="caption">今天 · 19:30</text><text x="2292" y="559" class="h2">新加坡国际系列赛</text><text x="2292" y="582" class="body">男双 1/4 决赛 · 场地 2</text><rect x="2453" y="519" width="112" height="40" rx="14" fill="#B9F44A" fill-opacity=".14"/><text x="2479" y="544" style="font:700 11px Inter,sans-serif;fill:#C8FF62">设置提醒</text>
+    <circle cx="2271" cy="646" r="7" fill="#B9F44A"/><text x="2292" y="641" class="caption">明天 · 14:00</text><text x="2292" y="667" class="h2">印尼公开赛资格赛</text><text x="2292" y="690" class="body">女单 · 王祉怡 vs TUNJUNG</text><rect x="2453" y="627" width="112" height="40" rx="14" class="surface2"/><text x="2484" y="652" class="caption">已提醒 ✓</text>
+    <circle cx="2271" cy="754" r="7" fill="#65756C"/><text x="2292" y="749" class="caption">7 月 28 日 · 已完成</text><text x="2292" y="775" class="h2">日本公开赛</text><text x="2292" y="798" class="body">男单 · 21:16 / 18:21 / 21:17</text><rect x="2453" y="735" width="112" height="40" rx="14" class="surface2"/><text x="2484" y="760" class="caption">看回放</text>
+    <rect x="2244" y="866" width="342" height="46" rx="16" class="surface2"/><text x="2310" y="895" class="body">查看球员评分与技术雷达  →</text>
+    <rect x="2220" y="929" width="390" height="95" fill="#0B1812"/>
+  </g>
+  <rect x="2220" y="180" width="390" height="844" rx="44" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/>
+
+  <!-- Screen 6 Shop -->
+  <g clip-path="url(#p6)">
+    <rect x="2650" y="180" width="390" height="844" class="phone"/>
+    <text x="2674" y="222" class="caption">‹ 返回</text><text x="2674" y="266" class="screen-title">装备实验室</text><text x="2674" y="291" class="body">参数、手感与真实评价，不带货</text>
+    <rect x="2674" y="315" width="342" height="258" rx="28" fill="#101F19"/>
+    <circle cx="2845" cy="430" r="98" fill="#B9F44A" opacity=".08" filter="url(#glow)"/>
+    <ellipse cx="2845" cy="522" rx="86" ry="15" fill="#000" opacity=".26"/>
+    <ellipse cx="2845" cy="397" rx="56" ry="74" fill="none" stroke="#E9FFF2" stroke-width="4"/><line x1="2845" y1="470" x2="2845" y2="523" stroke="#E9FFF2" stroke-width="5"/><line x1="2814" y1="337" x2="2876" y2="458" stroke="#E9FFF2" stroke-opacity=".28"/><line x1="2876" y1="337" x2="2814" y2="458" stroke="#E9FFF2" stroke-opacity=".28"/><line x1="2793" y1="397" x2="2897" y2="397" stroke="#E9FFF2" stroke-opacity=".28"/>
+    <rect x="2693" y="335" width="72" height="27" rx="14" fill="#B9F44A" fill-opacity=".15"/><text x="2711" y="353" style="font:700 11px Inter,sans-serif;fill:#C8FF62">3D 预览</text><text x="2974" y="350" class="caption">拖动旋转</text>
+    <text x="2674" y="616" class="screen-title" style="font-size:22px">YONEX ASTROX 100 ZZ</text><text x="2674" y="643" class="body">进攻型 · 4U · 高弹碳素 · 价格待核验</text>
+    <rect x="2674" y="670" width="342" height="158" rx="24" class="surface"/>
+    <text x="2694" y="700" class="h2">六维客观评分</text><text x="2953" y="700" class="caption">128 人评价</text>
+    <g stroke-linecap="round" stroke-width="7">
+      <text x="2694" y="732" class="caption">进攻</text><line x1="2742" y1="728" x2="2818" y2="728" stroke="#243A30"/><line x1="2742" y1="728" x2="2804" y2="728" stroke="#FF7B5C"/>
+      <text x="2840" y="732" class="caption">控球</text><line x1="2888" y1="728" x2="2964" y2="728" stroke="#243A30"/><line x1="2888" y1="728" x2="2946" y2="728" stroke="#64B5FF"/>
+      <text x="2694" y="770" class="caption">速度</text><line x1="2742" y1="766" x2="2818" y2="766" stroke="#243A30"/><line x1="2742" y1="766" x2="2796" y2="766" stroke="#B9F44A"/>
+      <text x="2840" y="770" class="caption">容错</text><line x1="2888" y1="766" x2="2964" y2="766" stroke="#243A30"/><line x1="2888" y1="766" x2="2932" y2="766" stroke="#C9A7FF"/>
+      <text x="2694" y="808" class="caption">手感</text><line x1="2742" y1="804" x2="2818" y2="804" stroke="#243A30"/><line x1="2742" y1="804" x2="2801" y2="804" stroke="#64B5FF"/>
+      <text x="2840" y="808" class="caption">耐用</text><line x1="2888" y1="804" x2="2964" y2="804" stroke="#243A30"/><line x1="2888" y1="804" x2="2950" y2="804" stroke="#B9F44A"/>
+    </g>
+    <rect x="2674" y="849" width="342" height="63" rx="20" fill="url(#hero)"/><text x="2700" y="876" class="label">适合你吗？</text><text x="2700" y="897" style="font:600 12px Inter,'PingFang SC',sans-serif;fill:#294512">根据打法与预算生成配置方案  →</text>
+    <rect x="2650" y="929" width="390" height="95" fill="#0B1812"/>
+  </g>
+  <rect x="2650" y="180" width="390" height="844" rx="44" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/>
+
+  <!-- Screen 7 Community -->
+  <g clip-path="url(#p7)">
+    <rect x="3080" y="180" width="390" height="844" class="phone"/>
+    <text x="3104" y="222" class="caption">‹ 返回</text><text x="3104" y="266" class="screen-title">羽球论坛</text><text x="3104" y="291" class="body">所有专业内容，最终都能在这里讨论</text>
+    <rect x="3104" y="315" width="342" height="44" rx="15" class="surface2"/><text x="3164" y="343" class="caption">搜索技术、装备、赛事或球友</text>
+    <rect x="3104" y="377" width="342" height="42" rx="15" fill="#14271F"/><rect x="3108" y="381" width="83" height="34" rx="12" fill="#B9F44A"/><text x="3137" y="403" class="label">发现</text><text x="3222" y="404" class="caption">关注</text><text x="3295" y="404" class="caption">附近</text><text x="3367" y="404" class="caption">奖励榜</text>
+    <rect x="3104" y="439" width="342" height="128" rx="22" fill="#14271F"/>
+    <circle cx="3134" cy="469" r="18" fill="#2C4D3E"/><text x="3127" y="475" class="white">周</text><text x="3163" y="466" class="h2">反手握拍到底该多松？</text><text x="3163" y="488" class="caption">球龄 6 年 · 技术讨论</text><text x="3126" y="528" class="body">最近总是出球不到位，是握紧了还是发力顺序…</text><text x="3126" y="551" class="caption">👍 128  ·  评论 34  ·  收藏 86</text>
+    <rect x="3104" y="582" width="164" height="235" rx="22" class="surface"/>
+    <rect x="3104" y="582" width="164" height="118" rx="22" fill="#2B493C"/><text x="3120" y="728" class="h2">新手第一支拍</text><text x="3120" y="751" class="caption">预算 500 怎么配？</text><rect x="3120" y="773" width="60" height="22" rx="11" fill="#C9A7FF" fill-opacity=".15"/><text x="3135" y="788" style="font:700 10px Inter,sans-serif;fill:#D8BFFF">装备</text>
+    <rect x="3282" y="582" width="164" height="186" rx="22" class="surface"/>
+    <rect x="3282" y="582" width="164" height="84" rx="22" fill="#3B3022"/><text x="3298" y="694" class="h2">今晚缺 1 人</text><text x="3298" y="717" class="caption">双打 · 球龄 3–5 年</text><text x="3298" y="747" class="caption">1.7 km · 19:30</text>
+    <rect x="3282" y="782" width="164" height="156" rx="22" class="surface"/>
+    <text x="3298" y="816" class="caption">赛事评分</text><text x="3298" y="846" class="h2">决胜局谁更稳？</text><text x="3298" y="871" class="caption">陈雨菲 8.7  ·  山口茜 8.9</text><rect x="3298" y="892" width="116" height="28" rx="14" fill="#FF7B5C" fill-opacity=".14"/><text x="3320" y="911" style="font:700 11px Inter,sans-serif;fill:#FF9A83">参与评分</text>
+    <circle cx="3418" cy="884" r="28" fill="#B9F44A" filter="url(#shadow)"/><path d="M3410 884h16M3418 876v16" stroke="#0B170E" stroke-width="3" stroke-linecap="round"/>
+    <rect x="3080" y="929" width="390" height="95" fill="#0B1812"/><line x1="3080" y1="929" x2="3470" y2="929" class="line"/><text x="3125" y="976" class="muted">首页</text><text x="3204" y="976" class="muted">场馆</text><text x="3282" y="976" class="muted">匹配</text><circle cx="3360" cy="962" r="20" fill="#B9F44A" fill-opacity=".14"/><text x="3347" y="996" class="caption" style="fill:#B9F44A">社区</text><text x="3422" y="976" class="muted">我的</text>
+  </g>
+  <rect x="3080" y="180" width="390" height="844" rx="44" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/>
+</svg>

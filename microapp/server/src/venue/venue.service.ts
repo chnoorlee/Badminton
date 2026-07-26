@@ -266,6 +266,234 @@ export class VenueService {
     return this.db.get('badminton', 'SELECT * FROM play_session WHERE id = ?', [id]);
   }
 
+  matchProfile(userId: string) {
+    const current = this.db.get('badminton', 'SELECT * FROM match_profile WHERE user_id = ?', [userId]);
+    if (current) return current;
+    this.db.run(
+      'badminton',
+      `INSERT INTO match_profile(user_id, nickname, badminton_years, level, distance_km, avatar_text, updated_ts)
+       VALUES (?, '羽球用户', 0, '新手', 0, '羽', ?)`,
+      [userId, Date.now() / 1000],
+    );
+    return this.db.get('badminton', 'SELECT * FROM match_profile WHERE user_id = ?', [userId]);
+  }
+
+  updateMatchProfile(userId: string, input: { nickname?: string; badminton_years?: number; level?: string }) {
+    const years = Number(input.badminton_years);
+    if (!Number.isFinite(years) || years < 0 || years > 60) {
+      throw new BadRequestException('球龄需要填写 0 到 60 年之间的数字');
+    }
+    const nickname = input.nickname?.trim() || '羽球用户';
+    const level = input.level?.trim() || '新手';
+    const avatarText = [...nickname][0] || '羽';
+    this.db.run(
+      'badminton',
+      `INSERT INTO match_profile(user_id, nickname, badminton_years, level, distance_km, avatar_text, updated_ts)
+       VALUES (?, ?, ?, ?, 0, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET nickname = excluded.nickname,
+         badminton_years = excluded.badminton_years, level = excluded.level,
+         avatar_text = excluded.avatar_text, updated_ts = excluded.updated_ts`,
+      [userId, nickname, years, level, avatarText, Date.now() / 1000],
+    );
+    return this.matchProfile(userId);
+  }
+
+  nearbyPlayers(userId: string) {
+    this.matchProfile(userId);
+    return this.db.all(
+      'badminton',
+      `SELECT user_id, nickname, badminton_years, level, distance_km, avatar_text, douyin_id
+       FROM match_profile WHERE user_id <> ? AND available = 1
+       ORDER BY distance_km ASC, ABS(badminton_years - (
+         SELECT badminton_years FROM match_profile WHERE user_id = ?
+       )) ASC`,
+      [userId, userId],
+    );
+  }
+
+  liveCourts(venueId = 1) {
+    const venue = this.getCourt(venueId);
+    if (!venue) throw new NotFoundException('场馆不存在');
+    const units = this.db.all<Record<string, unknown>>(
+      'badminton',
+      'SELECT * FROM court_unit WHERE venue_id = ? ORDER BY no LIMIT 8',
+      [venueId],
+    );
+    const people = this.db.all<Record<string, unknown>>(
+      'badminton',
+      'SELECT * FROM court_presence WHERE venue_id = ? ORDER BY court_no, side, position',
+      [venueId],
+    );
+    return {
+      venue,
+      updatedAt: Date.now(),
+      courts: units.map((unit) => {
+        const players = people.filter((person) => Number(person.court_no) === Number(unit.no));
+        return {
+          ...unit,
+          play_mode: players[0]?.play_mode || null,
+          players,
+        };
+      }),
+    };
+  }
+
+  private roomDetail(id: number) {
+    const room = this.db.get<Record<string, unknown>>(
+      'badminton',
+      `SELECT r.*, v.name AS venue_name,
+        (SELECT COUNT(*) FROM match_room_member m WHERE m.room_id = r.id) AS joined
+       FROM match_room r JOIN venue_court v ON v.id = r.venue_id WHERE r.id = ?`,
+      [id],
+    );
+    if (!room) throw new NotFoundException('匹配房不存在');
+    const members = this.db.all(
+      'badminton',
+      `SELECT m.side, m.seat, p.user_id, p.nickname, p.badminton_years, p.level, p.avatar_text
+       FROM match_room_member m JOIN match_profile p ON p.user_id = m.user_id
+       WHERE m.room_id = ? ORDER BY m.side, m.seat`,
+      [id],
+    );
+    return { ...room, members };
+  }
+
+  private activeRoomId(userId: string, venueId: number, capacity: number) {
+    return this.db.get<{ id: number }>(
+      'badminton',
+      `SELECT r.id FROM match_room r
+       JOIN match_room_member m ON m.room_id = r.id
+       WHERE m.user_id = ? AND r.venue_id = ? AND r.capacity = ? AND r.status = '招募中'
+       ORDER BY r.created_ts DESC LIMIT 1`,
+      [userId, venueId, capacity],
+    )?.id;
+  }
+
+  matchRooms(venueId?: number) {
+    const where = venueId ? "r.status = '招募中' AND r.venue_id = ?" : "r.status = '招募中'";
+    const rooms = this.db.all<Record<string, unknown> & { id: number }>(
+      'badminton',
+      `SELECT r.*, v.name AS venue_name, COUNT(m.user_id) AS joined
+       FROM match_room r
+       JOIN venue_court v ON v.id = r.venue_id
+       LEFT JOIN match_room_member m ON m.room_id = r.id
+       WHERE ${where}
+       GROUP BY r.id
+       ORDER BY r.created_ts ASC LIMIT 20`,
+      venueId ? [venueId] : [],
+    );
+    if (!rooms.length) return [];
+    const roomIds = rooms.map((room) => room.id);
+    const placeholders = roomIds.map(() => '?').join(', ');
+    const members = this.db.all<Record<string, unknown> & { room_id: number }>(
+      'badminton',
+      `SELECT m.room_id, m.side, m.seat, p.user_id, p.nickname,
+         p.badminton_years, p.level, p.avatar_text
+       FROM match_room_member m
+       JOIN match_profile p ON p.user_id = m.user_id
+       WHERE m.room_id IN (${placeholders})
+       ORDER BY m.room_id, m.side, m.seat`,
+      roomIds,
+    );
+    const membersByRoom = new Map<number, Array<Record<string, unknown>>>();
+    for (const member of members) {
+      const roomMembers = membersByRoom.get(member.room_id) ?? [];
+      const memberDetail: Record<string, unknown> = { ...member };
+      delete memberDetail.room_id;
+      roomMembers.push(memberDetail);
+      membersByRoom.set(member.room_id, roomMembers);
+    }
+    return rooms.map((room) => ({ ...room, members: membersByRoom.get(room.id) ?? [] }));
+  }
+
+  createMatchRoom(userId: string, input: { venue_id?: number; capacity?: number; level?: string }) {
+    const capacity = Number(input.capacity) === 2 ? 2 : 4;
+    const profile = this.matchProfile(userId) as { badminton_years?: number; level?: string };
+    const years = Number(profile.badminton_years) || 0;
+    const venueId = Number(input.venue_id) || 1;
+    if (!this.getCourt(venueId)) throw new NotFoundException('场馆不存在');
+    const activeRoomId = this.activeRoomId(userId, venueId, capacity);
+    if (activeRoomId) return this.roomDetail(activeRoomId);
+    const result = this.db.run(
+      'badminton',
+      `INSERT INTO match_room(owner_id, venue_id, capacity, level, min_years, max_years, status, created_ts)
+       VALUES (?, ?, ?, ?, ?, ?, '招募中', ?)`,
+      [userId, venueId, capacity, input.level || profile.level || '不限', Math.max(0, years - 2), years + 2, Date.now() / 1000],
+    );
+    const roomId = Number(result.lastInsertRowid);
+    this.db.run(
+      'badminton',
+      `INSERT INTO match_room_member(room_id, user_id, side, seat, joined_ts)
+       VALUES (?, ?, 'A', 1, ?)`,
+      [roomId, userId, Date.now() / 1000],
+    );
+    return this.roomDetail(roomId);
+  }
+
+  joinMatchRoom(id: number, userId: string) {
+    this.matchProfile(userId);
+    return this.db.transaction('badminton', () => {
+      const room = this.db.get<{ capacity: number; status: string }>(
+        'badminton',
+        'SELECT capacity, status FROM match_room WHERE id = ?',
+        [id],
+      );
+      if (!room) throw new NotFoundException('匹配房不存在');
+      if (room.status !== '招募中') throw new ConflictException('该房间刚刚完成匹配');
+      const exists = this.db.get('badminton', 'SELECT 1 FROM match_room_member WHERE room_id = ? AND user_id = ?', [id, userId]);
+      if (exists) return { matched: false, room: this.roomDetail(id) };
+      const count = this.db.get<{ count: number }>('badminton', 'SELECT COUNT(*) AS count FROM match_room_member WHERE room_id = ?', [id])?.count ?? 0;
+      if (count >= room.capacity) throw new ConflictException('该房间刚刚完成匹配');
+      const seatIndex = count;
+      const side = seatIndex < room.capacity / 2 ? 'A' : 'B';
+      const seat = (seatIndex % (room.capacity / 2)) + 1;
+      this.db.run(
+        'badminton',
+        'INSERT INTO match_room_member(room_id, user_id, side, seat, joined_ts) VALUES (?, ?, ?, ?, ?)',
+        [id, userId, side, seat, Date.now() / 1000],
+      );
+      const matched = count + 1 >= room.capacity;
+      if (matched) this.db.run('badminton', "UPDATE match_room SET status = '已匹配' WHERE id = ?", [id]);
+      return { matched, room: this.roomDetail(id) };
+    });
+  }
+
+  autoMatch(userId: string, input: { venue_id?: number; capacity?: number; level?: string }) {
+    const capacity = Number(input.capacity) === 2 ? 2 : 4;
+    const venueId = Number(input.venue_id) || 1;
+    const profile = this.matchProfile(userId) as { badminton_years?: number; level?: string };
+    const years = Number(profile.badminton_years) || 0;
+    const level = input.level?.trim() || profile.level || '不限';
+    const activeRoomId = this.activeRoomId(userId, venueId, capacity);
+    if (activeRoomId) return { matched: false, existing: true, room: this.roomDetail(activeRoomId) };
+    const existing = this.db.get<{ id: number }>(
+      'badminton',
+      `SELECT r.id FROM match_room r
+       WHERE r.status = '招募中' AND r.capacity = ?
+         AND r.venue_id = ?
+         AND (r.level = ? OR r.level = '不限' OR ? = '不限')
+         AND ? BETWEEN r.min_years AND r.max_years
+         AND NOT EXISTS (
+           SELECT 1 FROM match_room_member m WHERE m.room_id = r.id AND m.user_id = ?
+         )
+       ORDER BY r.created_ts ASC LIMIT 1`,
+      [capacity, venueId, level, level, years, userId],
+    );
+    if (existing) return this.joinMatchRoom(existing.id, userId);
+    return { matched: false, created: true, room: this.createMatchRoom(userId, input) };
+  }
+
+  invitePlayer(senderId: string, recipientId: string) {
+    if (senderId === recipientId) throw new BadRequestException('不能邀请自己');
+    const recipient = this.db.get('badminton', 'SELECT user_id FROM match_profile WHERE user_id = ?', [recipientId]);
+    if (!recipient) throw new NotFoundException('球友不存在');
+    const result = this.db.run(
+      'badminton',
+      'INSERT INTO match_invite(sender_id, recipient_id, status, created_ts) VALUES (?, ?, ?, ?)',
+      [senderId, recipientId, '已发送', Date.now() / 1000],
+    );
+    return { id: Number(result.lastInsertRowid), recipientId, status: '已发送' };
+  }
+
   adminBookings(venueId = 1) {
     return this.db.all(
       'badminton',

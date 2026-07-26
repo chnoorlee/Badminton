@@ -1,6 +1,7 @@
 import { Text, View } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
 import { useState } from 'react';
+import { SportBottomNav } from '@/components/app/sport-navigation';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ interface LocalProfile {
 }
 
 interface IdentityState {
+  userId: string;
   authenticated: boolean;
   merchant: { venueId: number; role: string } | null;
   environment: 'development' | 'production';
@@ -63,9 +65,20 @@ export default function ProfilePage() {
     { title: '我的天梯', desc: '比赛战绩与 Elo 变化', icon: '🏆', route: '/pages/rank/index' },
     { title: '收藏内容', desc: '文章、教学与装备清单', icon: '⭐', route: '/pages/feed/index' },
   ];
+  const hasServiceIdentity = !profile && Boolean(identity?.authenticated);
+  const isLocalPreview = hasServiceIdentity && identity?.environment === 'development';
+  const displayName = profile?.displayName
+    ?? (isLocalPreview ? '本地体验用户' : hasServiceIdentity ? '已认证用户' : '登录羽球门户');
+  const identityDescription = profile
+    ? '收藏、订单与战绩将在此同步'
+    : isLocalPreview
+      ? '当前使用本地体验身份；可继续连接抖音账号'
+      : hasServiceIdentity
+        ? '服务端身份已认证，可继续完善抖音资料'
+        : '使用抖音账号一键登录';
 
   return (
-    <View className="dark min-h-screen bg-background px-4 py-5 text-foreground">
+    <View className="dark sport-page min-h-screen bg-background px-4 pb-28 pt-5 text-foreground">
       <Card>
         <CardHeader>
           <View className="flex items-center gap-4">
@@ -77,25 +90,28 @@ export default function ProfilePage() {
             <View className="min-w-0 flex-1">
               <View className="flex items-center gap-2">
                 <CardTitle className="text-lg font-black">
-                  {profile?.displayName ?? '登录羽球门户'}
+                  {displayName}
                 </CardTitle>
                 {profile ? <Badge variant="secondary">普通用户</Badge> : null}
+                {isLocalPreview ? <Badge variant="outline">本地预览</Badge> : null}
+                {hasServiceIdentity && !isLocalPreview ? <Badge variant="secondary">已认证</Badge> : null}
               </View>
               <CardDescription className="mt-1">
-                {profile ? '收藏、订单与战绩将在此同步' : '使用抖音账号一键登录'}
+                {identityDescription}
               </CardDescription>
             </View>
           </View>
           <Button
             className="mt-4"
             variant={profile ? 'outline' : 'default'}
+            disabled={loggingIn}
             onClick={() => {
               if (loggingIn) return;
               if (profile) logout();
               else void login();
             }}
           >
-            <Text>{loggingIn ? '登录中…' : profile ? '退出当前账号' : '抖音一键登录'}</Text>
+            <Text>{loggingIn ? '登录中…' : profile ? '退出当前账号' : hasServiceIdentity ? '连接抖音账号' : '抖音一键登录'}</Text>
           </Button>
         </CardHeader>
       </Card>
@@ -138,6 +154,7 @@ export default function ProfilePage() {
           </View>
         </CardHeader>
       </Card>
+      <SportBottomNav active="profile" />
     </View>
   );
 }

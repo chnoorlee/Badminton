@@ -11,6 +11,47 @@ import { DatabaseService } from '../database/database.service';
 
 const MINI_APP_ID = 'tt5c392a84c25c526301';
 
+interface CoachingFeedRow {
+  id: number;
+  title: string;
+  category: string | null;
+  level: string | null;
+  coach: string | null;
+  video_url: string | null;
+  cover_url: string | null;
+  tags: string | null;
+}
+
+interface TournamentFeedRow {
+  tid: number;
+  name: string;
+  series_name: string | null;
+  year: number;
+  level: string | null;
+  location: string | null;
+  date_start: string | null;
+}
+
+interface ShoppingFeedRow {
+  id: number;
+  name: string;
+  brand: string | null;
+  price: number | null;
+  play_style: string | null;
+  image_url: string | null;
+  sales: number | null;
+}
+
+interface VenueFeedRow {
+  id: number;
+  name: string;
+  distance_km: number;
+  price_per_hour: number;
+  rating: number;
+  tags: string | null;
+  open_slot: string | null;
+}
+
 // ── 卡片目录（与 Badminton cards.py 对齐）──
 const CATALOG: Record<string, {
   type: CardType; title: string; keywords: string[];
@@ -74,7 +115,7 @@ export class AgentService {
     const cards: Array<Record<string, unknown>> = [];
 
     if (!options.type || options.type === 'coaching') {
-      const rows = this.db.all<Record<string, unknown>>(
+      const rows = this.db.all<CoachingFeedRow>(
         'feed',
         `SELECT id, title, category, level, coach, video_url, cover_url, tags
          FROM coaching_video
@@ -98,7 +139,7 @@ export class AgentService {
     }
 
     if (!options.type || options.type === 'tournament') {
-      const rows = this.db.all<Record<string, unknown>>(
+      const rows = this.db.all<TournamentFeedRow>(
         'feed',
         `SELECT tid, name, series_name, year, level, location, date_start
          FROM tour_event
@@ -120,7 +161,7 @@ export class AgentService {
     }
 
     if (!options.type || options.type === 'shopping') {
-      const rows = this.db.all<Record<string, unknown>>(
+      const rows = this.db.all<ShoppingFeedRow>(
         'feed',
         `SELECT id, name, brand, price, play_style, image_url, sales
          FROM shop_racket
@@ -134,7 +175,7 @@ export class AgentService {
         title: row.name,
         summary: `${row.brand || '精选装备'} · ${row.play_style || '全能型'}`,
         badge: '装备测评',
-        metric: `¥${row.price}`,
+        metric: row.price && row.price > 0 ? `¥${Math.round(row.price)}` : '价格待核验',
         mediaType: 'product',
         coverUrl: row.image_url,
         route: `/pages/shop/index?id=${row.id}&category=racket`,
@@ -143,7 +184,7 @@ export class AgentService {
     }
 
     if (!options.type || options.type === 'venue') {
-      const rows = this.db.all<Record<string, unknown>>(
+      const rows = this.db.all<VenueFeedRow>(
         'badminton',
          `SELECT id, name, distance_km, price_per_hour, rating, tags, open_slot
          FROM venue_court

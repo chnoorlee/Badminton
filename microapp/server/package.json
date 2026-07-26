@@ -11,7 +11,7 @@
     "start:dev": "lsof -ti:3000 | xargs kill -9 2>/dev/null; bash -c 'if [ -f /home/gem/.bashrc ]; then . /home/gem/.bashrc; fi; exec nest start --watch'",
     "strnvug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "concurrently -n tsc,eslint \"tsc --noEmit\" \"eslint --cache --cache-location node_modules/.cache/eslint/server-src 'src/**/*.{js,jsx,ts,tsx}'\""
+    "lint": "tsc --noEmit && eslint --cache --cache-location node_modules/.cache/eslint/server-src src"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
