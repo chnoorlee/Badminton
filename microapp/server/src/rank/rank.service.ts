@@ -1,38 +1,36 @@
 
 /**
- * 天梯模块 —— 从 badminton.db 读取业余 Elo + 职业 BWF 双轨排名。
+ * 天梯模块 —— 从 feed.db 读取业余 Elo + 职业 BWF 双轨排名。
  */
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+
+function sanitize(row: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(row)) { out[k] = v ?? null; }
+  return out;
+}
 
 @Injectable()
 export class RankService {
   constructor(private readonly db: DatabaseService) {}
 
-  listPlayers(kind?: string, scope?: string, category?: string) {
+  listPlayers(kind?: string) {
     if (kind === 'amateur') {
-      let sql = "SELECT * FROM player WHERE player_type = 'amateur'";
-      if (scope === 'local') sql += ' AND venue_id = 1';
-      if (scope === 'friends') sql += ' AND id % 7 = 0';
-      sql += ' ORDER BY elo DESC LIMIT 100';
-      return this.db.all('badminton', sql);
+      return this.db.all('feed', "SELECT * FROM player WHERE player_type = 'amateur' ORDER BY elo DESC").map(sanitize);
     }
     if (kind === 'pro') {
-      let sql = "SELECT * FROM player WHERE player_type = 'pro'";
-      const params: unknown[] = [];
-      if (category) { sql += ' AND bwf_category = ?'; params.push(category); }
-      sql += ' ORDER BY bwf_rank ASC NULLS LAST, elo DESC LIMIT 100';
-      return this.db.all('badminton', sql, params);
+      return this.db.all('feed', "SELECT * FROM player WHERE player_type = 'pro' ORDER BY bwf_rank ASC NULLS LAST, elo DESC").map(sanitize);
     }
-    return this.db.all('badminton', 'SELECT * FROM player ORDER BY elo DESC');
+    return this.db.all('feed', 'SELECT * FROM player ORDER BY elo DESC').map(sanitize);
   }
 
   getPlayer(pid: number) {
-    return this.db.get('badminton', 'SELECT * FROM player WHERE id = ?', [pid]);
+    return this.db.get('feed', 'SELECT * FROM player WHERE id = ?', [pid]);
   }
 
   leaderboardAmateur() {
-    return this.db.all('badminton', "SELECT * FROM player WHERE player_type = 'amateur' ORDER BY elo DESC");
+    return this.db.all('feed', "SELECT * FROM player WHERE player_type = 'amateur' ORDER BY elo DESC").map(sanitize);
   }
 
   leaderboardPro(category?: string) {
@@ -40,21 +38,17 @@ export class RankService {
     const params: unknown[] = [];
     if (category) { sql += ' AND bwf_category = ?'; params.push(category); }
     sql += ' ORDER BY bwf_rank ASC NULLS LAST';
-    return this.db.all('badminton', sql, params);
+    return this.db.all('feed', sql, params).map(sanitize);
   }
 
   eloHistory(pid: number) {
-    return this.db.all('badminton', 'SELECT * FROM elo_history WHERE player_id = ? ORDER BY ts DESC', [pid]);
+    return this.db.all('feed', 'SELECT * FROM elo_history WHERE player_id = ? ORDER BY ts DESC', [pid]).map(sanitize);
   }
 
   registerPlayer(p: { name: string; player_type: string; play_style?: string; venue_id?: number }) {
-    return this.db.transaction('badminton', () => {
-      const next = this.db.get<{ id: number }>('badminton', 'SELECT COALESCE(MAX(id), 0) + 1 AS id FROM player');
-      const id = Number(next?.id || 1);
-      this.db.run('badminton',
-        'INSERT INTO player (id, name, player_type, elo, match_count, win_count, play_style, venue_id, created_ts) VALUES (?, ?, ?, 1200, 0, 0, ?, ?, ?)',
-        [id, p.name, p.player_type ?? 'amateur', p.play_style ?? '', p.venue_id ?? null, Date.now() / 1000]);
-      return this.db.get('badminton', 'SELECT * FROM player WHERE id = ?', [id]);
-    });
+    const result = this.db.run('feed',
+      'INSERT INTO player (name, player_type, elo, match_count, win_count, play_style, venue_id, created_ts) VALUES (?, ?, 1200, 0, 0, ?, ?, ?)',
+      [p.name, p.player_type ?? 'amateur', p.play_style ?? '', p.venue_id ?? null, Date.now() / 1000]);
+    return this.db.get('feed', 'SELECT * FROM player WHERE id = ?', [result.lastInsertRowid]);
   }
 }

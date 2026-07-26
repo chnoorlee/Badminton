@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 
 type SearchKind = 'venue' | 'event' | 'product' | 'player' | 'coaching' | 'community';
@@ -67,6 +67,7 @@ export interface SearchResponse {
 
 @Injectable()
 export class SearchService {
+  private readonly logger = new Logger(SearchService.name);
   constructor(private readonly db: DatabaseService) {}
 
   private pattern(query: string) {
@@ -84,9 +85,26 @@ export class SearchService {
     }));
   }
 
-  search(rawQuery?: string): SearchResponse {
+  async search(rawQuery?: string): Promise<SearchResponse> {
     const query = (rawQuery ?? '').trim().slice(0, 40);
     const searchableQuery = QUERY_ALIASES[query] ?? query;
+
+    // 先做关键词匹配
+    let result = this.doSearch(query, searchableQuery);
+    
+    // 无结果时调用 DeepSeek V4 做语义扩展
+    if (result.total === 0 && query.length > 0) {
+      const expanded = await this.expandWithLLM(query);
+      if (expanded) {
+        this.logger.log(`LLM扩展: "${query}" → "${expanded}"`);
+        result = this.doSearch(query, expanded);
+        result.query = query; // 保持原始查询词
+      }
+    }
+    return result;
+  }
+
+  private doSearch(query: string, searchableQuery: string): SearchResponse {
     const like = this.pattern(searchableQuery);
     const hasQuery = query.length > 0;
     const predicate = hasQuery ? 'LIKE ? ESCAPE \'\\\'' : 'IS NOT NULL';
@@ -192,5 +210,34 @@ export class SearchService {
       groups,
       hot: HOT_SEARCHES,
     };
+  }
+
+  /** DeepSeek V4 语义扩展：模糊查询词 → 数据库内存在的关键词 */
+  private async expandWithLLM(query: string): Promise<string | null> {
+    const key = process.env.DEEPSEEK_API_KEY || 'sk-6214748f839b44369b6a04205a326dc4';
+    const base = process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1';
+    const model = process.env.DEEPSEEK_MODEL || 'deepseek-v4-flash';
+
+    try {
+      const resp = await fetch(`${base}/chat/completions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: '你是羽毛球领域搜索助手。用户输入模糊查询词，你输出1-3个最可能匹配的精确关键词，用空格分隔。只输出关键词，不要解释。' },
+            { role: 'user', content: `用户搜索: "${query}"。请输出可能匹配的羽毛球相关关键词。` },
+          ],
+          temperature: 0.3,
+          max_tokens: 50,
+        }),
+      });
+      if (!resp.ok) return null;
+      const data = await resp.json() as { choices: { message: { content: string } }[] };
+      return data.choices[0].message.content.trim();
+    } catch (err) {
+      this.logger.warn(`LLM扩展失败: ${(err as Error).message}`);
+      return null;
+    }
   }
 }

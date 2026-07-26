@@ -1,0 +1,171 @@
+
+/* 羽球懂你卡片 · 半屏信息流样式 */
+/* 上半：卡片内容  |  下半：相关视频/抖音商城链接 */
+
+.widget-root {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #0f0f12;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ====== 上半：卡片内容 ====== */
+.card-main {
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3vh 20px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  position: relative;
+}
+
+.card-main::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+}
+
+.card-badge {
+  display: inline-block;
+  background: rgba(255,45,45,0.15);
+  color: #FF2D2D;
+  font-size: 2vh;
+  font-weight: 700;
+  padding: 0.3vh 1.5vh;
+  border-radius: 0.6vh;
+  border: 1px solid rgba(255,45,45,0.2);
+  margin-bottom: 1vh;
+  align-self: flex-start;
+}
+
+.card-title {
+  display: block;
+  color: #fff;
+  font-size: 3.5vh;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.5vh;
+}
+
+.card-metric {
+  display: block;
+  color: #FF2D2D;
+  font-size: 5vh;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 1vh;
+}
+
+.card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8vh;
+  margin-bottom: 1.5vh;
+}
+
+.card-chip {
+  color: rgba(255,255,255,0.6);
+  font-size: 1.6vh;
+  font-weight: 600;
+  padding: 0.3vh 1.2vh;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 9999px;
+}
+
+.card-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 5vh;
+  min-height: 32px;
+  background: linear-gradient(135deg, #FF2D2D, #FF6B6B);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(255,45,45,0.25);
+}
+
+.cta-text {
+  color: #fff;
+  font-size: 2.2vh;
+  font-weight: 800;
+}
+
+/* ====== 下半：相关链接 ====== */
+.card-links {
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2vh 20px;
+  background: #0f0f12;
+}
+
+.links-title {
+  display: block;
+  color: rgba(255,255,255,0.4);
+  font-size: 1.8vh;
+  font-weight: 600;
+  margin-bottom: 1.5vh;
+}
+
+.link-item {
+  display: flex;
+  align-items: center;
+  gap: 1.5vh;
+  padding: 1.2vh 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.link-item:last-child {
+  border-bottom: none;
+}
+
+.link-icon {
+  width: 3.5vh;
+  height: 3.5vh;
+  min-width: 28px;
+  min-height: 28px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.link-icon-text {
+  font-size: 2vh;
+}
+
+.link-text {
+  color: rgba(255,255,255,0.5);
+  font-size: 2vh;
+  font-weight: 500;
+}
+
+.link-arrow {
+  margin-left: auto;
+  color: rgba(255,255,255,0.2);
+  font-size: 1.8vh;
+}
+
+.widget-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-text {
+  color: rgba(255,255,255,0.5);
+  font-size: 3vh;
+}

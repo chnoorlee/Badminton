@@ -1,9 +1,15 @@
 
 /**
- * 场馆模块 —— 从 badminton.db 读取场馆、教练、订单与竞赛业务数据。
+ * 场馆模块 —— 从 feed.db 读取真实场馆、教练、竞赛数据。
  */
-import { BadRequestException, ConflictException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+
+function sanitize(row: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(row)) { out[k] = v ?? null; }
+  return out;
+}
 
 const SCORE_REASONS = [
   { key: 'smash', label: '扣杀得分' }, { key: 'drop', label: '吊球得分' },
@@ -729,49 +735,27 @@ export class VenueService {
   }
 
   recommendScore(court: Record<string, unknown>) {
-    const maxDist = 5, maxPrice = 50;
     const distance = (court.distance_km as number) ?? 5;
     const price = (court.price_per_hour as number) ?? 50;
     const rating = (court.rating as number) ?? 3;
-    const proximity = 1 - distance / maxDist;
-    const value = 1 - price / maxPrice;
-    return +(rating / 5 * 0.42 + proximity * 0.34 + value * 0.24).toFixed(2);
+    return +((rating / 5) * 0.42 + (1 - distance / 5) * 0.34 + (1 - price / 50) * 0.24).toFixed(2);
   }
 
   listWithScores() {
-    const courts = this.listCourts().filter((court) => (
-      court.distance_km != null && court.rating != null
-    ));
-    return courts.map((c) => ({ ...c, recommendScore: this.recommendScore(c) }))
+    return this.listCourts()
+      .map((c) => ({ ...c, recommendScore: this.recommendScore(c) }))
       .sort((a, b) => (b.recommendScore) - (a.recommendScore));
   }
 
-  floor(venueId?: number) {
-    if (venueId) return this.db.all('badminton', 'SELECT * FROM court_unit WHERE venue_id = ? ORDER BY no', [venueId]);
-    return this.db.all('badminton', 'SELECT * FROM court_unit ORDER BY venue_id, no');
-  }
-
-  summary(venueId?: number) {
-    const units = venueId
-      ? this.db.all<{ status: string }>('badminton', 'SELECT status FROM court_unit WHERE venue_id = ?', [venueId])
-      : this.db.all<{ status: string }>('badminton', 'SELECT status FROM court_unit');
-    const bookings = venueId
-      ? this.db.all<{ status: string; amount: number }>('badminton', 'SELECT status, amount FROM court_booking WHERE venue_id = ?', [venueId])
-      : this.db.all<{ status: string; amount: number }>('badminton', 'SELECT status, amount FROM court_booking');
-    return {
-      total: units.length,
-      in_use: units.filter((u) => u.status === '使用中').length,
-      free: units.filter((u) => u.status === '空闲').length,
-      booked: bookings.filter((booking) => ['待支付', '已支付', '已确认'].includes(booking.status)).length,
-      revenue: bookings.filter((booking) => ['已支付', '已确认'].includes(booking.status))
-        .reduce((sum, booking) => sum + Number(booking.amount || 0), 0),
-    };
+  floor() { return this.db.all('feed', 'SELECT * FROM court_unit ORDER BY no').map(sanitize); }
+  summary() {
+    const units = this.db.all<{ status: string }>('feed', 'SELECT status FROM court_unit');
+    return { total: units.length, in_use: units.filter((u) => u.status === '使用中').length, free: units.filter((u) => u.status === '空闲').length };
   }
 
   meta() {
     return {
-      score_reasons: SCORE_REASONS,
-      format_presets: FORMAT_PRESETS,
+      score_reasons: SCORE_REASONS, format_presets: FORMAT_PRESETS,
       best_of_options: [{ key: 1, label: '1 局' }, { key: 3, label: '3 局 2 胜' }, { key: 5, label: '5 局 3 胜' }],
       court_states: [
         { key: '空闲', color: '#22E0A1' }, { key: '使用中', color: '#FF2D2D' },
@@ -780,43 +764,27 @@ export class VenueService {
     };
   }
 
-  coaches(venueId?: number) {
-    return venueId
-      ? this.db.all('badminton', 'SELECT * FROM coach WHERE venue_id = ? ORDER BY id', [venueId])
-      : this.db.all('badminton', 'SELECT * FROM coach ORDER BY id');
+  coaches() { return this.db.all('feed', 'SELECT * FROM coach ORDER BY id').map(sanitize); }
+  competitions() { return this.db.all('feed', 'SELECT * FROM competition ORDER BY id').map(sanitize); }
+  completedMatches(limit = 30) {
+    return this.db.all('feed', 'SELECT * FROM game_match WHERE status = ? ORDER BY id DESC LIMIT ?', ['结束', limit]).map(sanitize);
   }
 
-  competitions(venueId?: number) {
-    return venueId
-      ? this.db.all('badminton', 'SELECT * FROM competition WHERE venue_id = ? ORDER BY id', [venueId])
-      : this.db.all('badminton', 'SELECT * FROM competition ORDER BY id');
+  setCourtStatus(id: number, status: string, note: string) {
+    this.db.run('feed', 'UPDATE court_unit SET status = ?, note = ?, updated_ts = ? WHERE id = ?', [status, note, Date.now() / 1000, id]);
+    return sanitize(this.db.get('feed', 'SELECT * FROM court_unit WHERE id = ?', [id]) ?? {});
   }
 
-  completedMatches(limit = 30, venueId?: number) {
-    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 30));
-    return this.db.all('badminton',
-      `SELECT * FROM game_match WHERE status = ?${venueId ? ' AND venue_id = ?' : ''} ORDER BY id DESC LIMIT ?`,
-      venueId ? ['结束', venueId, safeLimit] : ['结束', safeLimit]);
-  }
-
-  setCourtStatus(id: number, status: string, note: string, venueId?: number) {
-    const result = this.db.run('badminton', `UPDATE court_unit SET status = ?, note = ?, updated_ts = ? WHERE id = ?${venueId ? ' AND venue_id = ?' : ''}`,
-      venueId ? [status, note, Date.now() / 1000, id, venueId] : [status, note, Date.now() / 1000, id]);
-    if (!result.changes) throw new NotFoundException('场地不存在');
-    return this.db.get(
-      'badminton',
-      `SELECT * FROM court_unit WHERE id = ?${venueId ? ' AND venue_id = ?' : ''}`,
-      venueId ? [id, venueId] : [id],
-    );
-  }
-
-  /** 跨馆聚合：各球馆的教练 + 场地空闲情况 */
-  venuesOverview() {
-    const courts = this.db.all('badminton', 'SELECT * FROM venue_court');
-    const coaches = this.db.all('badminton', 'SELECT * FROM coach');
-    return courts.map((c) => ({
-      ...c,
-      coachCount: coaches.filter((co) => (co).venue_id === c.id).length,
+  /** 按场馆分组返回场地 */
+  floorByVenue() {
+    const venues = this.listCourts();
+    const units = this.db.all('feed', 'SELECT * FROM court_unit ORDER BY no').map(sanitize);
+    return venues.map((v) => ({
+      venue: v,
+      courts: units.filter((u) => u.venue_id === v.id),
+      total: units.filter((u) => u.venue_id === v.id).length,
+      inUse: units.filter((u) => u.venue_id === v.id && u.status === '使用中').length,
+      free: units.filter((u) => u.venue_id === v.id && u.status === '空闲').length,
     }));
   }
 }

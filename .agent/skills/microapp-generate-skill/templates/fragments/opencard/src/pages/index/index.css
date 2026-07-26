@@ -1,0 +1,35 @@
+.opencard-page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 16px;
+}
+
+.opencard-empty {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.opencard-empty-image {
+  width: 70px;
+  height: 70px;
+  margin-bottom: 8px;
+}
+
+.opencard-empty-text {
+  display: block;
+  color: #737373;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 24px;
+}

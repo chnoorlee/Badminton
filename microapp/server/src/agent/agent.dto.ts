@@ -5,6 +5,7 @@ export enum CardType {
   TOURNAMENT = 'tournament',
   VENUE = 'venue',
   COACHING = 'coaching',
+  RANK = 'rank',
 }
 
 export class MiniProgramLink {

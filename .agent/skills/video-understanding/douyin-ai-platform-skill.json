@@ -1,0 +1,12 @@
+
+{
+  "name": "video-understanding",
+  "platform": "douyin-ai",
+  "description": "视频内容理解Skill，支持从MP4、MOV格式视频中提取关键帧图片，供大模型进行视觉内容分析和理解。",
+  "compatibility": {
+    "tool_ids": [],
+    "knowledge_base_ids": [],
+    "mcp_ids": []
+  }
+}
+

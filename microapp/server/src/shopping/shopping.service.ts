@@ -1,6 +1,7 @@
 
 /**
  * 选购模块 —— 从 feed.db 读取 8 品类真实商品数据。
+ * NULL 字段统一返回 null，前端做空值兜底。
  */
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
@@ -187,7 +188,7 @@ export class ShoppingService {
   catalog() {
     const result: Array<{ key: string; label: string; count: number }> = [];
     for (const [key, table] of Object.entries(TABLE_MAP)) {
-      const row = this.db.get('feed', `SELECT COUNT(*) as cnt FROM ${table}`) as { cnt: number };
+      const row = this.db.get<{ cnt: number }>('feed', `SELECT COUNT(*) as cnt FROM ${table}`);
       result.push({ key, label: LABEL_MAP[key] ?? key, count: row?.cnt ?? 0 });
     }
     return result;
@@ -202,7 +203,7 @@ export class ShoppingService {
     if (series) { sql += ' AND series = ?'; params.push(series); }
     if (priceMax) { sql += ' AND price <= ?'; params.push(priceMax); }
     sql += ' ORDER BY id';
-    return this.db.all('feed', sql, params);
+    return this.db.all('feed', sql, params).map(sanitize);
   }
 
   getItem(category: string, id: number) {

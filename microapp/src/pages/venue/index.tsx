@@ -144,9 +144,8 @@ export default function VenuePage() {
     setBookingOpen(false);
     try {
       const response = await Network.request({
-        url: `/api/venue/courts/${court.id}/slots`,
+        url: `/api/venue/courts/${court.id}/slots?date=${date}`,
         method: 'GET',
-        data: { date },
       });
       setSlots((response as { data: SlotResponse }).data);
     } catch {
@@ -194,9 +193,8 @@ export default function VenuePage() {
   const loadOrders = useCallback(async () => {
     try {
       const response = await Network.request({
-        url: '/api/venue/bookings',
+        url: `/api/venue/bookings?user_id=${USER_ID}`,
         method: 'GET',
-        data: { user_id: USER_ID },
       });
       setOrders((response as { data: Booking[] }).data ?? []);
     } catch {

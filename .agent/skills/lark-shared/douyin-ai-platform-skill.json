@@ -1,0 +1,12 @@
+{
+    "platform": "douyin-ai",
+    "tool_bindings": [
+        {
+            "name": "lark_auth_1784808490308",
+            "id": "7665627241391622912",
+            "required_inputs": []
+        }
+    ],
+    "mcp_bindings": [],
+    "knowledge_base_bindings": []
+}

@@ -52,7 +52,7 @@ export default function TournamentPage() {
 
   const loadMatches = async (eventId: number) => {
     try {
-      const response = await Network.request({ url: '/api/tournament/matches', method: 'GET', data: { tid: eventId } });
+      const response = await Network.request({ url: `/api/tournament/matches?tid=${eventId}`, method: 'GET' });
       setMatches((response as { data: Match[] }).data ?? []);
     } catch { setMatches([]); }
   };
@@ -66,7 +66,7 @@ export default function TournamentPage() {
   const loadEvents = async (seriesId: number) => {
     setLoading(true); setError('');
     try {
-      const response = await Network.request({ url: '/api/tournament/events', method: 'GET', data: { series_id: seriesId } });
+      const response = await Network.request({ url: `/api/tournament/events?series_id=${seriesId}`, method: 'GET' });
       setEvents((response as { data: Event[] }).data ?? []);
     } catch { setEvents([]); setError('赛事列表加载失败'); }
     finally { setLoading(false); }

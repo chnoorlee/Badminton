@@ -66,7 +66,7 @@ export class TournamentService {
   }
 
   listSeries() {
-    return this.db.all('feed', 'SELECT * FROM tour_series ORDER BY id');
+    return this.db.all('feed', 'SELECT * FROM tour_series ORDER BY id').map(sanitize);
   }
 
   listEvents(seriesId?: number) {
@@ -108,34 +108,9 @@ export class TournamentService {
 
   listEntries(tid: number, type?: number) {
     if (type != null) {
-      return this.db.all('feed', 'SELECT * FROM tour_entry WHERE tid = ? AND type = ?', [tid, type]);
+      return this.db.all('feed', 'SELECT * FROM tour_entry WHERE tid = ? AND type = ?', [tid, type]).map(sanitize);
     }
-    return this.db.all('feed', 'SELECT * FROM tour_entry WHERE tid = ?', [tid]);
-  }
-
-  setReminder(eventId: number, userId = 'local-user') {
-    const current = this.db.get<{ enabled: number }>(
-      'feed',
-      'SELECT enabled FROM tournament_reminder WHERE user_id = ? AND event_id = ?',
-      [userId, eventId],
-    );
-    const enabled = current?.enabled ? 0 : 1;
-    this.db.run(
-      'feed',
-      `INSERT INTO tournament_reminder(user_id, event_id, enabled, created_ts)
-       VALUES (?, ?, ?, ?)
-       ON CONFLICT(user_id, event_id) DO UPDATE SET enabled = excluded.enabled`,
-      [userId, eventId, enabled, Date.now() / 1000],
-    );
-    return { eventId, enabled: Boolean(enabled) };
-  }
-
-  reminders(userId = 'local-user') {
-    return this.db.all<{ event_id: number }>(
-      'feed',
-      'SELECT event_id FROM tournament_reminder WHERE user_id = ? AND enabled = 1',
-      [userId],
-    ).map((row) => row.event_id);
+    return this.db.all('feed', 'SELECT * FROM tour_entry WHERE tid = ?', [tid]).map(sanitize);
   }
 
   listPlayers(query?: string) {
