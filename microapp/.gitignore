@@ -14,3 +14,5 @@ node_modules/
 .turbo/
 .pnpm-store/
 !icons/dist/
+server/data/*.db-shm
+server/data/*.db-wal
