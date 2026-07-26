@@ -10,7 +10,7 @@ import path from "path";
  * 导致页面 import 失败、白屏。内联后可消除该运行时请求。
  *
  * 范围：src 目录下 ts/tsx/js/jsx 中的 @/ 或相对路径 .json import；enforce: pre。
- * 业务上 Feed 落地页应走 `feed-card-from-json.ts`，不 runtime import JSON；本插件仍兜底 Agent 误写 import。
+ * 业务页面应优先使用类型化模块，不在运行时 import JSON；本插件仅兜底构建期 JSON 内联。
  */
 
 // 匹配默认导入、命名导入、混合导入

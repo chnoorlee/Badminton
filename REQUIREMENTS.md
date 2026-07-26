@@ -130,8 +130,8 @@ app/            Next.js 路由壳（每个 page.tsx 一行 re-export，逻辑在
 rebuild/        本项目全部实现（前端组件 + server/）
   ├─ feed/ venue/ rank/ tournament/ shop/   各端前端
   └─ server/    FastAPI 服务端（app/ 下路由 + 爬虫 + 打分/决策）
-components/ lib/ supabase/   旧版遗留（手机外壳、supabase client 等）
-demo/           静态 HTML 演示页
+components/     当前 Next 页面共用的 shadcn 组件与 `/user` 手机外壳
+lib/ supabase/  Next 健康检查和共享工具
 docs/           产品文档（PRD、技术文档、赛题）
 public/         静态资源（含 public/shop 爬来的装备图 ~65MB）
 ```
